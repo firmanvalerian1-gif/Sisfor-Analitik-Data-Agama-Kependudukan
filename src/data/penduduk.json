@@ -1,0 +1,8332 @@
+[
+  {
+    "tahun": 2025,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Hindu",
+    "jumlah_penduduk": 90
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Islam",
+    "jumlah_penduduk": 5636271
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Kristen",
+    "jumlah_penduduk": 66485
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 6130
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Buddha",
+    "jumlah_penduduk": 6551
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 4
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 10593062
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 4131475
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 670246
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 15868
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 346648
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 909
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 5743339
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 91057
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 49510
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 76
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 3162
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 5
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Islam",
+    "jumlah_penduduk": 6314936
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Kristen",
+    "jumlah_penduduk": 722417
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 80520
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Hindu",
+    "jumlah_penduduk": 744
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Buddha",
+    "jumlah_penduduk": 137029
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 2189
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Islam",
+    "jumlah_penduduk": 3709036
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Kristen",
+    "jumlah_penduduk": 135972
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 23200
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Hindu",
+    "jumlah_penduduk": 566
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Buddha",
+    "jumlah_penduduk": 33668
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 861
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Islam",
+    "jumlah_penduduk": 8966415
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Kristen",
+    "jumlah_penduduk": 89955
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 51383
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Hindu",
+    "jumlah_penduduk": 44867
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Buddha",
+    "jumlah_penduduk": 67619
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 170
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Islam",
+    "jumlah_penduduk": 2106539
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Kristen",
+    "jumlah_penduduk": 34064
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 8187
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Hindu",
+    "jumlah_penduduk": 4244
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Buddha",
+    "jumlah_penduduk": 2041
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 11
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Islam",
+    "jumlah_penduduk": 8917745
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Kristen",
+    "jumlah_penduduk": 122195
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 77291
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Hindu",
+    "jumlah_penduduk": 130531
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Buddha",
+    "jumlah_penduduk": 23518
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 131
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Islam",
+    "jumlah_penduduk": 1423541
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Kristen",
+    "jumlah_penduduk": 33269
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 19852
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Hindu",
+    "jumlah_penduduk": 1280
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Buddha",
+    "jumlah_penduduk": 61222
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 30219
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Islam",
+    "jumlah_penduduk": 1830851
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Kristen",
+    "jumlah_penduduk": 285558
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 62229
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Hindu",
+    "jumlah_penduduk": 931
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Buddha",
+    "jumlah_penduduk": 151367
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 3255
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Islam",
+    "jumlah_penduduk": 9124604
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Kristen",
+    "jumlah_penduduk": 935796
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 425467
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Hindu",
+    "jumlah_penduduk": 19470
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Buddha",
+    "jumlah_penduduk": 373921
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 1885
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 50845733
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 919607
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 313047
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 17735
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 99162
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 12465
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Islam",
+    "jumlah_penduduk": 37647828
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Kristen",
+    "jumlah_penduduk": 591587
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 339622
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Hindu",
+    "jumlah_penduduk": 13750
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Buddha",
+    "jumlah_penduduk": 49088
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 1256
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Islam",
+    "jumlah_penduduk": 3500452
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Kristen",
+    "jumlah_penduduk": 90715
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 164565
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Hindu",
+    "jumlah_penduduk": 3423
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Buddha",
+    "jumlah_penduduk": 2977
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 53
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Islam",
+    "jumlah_penduduk": 41096664
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Kristen",
+    "jumlah_penduduk": 679197
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 273503
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Hindu",
+    "jumlah_penduduk": 104766
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Buddha",
+    "jumlah_penduduk": 67324
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 2013
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Islam",
+    "jumlah_penduduk": 12484186
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Kristen",
+    "jumlah_penduduk": 352187
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 161649
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Hindu",
+    "jumlah_penduduk": 8871
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Buddha",
+    "jumlah_penduduk": 153427
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 2775
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Islam",
+    "jumlah_penduduk": 456546
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Kristen",
+    "jumlah_penduduk": 78940
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 38518
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Hindu",
+    "jumlah_penduduk": 3799445
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Buddha",
+    "jumlah_penduduk": 30082
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 629
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 5643038
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 14302
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 10655
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 135471
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 17269
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 43
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Islam",
+    "jumlah_penduduk": 541946
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Kristen",
+    "jumlah_penduduk": 2087047
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 3138975
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Hindu",
+    "jumlah_penduduk": 4894
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Buddha",
+    "jumlah_penduduk": 377
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 15
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 3459522
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 672011
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 1257749
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 2651
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 300424
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 17770
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Islam",
+    "jumlah_penduduk": 2137355
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Kristen",
+    "jumlah_penduduk": 476898
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 98232
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Hindu",
+    "jumlah_penduduk": 152732
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Buddha",
+    "jumlah_penduduk": 3018
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 211
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Islam",
+    "jumlah_penduduk": 4225658
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Kristen",
+    "jumlah_penduduk": 58367
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 24437
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Hindu",
+    "jumlah_penduduk": 24884
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Buddha",
+    "jumlah_penduduk": 12205
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 192
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Islam",
+    "jumlah_penduduk": 3660764
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Kristen",
+    "jumlah_penduduk": 315659
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 193579
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Hindu",
+    "jumlah_penduduk": 8888
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Buddha",
+    "jumlah_penduduk": 15436
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 370
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 575267
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 152437
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 53990
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 320
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 3960
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 170
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 859461
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 1665825
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 118952
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 15938
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 3585
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 405
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Islam",
+    "jumlah_penduduk": 2594930
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Kristen",
+    "jumlah_penduduk": 524183
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 30438
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Hindu",
+    "jumlah_penduduk": 114873
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Buddha",
+    "jumlah_penduduk": 4144
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 21
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Islam",
+    "jumlah_penduduk": 8695803
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Kristen",
+    "jumlah_penduduk": 699591
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 152479
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Hindu",
+    "jumlah_penduduk": 64809
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Buddha",
+    "jumlah_penduduk": 19418
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 89
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Islam",
+    "jumlah_penduduk": 2756432
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 47584
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 17422
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 53776
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 1280
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 8
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Islam",
+    "jumlah_penduduk": 1239125
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Kristen",
+    "jumlah_penduduk": 17974
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 1163
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Hindu",
+    "jumlah_penduduk": 4230
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Buddha",
+    "jumlah_penduduk": 899
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 2
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 1246750
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 196566
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 16156
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 19224
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 409
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 3
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Islam",
+    "jumlah_penduduk": 1034573
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Kristen",
+    "jumlah_penduduk": 776347
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 133739
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Hindu",
+    "jumlah_penduduk": 8142
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Buddha",
+    "jumlah_penduduk": 375
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 55
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 1063569
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 353858
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 8747
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 113
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 158
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 116
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Islam",
+    "jumlah_penduduk": 320951
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Kristen",
+    "jumlah_penduduk": 732928
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 65269
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Hindu",
+    "jumlah_penduduk": 1348
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Buddha",
+    "jumlah_penduduk": 1556
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 5
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 223604
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 313438
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 50583
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 590
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 260
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 1
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Islam",
+    "jumlah_penduduk": 5492487
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Kristen",
+    "jumlah_penduduk": 64984
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 5982
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Hindu",
+    "jumlah_penduduk": 90
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Buddha",
+    "jumlah_penduduk": 6658
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 0
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 10394827
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 4119762
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 664356
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 15893
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 348215
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 920
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 5647211
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 88980
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 48620
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 83
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 3273
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 7
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Islam",
+    "jumlah_penduduk": 6065816
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Kristen",
+    "jumlah_penduduk": 686683
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 76206
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Hindu",
+    "jumlah_penduduk": 744
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Buddha",
+    "jumlah_penduduk": 136414
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 2134
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Islam",
+    "jumlah_penduduk": 3608236
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Kristen",
+    "jumlah_penduduk": 127929
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 22014
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Hindu",
+    "jumlah_penduduk": 523
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Buddha",
+    "jumlah_penduduk": 33764
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 743
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Islam",
+    "jumlah_penduduk": 8723627
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Kristen",
+    "jumlah_penduduk": 87325
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 50765
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Hindu",
+    "jumlah_penduduk": 43640
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Buddha",
+    "jumlah_penduduk": 67583
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 173
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Islam",
+    "jumlah_penduduk": 2066774
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Kristen",
+    "jumlah_penduduk": 33718
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 8160
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Hindu",
+    "jumlah_penduduk": 4236
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Buddha",
+    "jumlah_penduduk": 2050
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 8
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Islam",
+    "jumlah_penduduk": 8732010
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Kristen",
+    "jumlah_penduduk": 121510
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 77035
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Hindu",
+    "jumlah_penduduk": 127619
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Buddha",
+    "jumlah_penduduk": 23665
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 131
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Islam",
+    "jumlah_penduduk": 1391050
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Kristen",
+    "jumlah_penduduk": 32469
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 19692
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Hindu",
+    "jumlah_penduduk": 1279
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Buddha",
+    "jumlah_penduduk": 62233
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 30067
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Islam",
+    "jumlah_penduduk": 1740897
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Kristen",
+    "jumlah_penduduk": 267617
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 57987
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Hindu",
+    "jumlah_penduduk": 901
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Buddha",
+    "jumlah_penduduk": 149056
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 3241
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Islam",
+    "jumlah_penduduk": 9334665
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Kristen",
+    "jumlah_penduduk": 958472
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 434395
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Hindu",
+    "jumlah_penduduk": 19955
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Buddha",
+    "jumlah_penduduk": 385432
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 1881
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 49156524
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 894880
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 306322
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 17413
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 98505
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 12279
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Islam",
+    "jumlah_penduduk": 37273804
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Kristen",
+    "jumlah_penduduk": 593139
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 342347
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Hindu",
+    "jumlah_penduduk": 14045
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Buddha",
+    "jumlah_penduduk": 49987
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 1303
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Islam",
+    "jumlah_penduduk": 3469496
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Kristen",
+    "jumlah_penduduk": 90125
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 164685
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Hindu",
+    "jumlah_penduduk": 3372
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Buddha",
+    "jumlah_penduduk": 2957
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 59
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Islam",
+    "jumlah_penduduk": 40583542
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Kristen",
+    "jumlah_penduduk": 679964
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 273708
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Hindu",
+    "jumlah_penduduk": 104590
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Buddha",
+    "jumlah_penduduk": 68673
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 2008
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Islam",
+    "jumlah_penduduk": 11968731
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Kristen",
+    "jumlah_penduduk": 335733
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 154538
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Hindu",
+    "jumlah_penduduk": 8699
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Buddha",
+    "jumlah_penduduk": 148590
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 2558
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Islam",
+    "jumlah_penduduk": 444905
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Kristen",
+    "jumlah_penduduk": 75233
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 36959
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Hindu",
+    "jumlah_penduduk": 3773617
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Buddha",
+    "jumlah_penduduk": 29683
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 593
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 5491178
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 13983
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 10334
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 133597
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 17158
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 45
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Islam",
+    "jumlah_penduduk": 536187
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Kristen",
+    "jumlah_penduduk": 2049092
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 3053189
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Hindu",
+    "jumlah_penduduk": 5393
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Buddha",
+    "jumlah_penduduk": 397
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 19
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 3383882
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 655654
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 1236714
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 2702
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 301578
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 16807
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Islam",
+    "jumlah_penduduk": 2071419
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Kristen",
+    "jumlah_penduduk": 463502
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 94305
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Hindu",
+    "jumlah_penduduk": 151847
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Buddha",
+    "jumlah_penduduk": 2977
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 195
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Islam",
+    "jumlah_penduduk": 4139240
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Kristen",
+    "jumlah_penduduk": 57174
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 23970
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Hindu",
+    "jumlah_penduduk": 24398
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Buddha",
+    "jumlah_penduduk": 12156
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 189
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Islam",
+    "jumlah_penduduk": 3538416
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Kristen",
+    "jumlah_penduduk": 304193
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 182582
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Hindu",
+    "jumlah_penduduk": 8779
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Buddha",
+    "jumlah_penduduk": 15480
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 365
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 334
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 147596
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 50666
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 4018
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 160
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 557866
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 15764
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 1657643
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 117784
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 3695
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 410
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 846751
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Hindu",
+    "jumlah_penduduk": 113161
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Kristen",
+    "jumlah_penduduk": 513409
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 29364
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Buddha",
+    "jumlah_penduduk": 4187
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 22
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Islam",
+    "jumlah_penduduk": 2521437
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Hindu",
+    "jumlah_penduduk": 63908
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Kristen",
+    "jumlah_penduduk": 693021
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 150891
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Buddha",
+    "jumlah_penduduk": 19768
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 75
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Islam",
+    "jumlah_penduduk": 8530712
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 52519
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 45759
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 16748
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 1301
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 8
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Islam",
+    "jumlah_penduduk": 2669149
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Hindu",
+    "jumlah_penduduk": 4201
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Kristen",
+    "jumlah_penduduk": 17881
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 1173
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Buddha",
+    "jumlah_penduduk": 919
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 3
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Islam",
+    "jumlah_penduduk": 1219899
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 19149
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 194065
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 15909
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 402
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 3
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 1225677
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Hindu",
+    "jumlah_penduduk": 7720
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Kristen",
+    "jumlah_penduduk": 763247
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 131613
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Buddha",
+    "jumlah_penduduk": 377
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 58
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Islam",
+    "jumlah_penduduk": 1013828
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 113
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 340783
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 7705
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 145
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 119
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 1025988
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Hindu",
+    "jumlah_penduduk": 1373
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Kristen",
+    "jumlah_penduduk": 708953
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 62869
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Buddha",
+    "jumlah_penduduk": 1576
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 6
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Islam",
+    "jumlah_penduduk": 318630
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 593
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 302883
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 48488
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 272
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 2
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 217652
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Hindu",
+    "jumlah_penduduk": 96
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Kristen",
+    "jumlah_penduduk": 63997
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 5913
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Buddha",
+    "jumlah_penduduk": 6672
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 0
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Islam",
+    "jumlah_penduduk": 5438906
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 15911
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 4105365
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 661375
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 348880
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 917
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 10334224
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 87
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 87823
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 48104
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 3286
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 7
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 5610761
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Hindu",
+    "jumlah_penduduk": 747
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Kristen",
+    "jumlah_penduduk": 673174
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 74480
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Buddha",
+    "jumlah_penduduk": 135953
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 2129
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Islam",
+    "jumlah_penduduk": 5973722
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Hindu",
+    "jumlah_penduduk": 527
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Kristen",
+    "jumlah_penduduk": 126191
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 21815
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Buddha",
+    "jumlah_penduduk": 33904
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 737
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Islam",
+    "jumlah_penduduk": 3574753
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Hindu",
+    "jumlah_penduduk": 43198
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Kristen",
+    "jumlah_penduduk": 86346
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 50554
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Buddha",
+    "jumlah_penduduk": 67517
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 171
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Islam",
+    "jumlah_penduduk": 8642068
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Hindu",
+    "jumlah_penduduk": 4202
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Kristen",
+    "jumlah_penduduk": 33510
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 8119
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Buddha",
+    "jumlah_penduduk": 2061
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 9
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Islam",
+    "jumlah_penduduk": 2050109
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Hindu",
+    "jumlah_penduduk": 126983
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Kristen",
+    "jumlah_penduduk": 122060
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 77208
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Buddha",
+    "jumlah_penduduk": 23892
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 130
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Islam",
+    "jumlah_penduduk": 8700424
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Hindu",
+    "jumlah_penduduk": 1268
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Kristen",
+    "jumlah_penduduk": 32063
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 19552
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Buddha",
+    "jumlah_penduduk": 62363
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 29910
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Islam",
+    "jumlah_penduduk": 1375701
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Hindu",
+    "jumlah_penduduk": 898
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Kristen",
+    "jumlah_penduduk": 261481
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 56483
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Buddha",
+    "jumlah_penduduk": 147887
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 3204
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Islam",
+    "jumlah_penduduk": 1708333
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Hindu",
+    "jumlah_penduduk": 20302
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Kristen",
+    "jumlah_penduduk": 974974
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 441034
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Buddha",
+    "jumlah_penduduk": 391615
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 1874
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Islam",
+    "jumlah_penduduk": 9507379
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 17356
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 883850
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 303633
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 98232
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 12250
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 48581396
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Hindu",
+    "jumlah_penduduk": 14118
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Kristen",
+    "jumlah_penduduk": 594141
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 343207
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Buddha",
+    "jumlah_penduduk": 50201
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 1317
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Islam",
+    "jumlah_penduduk": 37116014
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Hindu",
+    "jumlah_penduduk": 3370
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Kristen",
+    "jumlah_penduduk": 89956
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 164690
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Buddha",
+    "jumlah_penduduk": 2969
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 60
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Islam",
+    "jumlah_penduduk": 3460903
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Hindu",
+    "jumlah_penduduk": 104658
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Kristen",
+    "jumlah_penduduk": 679823
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 273959
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Buddha",
+    "jumlah_penduduk": 69158
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 2002
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Islam",
+    "jumlah_penduduk": 40512073
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Hindu",
+    "jumlah_penduduk": 8652
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Kristen",
+    "jumlah_penduduk": 328432
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 151301
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Buddha",
+    "jumlah_penduduk": 146285
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 2512
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Islam",
+    "jumlah_penduduk": 11823585
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Hindu",
+    "jumlah_penduduk": 3761992
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Kristen",
+    "jumlah_penduduk": 74304
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 36522
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Buddha",
+    "jumlah_penduduk": 29585
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 587
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Islam",
+    "jumlah_penduduk": 441454
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 133178
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 13781
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 10243
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 17043
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 46
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 5445137
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Hindu",
+    "jumlah_penduduk": 5413
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Kristen",
+    "jumlah_penduduk": 2028057
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 3013820
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Buddha",
+    "jumlah_penduduk": 387
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 19
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Islam",
+    "jumlah_penduduk": 529807
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 2700
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 648321
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 1227718
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 301196
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 16496
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 3359978
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Hindu",
+    "jumlah_penduduk": 151131
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Kristen",
+    "jumlah_penduduk": 457999
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 92758
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Buddha",
+    "jumlah_penduduk": 2931
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 189
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Islam",
+    "jumlah_penduduk": 2047295
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Hindu",
+    "jumlah_penduduk": 24158
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Kristen",
+    "jumlah_penduduk": 56687
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 23711
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Buddha",
+    "jumlah_penduduk": 12060
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 183
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Islam",
+    "jumlah_penduduk": 4108232
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Hindu",
+    "jumlah_penduduk": 8702
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Kristen",
+    "jumlah_penduduk": 300588
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 179672
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Buddha",
+    "jumlah_penduduk": 15497
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 360
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Islam",
+    "jumlah_penduduk": 3502646
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 344
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 145262
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 49208
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 4038
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 148
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 548332
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 15734
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 1672363
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 118965
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 3718
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 420
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 847968
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Hindu",
+    "jumlah_penduduk": 112517
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Kristen",
+    "jumlah_penduduk": 508748
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 28942
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Buddha",
+    "jumlah_penduduk": 4202
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 22
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Islam",
+    "jumlah_penduduk": 2496568
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Hindu",
+    "jumlah_penduduk": 63560
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Kristen",
+    "jumlah_penduduk": 689624
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 150195
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Buddha",
+    "jumlah_penduduk": 19853
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 67
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Islam",
+    "jumlah_penduduk": 8474724
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 51951
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 45328
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 16633
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 1300
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 8
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Islam",
+    "jumlah_penduduk": 2638449
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Hindu",
+    "jumlah_penduduk": 4199
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Kristen",
+    "jumlah_penduduk": 17793
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 1180
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Buddha",
+    "jumlah_penduduk": 937
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 3
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Islam",
+    "jumlah_penduduk": 1213059
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 19098
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 192930
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 15731
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 402
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 3
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 1217968
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Hindu",
+    "jumlah_penduduk": 7510
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Kristen",
+    "jumlah_penduduk": 757612
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 130987
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Buddha",
+    "jumlah_penduduk": 368
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 58
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Islam",
+    "jumlah_penduduk": 1007051
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 108
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 336800
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 7556
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 143
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 122
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 1020356
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Hindu",
+    "jumlah_penduduk": 1396
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Kristen",
+    "jumlah_penduduk": 702479
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 61953
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Buddha",
+    "jumlah_penduduk": 1599
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 7
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Islam",
+    "jumlah_penduduk": 317805
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 594
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 301369
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 48012
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 268
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 2
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 215539
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Islam",
+    "jumlah_penduduk": 5356635
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Kristen",
+    "jumlah_penduduk": 62758
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 5704
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Hindu",
+    "jumlah_penduduk": 95
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Buddha",
+    "jumlah_penduduk": 6870
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 0
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 10244655
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 4096498
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 657673
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 15955
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 351913
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 766
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 5528423
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 85548
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 47301
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 96
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 3345
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 6
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Islam",
+    "jumlah_penduduk": 5870015
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Kristen",
+    "jumlah_penduduk": 659689
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 72507
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Hindu",
+    "jumlah_penduduk": 764
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Buddha",
+    "jumlah_penduduk": 136869
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 2177
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Islam",
+    "jumlah_penduduk": 3514415
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Kristen",
+    "jumlah_penduduk": 122642
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 21268
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Hindu",
+    "jumlah_penduduk": 508
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Buddha",
+    "jumlah_penduduk": 34151
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 741
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Islam",
+    "jumlah_penduduk": 8508999
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Kristen",
+    "jumlah_penduduk": 85177
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 50383
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Hindu",
+    "jumlah_penduduk": 42523
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Buddha",
+    "jumlah_penduduk": 67772
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 162
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Islam",
+    "jumlah_penduduk": 2017860
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Kristen",
+    "jumlah_penduduk": 33303
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 8062
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Hindu",
+    "jumlah_penduduk": 4171
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Buddha",
+    "jumlah_penduduk": 2086
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 9
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Islam",
+    "jumlah_penduduk": 8598009
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Kristen",
+    "jumlah_penduduk": 121757
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 77227
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Hindu",
+    "jumlah_penduduk": 125503
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Buddha",
+    "jumlah_penduduk": 24065
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 132
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Islam",
+    "jumlah_penduduk": 1344903
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Kristen",
+    "jumlah_penduduk": 31382
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 19298
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Hindu",
+    "jumlah_penduduk": 1238
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Buddha",
+    "jumlah_penduduk": 62862
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 29738
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Islam",
+    "jumlah_penduduk": 1671242
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Kristen",
+    "jumlah_penduduk": 255466
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 54457
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Hindu",
+    "jumlah_penduduk": 933
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Buddha",
+    "jumlah_penduduk": 147811
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 3249
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Islam",
+    "jumlah_penduduk": 9491619
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Kristen",
+    "jumlah_penduduk": 969907
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 439803
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Hindu",
+    "jumlah_penduduk": 20297
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Buddha",
+    "jumlah_penduduk": 393465
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 1775
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 48029215
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 876680
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 302241
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 17185
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 98707
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 12198
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Islam",
+    "jumlah_penduduk": 36773442
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Kristen",
+    "jumlah_penduduk": 593665
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 344241
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Hindu",
+    "jumlah_penduduk": 14302
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Buddha",
+    "jumlah_penduduk": 50544
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 1344
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Islam",
+    "jumlah_penduduk": 3433129
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Kristen",
+    "jumlah_penduduk": 89408
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 164474
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Hindu",
+    "jumlah_penduduk": 3396
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Buddha",
+    "jumlah_penduduk": 3007
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 65
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Islam",
+    "jumlah_penduduk": 40179566
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Kristen",
+    "jumlah_penduduk": 679059
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 273800
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Hindu",
+    "jumlah_penduduk": 104620
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Buddha",
+    "jumlah_penduduk": 69779
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 2029
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Islam",
+    "jumlah_penduduk": 11686756
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Kristen",
+    "jumlah_penduduk": 322213
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 148557
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Hindu",
+    "jumlah_penduduk": 8581
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Buddha",
+    "jumlah_penduduk": 144991
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 2371
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Islam",
+    "jumlah_penduduk": 434941
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Kristen",
+    "jumlah_penduduk": 71933
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 35604
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Hindu",
+    "jumlah_penduduk": 3732178
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Buddha",
+    "jumlah_penduduk": 29242
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 580
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 5361920
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 13643
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 10080
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 131966
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 16898
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 46
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Islam",
+    "jumlah_penduduk": 523523
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Kristen",
+    "jumlah_penduduk": 2007924
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 2971540
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Hindu",
+    "jumlah_penduduk": 5599
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Buddha",
+    "jumlah_penduduk": 382
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 20
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 3320719
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 638957
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 1215273
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 2777
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 302673
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 15809
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Islam",
+    "jumlah_penduduk": 2011763
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Kristen",
+    "jumlah_penduduk": 450863
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 90286
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Hindu",
+    "jumlah_penduduk": 150136
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Buddha",
+    "jumlah_penduduk": 2895
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 193
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Islam",
+    "jumlah_penduduk": 4054044
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Kristen",
+    "jumlah_penduduk": 55978
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 23150
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Hindu",
+    "jumlah_penduduk": 23838
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Buddha",
+    "jumlah_penduduk": 12049
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 184
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Islam",
+    "jumlah_penduduk": 3446652
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Kristen",
+    "jumlah_penduduk": 295113
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 175114
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Hindu",
+    "jumlah_penduduk": 8644
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Buddha",
+    "jumlah_penduduk": 15607
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 355
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 533675
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 141897
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 46764
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 335
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 4091
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 150
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 849253
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 1677744
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 118612
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 15678
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 3794
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 430
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Islam",
+    "jumlah_penduduk": 2450867
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Kristen",
+    "jumlah_penduduk": 501481
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 28286
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Hindu",
+    "jumlah_penduduk": 111523
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Buddha",
+    "jumlah_penduduk": 4213
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 23
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Islam",
+    "jumlah_penduduk": 8359166
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Kristen",
+    "jumlah_penduduk": 688910
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 150301
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Hindu",
+    "jumlah_penduduk": 63415
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Buddha",
+    "jumlah_penduduk": 20169
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 70
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Islam",
+    "jumlah_penduduk": 2593226
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 44840
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 16368
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 51216
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 1351
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 9
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Islam",
+    "jumlah_penduduk": 1191484
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Kristen",
+    "jumlah_penduduk": 17658
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 1137
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Hindu",
+    "jumlah_penduduk": 4156
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Buddha",
+    "jumlah_penduduk": 932
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 3
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 1217339
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 192284
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 15761
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 19365
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 399
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 6
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Islam",
+    "jumlah_penduduk": 997724
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Kristen",
+    "jumlah_penduduk": 749410
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 130070
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Hindu",
+    "jumlah_penduduk": 7051
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Buddha",
+    "jumlah_penduduk": 371
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 59
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 1005727
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 333026
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 7136
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 107
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 142
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 123
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Islam",
+    "jumlah_penduduk": 320442
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Kristen",
+    "jumlah_penduduk": 689401
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 60374
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Hindu",
+    "jumlah_penduduk": 1484
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Buddha",
+    "jumlah_penduduk": 1602
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 7
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 213230
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 298229
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 47009
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 585
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 281
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 4
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Islam",
+    "jumlah_penduduk": 5271485
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Kristen",
+    "jumlah_penduduk": 63486
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 5511
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Hindu",
+    "jumlah_penduduk": 95
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Buddha",
+    "jumlah_penduduk": 7045
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 1
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 10124754
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 4085380
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 654764
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 16091
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 355447
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 770
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 5470109
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 83794
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 46773
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 95
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 3415
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 5
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Islam",
+    "jumlah_penduduk": 5726306
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Kristen",
+    "jumlah_penduduk": 638119
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 69867
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Hindu",
+    "jumlah_penduduk": 767
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Buddha",
+    "jumlah_penduduk": 136542
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 2204
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Islam",
+    "jumlah_penduduk": 3425742
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Kristen",
+    "jumlah_penduduk": 119044
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 20940
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Hindu",
+    "jumlah_penduduk": 488
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Buddha",
+    "jumlah_penduduk": 34293
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 791
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Islam",
+    "jumlah_penduduk": 8324093
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Kristen",
+    "jumlah_penduduk": 82875
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 49954
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Hindu",
+    "jumlah_penduduk": 41121
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Buddha",
+    "jumlah_penduduk": 67588
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 97
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Islam",
+    "jumlah_penduduk": 1989720
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Kristen",
+    "jumlah_penduduk": 32935
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 8038
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Hindu",
+    "jumlah_penduduk": 4138
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Buddha",
+    "jumlah_penduduk": 2082
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 11
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Islam",
+    "jumlah_penduduk": 8531111
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Kristen",
+    "jumlah_penduduk": 122692
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 77755
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Hindu",
+    "jumlah_penduduk": 125100
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Buddha",
+    "jumlah_penduduk": 24507
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 129
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Islam",
+    "jumlah_penduduk": 1318560
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Kristen",
+    "jumlah_penduduk": 30755
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 19058
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Hindu",
+    "jumlah_penduduk": 1225
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Buddha",
+    "jumlah_penduduk": 63778
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 29378
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Islam",
+    "jumlah_penduduk": 1631245
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Kristen",
+    "jumlah_penduduk": 248235
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 52191
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Hindu",
+    "jumlah_penduduk": 927
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Buddha",
+    "jumlah_penduduk": 146626
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 3254
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Islam",
+    "jumlah_penduduk": 9442139
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Kristen",
+    "jumlah_penduduk": 963715
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 437996
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Hindu",
+    "jumlah_penduduk": 20413
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Buddha",
+    "jumlah_penduduk": 395365
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 1698
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 46923543
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 865382
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 299890
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 17082
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 98753
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 12111
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Islam",
+    "jumlah_penduduk": 36296971
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Kristen",
+    "jumlah_penduduk": 594871
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 347772
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Hindu",
+    "jumlah_penduduk": 14618
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Buddha",
+    "jumlah_penduduk": 51276
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 1344
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Islam",
+    "jumlah_penduduk": 3415882
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Kristen",
+    "jumlah_penduduk": 89454
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 165191
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Hindu",
+    "jumlah_penduduk": 3421
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Buddha",
+    "jumlah_penduduk": 3070
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 72
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Islam",
+    "jumlah_penduduk": 39925335
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Kristen",
+    "jumlah_penduduk": 681474
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 275735
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Hindu",
+    "jumlah_penduduk": 104987
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Buddha",
+    "jumlah_penduduk": 71198
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 2065
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Islam",
+    "jumlah_penduduk": 11410170
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Kristen",
+    "jumlah_penduduk": 314182
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 145206
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Hindu",
+    "jumlah_penduduk": 8566
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Buddha",
+    "jumlah_penduduk": 142900
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 2267
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Islam",
+    "jumlah_penduduk": 430924
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Kristen",
+    "jumlah_penduduk": 69602
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 34852
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Hindu",
+    "jumlah_penduduk": 3714068
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Buddha",
+    "jumlah_penduduk": 29023
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 560
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 5260683
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 13539
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 10021
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 130966
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 16911
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 44
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Islam",
+    "jumlah_penduduk": 518916
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Kristen",
+    "jumlah_penduduk": 1987688
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 2941807
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Hindu",
+    "jumlah_penduduk": 5803
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Buddha",
+    "jumlah_penduduk": 378
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 24
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 3290832
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 633174
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 1210295
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 2788
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 313504
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 15095
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Islam",
+    "jumlah_penduduk": 1970660
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Kristen",
+    "jumlah_penduduk": 443050
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 87325
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Hindu",
+    "jumlah_penduduk": 151445
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Buddha",
+    "jumlah_penduduk": 2870
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 178
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Islam",
+    "jumlah_penduduk": 3996958
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Kristen",
+    "jumlah_penduduk": 55005
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 22523
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Hindu",
+    "jumlah_penduduk": 23823
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Buddha",
+    "jumlah_penduduk": 12185
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 202
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Islam",
+    "jumlah_penduduk": 3365718
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Kristen",
+    "jumlah_penduduk": 288806
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 170453
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Hindu",
+    "jumlah_penduduk": 8552
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Buddha",
+    "jumlah_penduduk": 15648
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 345
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 511874
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 138437
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 43064
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 337
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 4122
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 148
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 845194
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 1672955
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 118108
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 15793
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 3869
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 428
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Islam",
+    "jumlah_penduduk": 2408937
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Kristen",
+    "jumlah_penduduk": 496912
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 27523
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Hindu",
+    "jumlah_penduduk": 110870
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Buddha",
+    "jumlah_penduduk": 4222
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 27
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Islam",
+    "jumlah_penduduk": 8263575
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Kristen",
+    "jumlah_penduduk": 692908
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 152282
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Hindu",
+    "jumlah_penduduk": 63499
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Buddha",
+    "jumlah_penduduk": 20636
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 76
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Islam",
+    "jumlah_penduduk": 2565710
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 44795
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 16215
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 50814
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 1528
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 15
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Islam",
+    "jumlah_penduduk": 1176947
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Kristen",
+    "jumlah_penduduk": 17517
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 1114
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Hindu",
+    "jumlah_penduduk": 4115
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Buddha",
+    "jumlah_penduduk": 945
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 5
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 1208735
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 192483
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 15652
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 19510
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 419
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 6
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Islam",
+    "jumlah_penduduk": 991664
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Kristen",
+    "jumlah_penduduk": 743412
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 129179
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Hindu",
+    "jumlah_penduduk": 6601
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Buddha",
+    "jumlah_penduduk": 366
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 63
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Islam",
+    "jumlah_penduduk": 986743
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Kristen",
+    "jumlah_penduduk": 330052
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 6749
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Hindu",
+    "jumlah_penduduk": 114
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Buddha",
+    "jumlah_penduduk": 134
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 127
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Islam",
+    "jumlah_penduduk": 627581
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Kristen",
+    "jumlah_penduduk": 2995059
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 675154
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Hindu",
+    "jumlah_penduduk": 3139
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Buddha",
+    "jumlah_penduduk": 2068
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 74
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Islam",
+    "jumlah_penduduk": 438841
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Kristen",
+    "jumlah_penduduk": 619802
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Kristen Katolik",
+    "jumlah_penduduk": 89441
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Hindu",
+    "jumlah_penduduk": 1189
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Buddha",
+    "jumlah_penduduk": 895
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Konghucu",
+    "jumlah_penduduk": 21
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 250
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 4775
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 269
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 1053
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 2738
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 53
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 76
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 731
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 691
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 383
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 371
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 3271
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 6401
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 356
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 2745
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 10523
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 121
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 3
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 31174
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 775
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 630
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 9535
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 262
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 84
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 1034
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 3915
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 556
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 24
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 12
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 5660
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 8746
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 10
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 40
+  },
+  {
+    "tahun": 2025,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 15
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 252
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 4900
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 262
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 1034
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 2370
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 55
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 78
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 757
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 837
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 344
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 391
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 3285
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 6262
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 353
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 2443
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 9350
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 116
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 19
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 31434
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 853
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 726
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 9215
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 264
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 84
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 1078
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 3550
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 1969
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 33
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 14
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 5548
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 8458
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 6
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 40
+  },
+  {
+    "tahun": 2024,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 20
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 255
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 4910
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 258
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 1032
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 2348
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 59
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 79
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 762
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 866
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 324
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 385
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 3275
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 6193
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 348
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 2426
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 9230
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 110
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 22
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 31546
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 868
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 746
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 9183
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 271
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 83
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 1247
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 3500
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 2260
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 38
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "0",
+    "provinsi": "Gorontalo",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 14
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 5525
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 8357
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 6
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 42
+  },
+  {
+    "tahun": 2023,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 21
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 250
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 4977
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 269
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 1078
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 2319
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 58
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 82
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 765
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 997
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 333
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 405
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 3264
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 6128
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 355
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 2328
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 8191
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 96
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 30
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 34251
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 943
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 814
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 8986
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 281
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 77
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 1310
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 3324
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 18714
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 51
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 17
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 5456
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 8639
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 6
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 44
+  },
+  {
+    "tahun": 2022,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 23
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "11",
+    "provinsi": "Aceh",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 264
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "12",
+    "provinsi": "Sumatera Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 5084
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "13",
+    "provinsi": "Sumatera Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 265
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "14",
+    "provinsi": "Riau",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 1126
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "15",
+    "provinsi": "Jambi",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 2126
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "16",
+    "provinsi": "Sumatera Selatan",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 70
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "17",
+    "provinsi": "Bengkulu",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 95
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "18",
+    "provinsi": "Lampung",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 807
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "19",
+    "provinsi": "Kep. Bangka Belitung",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 1138
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "21",
+    "provinsi": "Kepulauan Riau",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 307
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "31",
+    "provinsi": "DKI Jakarta",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 269
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "32",
+    "provinsi": "Jawa Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 3282
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "33",
+    "provinsi": "Jawa Tengah",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 6204
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "34",
+    "provinsi": "DI Yogyakarta",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 356
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "35",
+    "provinsi": "Jawa Timur",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 2294
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "36",
+    "provinsi": "Banten",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 7590
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "51",
+    "provinsi": "Bali",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 97
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "52",
+    "provinsi": "Nusa Tenggara Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 43
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "53",
+    "provinsi": "Nusa Tenggara Timur",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 35229
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "61",
+    "provinsi": "Kalimantan Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 1220
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "62",
+    "provinsi": "Kalimantan Tengah",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 856
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "63",
+    "provinsi": "Kalimantan Selatan",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 9121
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "64",
+    "provinsi": "Kalimantan Timur",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 297
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "65",
+    "provinsi": "Kalimantan Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 14
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "71",
+    "provinsi": "Sulawesi Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 1647
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "72",
+    "provinsi": "Sulawesi Tengah",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 3261
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "73",
+    "provinsi": "Sulawesi Selatan",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 25758
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "74",
+    "provinsi": "Sulawesi Tenggara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 56
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "75",
+    "provinsi": "Gorontalo",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 20
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "76",
+    "provinsi": "Sulawesi Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 5420
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "81",
+    "provinsi": "Maluku",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 9378
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "82",
+    "provinsi": "Maluku Utara",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 8
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "91",
+    "provinsi": "Papua",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 2759
+  },
+  {
+    "tahun": 2021,
+    "kode_wilayah": "92",
+    "provinsi": "Papua Barat",
+    "agama": "Lainnya",
+    "jumlah_penduduk": 54
+  }
+]
