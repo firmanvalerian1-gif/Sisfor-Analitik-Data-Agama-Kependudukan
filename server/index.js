@@ -1,4 +1,4 @@
-// server/index.js
+﻿// server/index.js
 import './config/dbConfig.js';
 import express from 'express';
 import cors from 'cors';
@@ -217,7 +217,12 @@ app.use((req, res) => {
   });
 });
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`Backend server running on http://localhost:${PORT}`);
-});
+// Start server locally
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Backend server running on http://localhost:${PORT}`);
+  });
+}
+
+export default app;
+
