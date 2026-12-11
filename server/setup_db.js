@@ -184,7 +184,7 @@ export async function runMigration() {
     `);
 
     // Ensure Unique Indexes on penduduk & rumah_ibadah to reject duplicates
-    const [pendIdx] = await conn.query('SHOW INDEX FROM penduduk WHERE Key_name = "uq_penduduk"');
+    const [pendIdx] = await conn.query("SHOW INDEX FROM penduduk WHERE Key_name = 'uq_penduduk'");
     if (pendIdx.length === 0) {
       console.log('Adding UNIQUE constraint uq_penduduk (tahun, kode_wilayah, agama)...');
       await conn.query(`
@@ -193,7 +193,7 @@ export async function runMigration() {
       `);
     }
 
-    const [rumahIdx] = await conn.query('SHOW INDEX FROM rumah_ibadah WHERE Key_name = "uq_rumah_ibadah"');
+    const [rumahIdx] = await conn.query("SHOW INDEX FROM rumah_ibadah WHERE Key_name = 'uq_rumah_ibadah'");
     if (rumahIdx.length === 0) {
       console.log('Adding UNIQUE constraint uq_rumah_ibadah (tahun, kode_wilayah, agama, jenis)...');
       await conn.query(`

@@ -68,7 +68,7 @@ export async function migrateKritikSaran() {
       console.log('Seeding realistic kritik_saran data...');
 
       // Find an admin user id
-      const [adminUsers] = await conn.query('SELECT id, nama_lengkap FROM users WHERE role = "admin" LIMIT 1');
+      const [adminUsers] = await conn.query("SELECT id, nama_lengkap FROM users WHERE role = 'admin' LIMIT 1");
       const adminId = adminUsers.length > 0 ? adminUsers[0].id : 1;
       const adminName = adminUsers.length > 0 ? adminUsers[0].nama_lengkap : 'Administrator';
 

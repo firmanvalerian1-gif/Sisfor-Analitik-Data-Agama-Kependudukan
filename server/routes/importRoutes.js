@@ -188,10 +188,10 @@ async function evaluateImportRows(rawRows, targetType, db = pool) {
 
   let existingSet;
   if (targetType === 'penduduk') {
-    const [existing] = await db.query('SELECT CONCAT(tahun, "_", kode_wilayah, "_", LOWER(agama)) as k FROM penduduk');
+    const [existing] = await db.query("SELECT CONCAT(tahun, '_', kode_wilayah, '_', LOWER(agama)) as k FROM penduduk");
     existingSet = new Set(existing.map((e) => e.k));
   } else {
-    const [existing] = await db.query('SELECT CONCAT(tahun, "_", kode_wilayah, "_", LOWER(agama), "_", LOWER(jenis)) as k FROM rumah_ibadah');
+    const [existing] = await db.query("SELECT CONCAT(tahun, '_', kode_wilayah, '_', LOWER(agama), '_', LOWER(jenis)) as k FROM rumah_ibadah");
     existingSet = new Set(existing.map((e) => e.k));
   }
 
@@ -430,7 +430,7 @@ router.post('/commit', async (req, res) => {
     const importedYears = [...new Set(validRows.map(r => Number(r.tahun)).filter(y => !isNaN(y)))];
     for (const yr of importedYears) {
       await connection.query(
-        'INSERT IGNORE INTO master_periode (tahun, status, keterangan) VALUES (?, "aktif", ?)',
+        'INSERT IGNORE INTO master_periode (tahun, status, keterangan) VALUES (?, \'aktif\', ?)',
         [yr, `Periode data statistik tahun ${yr}`]
       );
     }

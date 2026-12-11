@@ -631,7 +631,7 @@ router.post('/penduduk', async (req, res) => {
 
     // Ensure year exists in master_periode before FK insert
     await pool.query(
-      'INSERT IGNORE INTO master_periode (tahun, status, keterangan) VALUES (?, "aktif", ?)',
+      'INSERT IGNORE INTO master_periode (tahun, status, keterangan) VALUES (?, \'aktif\', ?)',
       [yr, `Periode data statistik tahun ${yr}`]
     );
 
@@ -715,7 +715,7 @@ router.put('/penduduk/:id', async (req, res) => {
 
     // Ensure year exists in master_periode before FK update
     await pool.query(
-      'INSERT IGNORE INTO master_periode (tahun, status, keterangan) VALUES (?, "aktif", ?)',
+      'INSERT IGNORE INTO master_periode (tahun, status, keterangan) VALUES (?, \'aktif\', ?)',
       [yr, `Periode data statistik tahun ${yr}`]
     );
 
@@ -960,7 +960,7 @@ router.post('/rumah-ibadah', async (req, res) => {
 
     // Ensure year exists in master_periode before FK insert
     await pool.query(
-      'INSERT IGNORE INTO master_periode (tahun, status, keterangan) VALUES (?, "aktif", ?)',
+      'INSERT IGNORE INTO master_periode (tahun, status, keterangan) VALUES (?, \'aktif\', ?)',
       [yr, `Periode data statistik tahun ${yr}`]
     );
 
@@ -1045,7 +1045,7 @@ router.put('/rumah-ibadah/:id', async (req, res) => {
 
     // Ensure year exists in master_periode before FK update
     await pool.query(
-      'INSERT IGNORE INTO master_periode (tahun, status, keterangan) VALUES (?, "aktif", ?)',
+      'INSERT IGNORE INTO master_periode (tahun, status, keterangan) VALUES (?, \'aktif\', ?)',
       [yr, `Periode data statistik tahun ${yr}`]
     );
 
