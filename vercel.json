@@ -1,4 +1,5 @@
 {
+  "installCommand": "pnpm install && cd server && pnpm install --frozen-lockfile",
   "rewrites": [
     {
       "source": "/api/(.*)",
