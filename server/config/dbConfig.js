@@ -53,11 +53,16 @@ export function getDbConfig({ pool = false } = {}) {
   }
 
   if (pool) {
+    // Cloud/shared MySQL hosts often enforce tight max_user_connections; keep
+    // per-lambda pool small on Vercel so concurrent serverless invocations stay safe.
+    const defaultLimit = process.env.VERCEL ? 2 : 10;
     return {
       ...base,
       waitForConnections: true,
-      connectionLimit: Number(process.env.DB_CONNECTION_LIMIT) || 10,
+      connectionLimit: Number(process.env.DB_CONNECTION_LIMIT) || defaultLimit,
       queueLimit: 0,
+      enableKeepAlive: true,
+      keepAliveInitialDelay: 0,
       timezone: '+07:00'
     };
   }

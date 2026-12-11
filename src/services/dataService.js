@@ -313,15 +313,20 @@ export const initData = async () => {
     // Tambahkan baseSummaryData (sudah difetch di langkah 1) ke dalam Map agar tidak
     // double-fetch tahun pertama.
     const remainingYears = years.filter(yr => Number(yr) !== Number(baseSummaryData.selectedYear));
-    const additionalSummaries = await Promise.all(remainingYears.map(async year => {
-      const response = await fetch(`${API_ROOT}/api/public/summary?tahun=${year}`);
-      if (!response.ok) {
-        // Jangan lempar error — cukup log warning, lanjutkan dengan tahun lain
-        console.warn(`Gagal mengambil ringkasan nasional tahun ${year} (Status: ${response.status})`);
-        return null;
-      }
-      return response.json();
-    }));
+    const additionalSummaries = [];
+    for (let i = 0; i < remainingYears.length; i += 2) {
+      const batch = remainingYears.slice(i, i + 2);
+      const batchResults = await Promise.all(batch.map(async year => {
+        const response = await fetch(`${API_ROOT}/api/public/summary?tahun=${year}`);
+        if (!response.ok) {
+          // Jangan lempar error — cukup log warning, lanjutkan dengan tahun lain
+          console.warn(`Gagal mengambil ringkasan nasional tahun ${year} (Status: ${response.status})`);
+          return null;
+        }
+        return response.json();
+      }));
+      additionalSummaries.push(...batchResults);
+    }
 
     const allSummaries = [baseSummaryData, ...additionalSummaries].filter(
       s => s !== null && s.selectedYear != null
