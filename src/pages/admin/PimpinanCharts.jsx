@@ -2,6 +2,7 @@
 // Komponen grafik & peta Leaflet bersama untuk Dashboard Pimpinan, Visualisasi Data, & Admin.
 // Semua skala dihitung dinamis dari data (tidak ada angka yang di-hardcode).
 import React, { useMemo, useRef, useState, useCallback, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Info, ZoomIn, ZoomOut, RotateCcw, Maximize2, X } from 'lucide-react';
 import { MapContainer, TileLayer, CircleMarker, Popup, Tooltip, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -961,26 +962,99 @@ const LEAFLET_REGION_CENTERS = [
   { wilayah: 'Kalimantan & Papua', center: [-1.5, 126.0], zoom: 5 }
 ];
 
-function LeafletFlyAndResizeController({ center, zoom }) {
+const INDONESIA_FULL_BOUNDS = [
+  [-11.2, 94.8],
+  [6.2, 141.2]
+];
+
+function LeafletFlyAndResizeController({ center, zoom, fitIndonesia = false }) {
   const map = useMap();
 
   useEffect(() => {
-    const t1 = setTimeout(() => map.invalidateSize(), 120);
-    const t2 = setTimeout(() => map.invalidateSize(), 420);
+    const syncLayout = () => {
+      map.invalidateSize();
+      if (fitIndonesia) {
+        map.fitBounds(INDONESIA_FULL_BOUNDS, { padding: [24, 24], animate: false });
+      }
+    };
+    const t1 = setTimeout(syncLayout, 90);
+    const t2 = setTimeout(syncLayout, 360);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, [map]);
+  }, [map, fitIndonesia]);
 
   useEffect(() => {
-    if (center && zoom) {
-      map.invalidateSize();
+    map.invalidateSize();
+    if (fitIndonesia) {
+      map.fitBounds(INDONESIA_FULL_BOUNDS, { padding: [24, 24], animate: true });
+    } else if (center && zoom) {
       map.flyTo(center, zoom, { duration: 1.0 });
     }
-  }, [center, zoom, map]);
+  }, [center, zoom, fitIndonesia, map]);
 
   return null;
+}
+
+function getHeatmapTierMeta(stats, selectedAgama, maxHeatmapPop) {
+  let ratio;
+  if (selectedAgama === 'Semua') {
+    ratio = Math.pow((stats.totalPenduduk || 0) / Math.max(1, maxHeatmapPop), 0.45);
+  } else {
+    const pct = Number(stats.agamaPercentages?.[selectedAgama] ?? 0);
+    ratio = pct / 100;
+  }
+
+  // Selaras 100% dengan bar legenda .heatmap-gradient-strip: Biru -> Hijau -> Kuning -> Oranye -> Merah
+  if (ratio >= 0.78) {
+    return {
+      radius: 15,
+      fillColor: '#EF4444',
+      bgColor: '#FEF2F2',
+      borderColor: '#FECACA',
+      textColor: '#991B1B',
+      levelLabel: 'Tinggi'
+    };
+  }
+  if (ratio >= 0.55) {
+    return {
+      radius: 13.5,
+      fillColor: '#F97316',
+      bgColor: '#FFF7ED',
+      borderColor: '#FED7AA',
+      textColor: '#9A3412',
+      levelLabel: 'Cukup Tinggi'
+    };
+  }
+  if (ratio >= 0.35) {
+    return {
+      radius: 11.5,
+      fillColor: '#FACC15',
+      bgColor: '#FEFCE8',
+      borderColor: '#FEF08A',
+      textColor: '#854D0E',
+      levelLabel: 'Menengah'
+    };
+  }
+  if (ratio >= 0.15) {
+    return {
+      radius: 9.5,
+      fillColor: '#22C55E',
+      bgColor: '#ECFDF5',
+      borderColor: '#A7F3D0',
+      textColor: '#065F46',
+      levelLabel: 'Rendah'
+    };
+  }
+  return {
+    radius: 7.5,
+    fillColor: '#3B82F6',
+    bgColor: '#EFF6FF',
+    borderColor: '#BFDBFE',
+    textColor: '#1E40AF',
+    levelLabel: 'Sangat Rendah'
+  };
 }
 
 export function PimpinanLeafletMap({
@@ -1155,29 +1229,9 @@ export function PimpinanLeafletMap({
           fillColor = '#A7F3D0';
         }
       } else if (mode === 'heatmap') {
-        let ratio;
-        if (selectedAgama === 'Semua') {
-          ratio = Math.pow((stats.totalPenduduk || 0) / maxHeatmapPop, 0.45);
-        } else {
-          const pct = Number(stats.agamaPercentages?.[selectedAgama] ?? 0);
-          ratio = pct / 100;
-        }
-        if (ratio >= 0.78) {
-          radius = 15;
-          fillColor = '#D97706';
-        } else if (ratio >= 0.55) {
-          radius = 13;
-          fillColor = '#F59E0B';
-        } else if (ratio >= 0.35) {
-          radius = 11;
-          fillColor = '#10B981';
-        } else if (ratio >= 0.15) {
-          radius = 9;
-          fillColor = '#34D399';
-        } else {
-          radius = 7.5;
-          fillColor = '#A7F3D0';
-        }
+        const tier = getHeatmapTierMeta(stats, selectedAgama, maxHeatmapPop);
+        radius = tier.radius;
+        fillColor = tier.fillColor;
       } else {
         // mode === 'rumahIbadah'
         const count =
@@ -1256,26 +1310,38 @@ export function PimpinanLeafletMap({
     [mode, colorPalette, selectedAgama, selectedJenisRumah, maxHeatmapPop]
   );
 
-  const renderLeafletCanvas = (canvasHeight, inModal = false) => (
-    <div
-      className="pimpinan-leaflet-map-box"
-      style={{
-        position: 'relative',
-        width: '100%',
-        height: typeof canvasHeight === 'number' ? `${canvasHeight}px` : canvasHeight,
-        borderRadius: '12px',
-        overflow: 'hidden',
-        border: '1.5px solid #cbd5e1',
-        boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)'
-      }}
-    >
-      <MapContainer
-        center={flyTarget.center}
-        zoom={flyTarget.zoom}
-        scrollWheelZoom={true}
-        style={{ width: '100%', height: '100%' }}
+  const renderLeafletCanvas = (canvasHeight, inModal = false) => {
+    const shouldFitFullIndonesia =
+      inModal &&
+      selectedWilayah === 'Semua' &&
+      !(flySource === 'province' && resolvedSelectedProvName);
+
+    return (
+      <div
+        className="pimpinan-leaflet-map-box"
+        style={{
+          position: 'relative',
+          width: '100%',
+          height: typeof canvasHeight === 'number' ? `${canvasHeight}px` : canvasHeight,
+          minHeight: inModal ? '460px' : undefined,
+          flex: inModal ? '1 1 auto' : undefined,
+          borderRadius: '12px',
+          overflow: 'hidden',
+          border: '1.5px solid #cbd5e1',
+          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)'
+        }}
       >
-        <LeafletFlyAndResizeController center={flyTarget.center} zoom={flyTarget.zoom} />
+        <MapContainer
+          center={flyTarget.center}
+          zoom={flyTarget.zoom}
+          scrollWheelZoom={true}
+          style={{ width: '100%', height: '100%' }}
+        >
+          <LeafletFlyAndResizeController
+            center={flyTarget.center}
+            zoom={flyTarget.zoom}
+            fitIndonesia={shouldFitFullIndonesia}
+          />
 
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -1295,10 +1361,15 @@ export function PimpinanLeafletMap({
             rasioFormatted: '-',
             agamaPercentages: {},
             agamaPenduduk: {},
+            agamaRumah: {},
             worshipByJenis: {}
           };
 
           const style = getCircleStyle(prov, stats, isMatchWilayah, isSelectedProv);
+          const heatmapMeta =
+            mode === 'heatmap'
+              ? getHeatmapTierMeta(stats, selectedAgama, maxHeatmapPop)
+              : null;
           const displayRumah =
             selectedJenisRumah && selectedJenisRumah !== 'Semua'
               ? Number(stats.worshipByJenis?.[selectedJenisRumah] ?? 0)
@@ -1314,7 +1385,7 @@ export function PimpinanLeafletMap({
 
           return (
             <React.Fragment
-              key={`${prov.id}-${mode}-${selectedAgama}-${selectedJenisRumah}-${isMatchWilayah ? '1' : '0'}-${isSelectedProv ? 'S' : 'N'}`}
+              key={`${prov.id}-${mode}-${selectedAgama}-${selectedJenisRumah}-${isMatchWilayah ? '1' : '0'}`}
             >
               {/* Permanent Nama Provinsi Label */}
               <CircleMarker
@@ -1353,7 +1424,7 @@ export function PimpinanLeafletMap({
               >
                 {/* Hover Tooltip */}
                 <Tooltip direction="top" offset={[0, -10]} opacity={1}>
-                  <div style={{ padding: '3px 5px', minWidth: '175px' }}>
+                  <div style={{ padding: '4px 6px', minWidth: '215px' }}>
                     <div
                       style={{
                         fontSize: '0.83rem',
@@ -1400,7 +1471,42 @@ export function PimpinanLeafletMap({
                     >
                       ⚖️ Rasio: {stats.rasioFormatted}
                     </div>
-                    {(mode === 'agamaPct' || mode === 'heatmap') && displayAgamaPct !== null && (
+                    {mode === 'heatmap' && heatmapMeta ? (
+                      <div
+                        style={{
+                          fontSize: '0.73rem',
+                          color: heatmapMeta.textColor,
+                          fontWeight: 800,
+                          marginTop: '4px',
+                          background: heatmapMeta.bgColor,
+                          border: `1px solid ${heatmapMeta.borderColor}`,
+                          padding: '3px 7px',
+                          borderRadius: '5px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '5px'
+                        }}
+                      >
+                        <span
+                          style={{
+                            width: '8px',
+                            height: '8px',
+                            borderRadius: '50%',
+                            background: heatmapMeta.fillColor,
+                            flexShrink: 0
+                          }}
+                        />
+                        <span>
+                          {selectedAgama === 'Semua'
+                            ? `Kepadatan Penduduk • ${heatmapMeta.levelLabel}`
+                            : `${selectedAgama}: ${formatDecId(displayAgamaPct ?? 0, 1)}%${
+                                displayAgamaPop
+                                  ? ` (${Number(displayAgamaPop).toLocaleString('id-ID')} Jiwa)`
+                                  : ''
+                              } • ${heatmapMeta.levelLabel}`}
+                        </span>
+                      </div>
+                    ) : mode === 'agamaPct' && displayAgamaPct !== null ? (
                       <div
                         style={{
                           fontSize: '0.74rem',
@@ -1417,13 +1523,51 @@ export function PimpinanLeafletMap({
                           ? ` (${Number(displayAgamaPop).toLocaleString('id-ID')} Jiwa)`
                           : ''}
                       </div>
-                    )}
+                    ) : null}
+
+                    {(stats.agamaRumah || stats.agamaPenduduk) && (() => {
+                      const isPendudukMode = mode === 'penduduk' || mode === 'agamaPct' || mode === 'heatmap';
+                      const rows = [
+                        { key: 'Islam', label: isPendudukMode ? 'Islam' : 'Masjid', color: '#065f46' },
+                        { key: 'Kristen', label: isPendudukMode ? 'Kristen' : 'Gereja Kristen', color: '#2563eb' },
+                        { key: 'Katolik', label: isPendudukMode ? 'Katolik' : 'Gereja Katolik', color: '#f59e0b' },
+                        { key: 'Hindu', label: isPendudukMode ? 'Hindu' : 'Pura', color: '#ea580c' },
+                        { key: 'Buddha', label: isPendudukMode ? 'Buddha' : 'Vihara', color: '#8b5cf6' },
+                        { key: 'Konghucu', label: isPendudukMode ? 'Konghucu' : 'Kelenteng', color: '#06b6d4' }
+                      ];
+                      const sourceMap = isPendudukMode ? stats.agamaPenduduk : stats.agamaRumah;
+                      if (!sourceMap || Object.keys(sourceMap).length === 0) return null;
+                      return (
+                        <div style={{ borderTop: '1px solid #e2e8f0', marginTop: '6px', paddingTop: '5px' }}>
+                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.7rem' }}>
+                            <tbody>
+                              {rows.map((r) => {
+                                const val = Number(sourceMap[r.key] ?? 0);
+                                return (
+                                  <tr key={r.key}>
+                                    <td style={{ padding: '1.5px 0', color: '#334155' }}>
+                                      {mode !== 'heatmap' && (
+                                        <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', background: r.color, marginRight: '5px', verticalAlign: 'middle' }} />
+                                      )}
+                                      {r.label}
+                                    </td>
+                                    <td style={{ padding: '1.5px 0 1.5px 10px', textAlign: 'right', fontWeight: val === 0 ? 500 : 700, color: val === 0 ? '#94a3b8' : '#0f172a', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                                      {val.toLocaleString('id-ID')} {isPendudukMode ? 'jiwa' : 'unit'}
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      );
+                    })()}
                   </div>
                 </Tooltip>
 
                 {/* Click Popup Card (Matching Front-End IndonesiaMap.jsx) */}
                 <Popup>
-                  <div style={{ minWidth: '220px', padding: '4px' }}>
+                  <div style={{ minWidth: '245px', padding: '4px' }}>
                     <div
                       style={{
                         borderBottom: '1px solid #e2e8f0',
@@ -1520,7 +1664,45 @@ export function PimpinanLeafletMap({
                         </span>
                       </div>
 
-                      {displayAgamaPct !== null && (mode === 'agamaPct' || mode === 'heatmap') && (
+                      {mode === 'heatmap' && heatmapMeta ? (
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: '6px',
+                            fontSize: '0.74rem',
+                            color: heatmapMeta.textColor,
+                            padding: '5px 7px',
+                            background: heatmapMeta.bgColor,
+                            border: `1px solid ${heatmapMeta.borderColor}`,
+                            borderRadius: '5px',
+                            fontWeight: 800
+                          }}
+                        >
+                          <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                            <span
+                              style={{
+                                width: '8px',
+                                height: '8px',
+                                borderRadius: '50%',
+                                background: heatmapMeta.fillColor,
+                                flexShrink: 0
+                              }}
+                            />
+                            <span>
+                              {selectedAgama === 'Semua'
+                                ? 'Kepadatan Penduduk'
+                                : `Pemeluk ${selectedAgama}`}
+                            </span>
+                          </span>
+                          <span>
+                            {selectedAgama === 'Semua'
+                              ? heatmapMeta.levelLabel
+                              : `${formatDecId(displayAgamaPct ?? 0, 1)}% • ${heatmapMeta.levelLabel}`}
+                          </span>
+                        </div>
+                      ) : displayAgamaPct !== null && mode === 'agamaPct' ? (
                         <div
                           style={{
                             display: 'flex',
@@ -1536,8 +1718,91 @@ export function PimpinanLeafletMap({
                           <span>Pemeluk {selectedAgama}:</span>
                           <span>{formatDecId(displayAgamaPct, 1)}%</span>
                         </div>
-                      )}
+                      ) : null}
                     </div>
+
+                    {(stats.agamaRumah || stats.agamaPenduduk) && (() => {
+                      const isPendudukMode = mode === 'penduduk' || mode === 'agamaPct' || mode === 'heatmap';
+                      const rows = [
+                        { key: 'Islam', label: isPendudukMode ? 'Islam' : 'Masjid (Islam)', color: '#065f46' },
+                        { key: 'Kristen', label: isPendudukMode ? 'Kristen' : 'Gereja Kristen', color: '#2563eb' },
+                        { key: 'Katolik', label: isPendudukMode ? 'Katolik' : 'Gereja Katolik', color: '#f59e0b' },
+                        { key: 'Hindu', label: isPendudukMode ? 'Hindu' : 'Pura (Hindu)', color: '#ea580c' },
+                        { key: 'Buddha', label: isPendudukMode ? 'Buddha' : 'Vihara (Buddha)', color: '#8b5cf6' },
+                        { key: 'Konghucu', label: isPendudukMode ? 'Konghucu' : 'Kelenteng (Konghucu)', color: '#06b6d4' }
+                      ];
+                      const sourceMap = isPendudukMode ? stats.agamaPenduduk : stats.agamaRumah;
+                      if (!sourceMap || Object.keys(sourceMap).length === 0) return null;
+                      return (
+                        <div
+                          style={{
+                            borderTop: '1px solid #e2e8f0',
+                            paddingTop: '7px',
+                            marginBottom: onSelectProvince ? '10px' : '4px'
+                          }}
+                        >
+                          <div
+                            style={{
+                              fontSize: '0.66rem',
+                              fontWeight: 800,
+                              textTransform: 'uppercase',
+                              letterSpacing: '0.04em',
+                              color: '#475569',
+                              marginBottom: '4px'
+                            }}
+                          >
+                            {isPendudukMode ? `Rincian Pemeluk Agama (${year})` : `Rincian Rumah Ibadah (${year})`}
+                          </div>
+                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.73rem' }}>
+                            <tbody>
+                              {rows.map((r, rIdx) => {
+                                const val = Number(sourceMap[r.key] ?? 0);
+                                const isZero = val === 0;
+                                return (
+                                  <tr key={r.key}>
+                                    <td
+                                      style={{
+                                        padding: '3px 2px',
+                                        borderBottom: rIdx < rows.length - 1 ? '1px solid #f1f5f9' : 'none',
+                                        color: '#334155'
+                                      }}
+                                    >
+                                      {mode !== 'heatmap' && (
+                                        <span
+                                          style={{
+                                            display: 'inline-block',
+                                            width: '7px',
+                                            height: '7px',
+                                            borderRadius: '50%',
+                                            background: r.color,
+                                            marginRight: '6px',
+                                            verticalAlign: 'middle'
+                                          }}
+                                        />
+                                      )}
+                                      {r.label}
+                                    </td>
+                                    <td
+                                      style={{
+                                        padding: '3px 2px',
+                                        borderBottom: rIdx < rows.length - 1 ? '1px solid #f1f5f9' : 'none',
+                                        textAlign: 'right',
+                                        fontWeight: isZero ? 500 : 700,
+                                        color: isZero ? '#94a3b8' : '#0f172a',
+                                        fontVariantNumeric: 'tabular-nums',
+                                        whiteSpace: 'nowrap'
+                                      }}
+                                    >
+                                      {val.toLocaleString('id-ID')} {isPendudukMode ? 'jiwa' : 'unit'}
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      );
+                    })()}
 
                     {onSelectProvince && (
                       <button
@@ -1579,7 +1844,8 @@ export function PimpinanLeafletMap({
         </button>
       )}
     </div>
-  );
+    );
+  };
 
   return (
     <div className="pimpinan-leaflet-wrapper" style={{ width: '100%', flex: 1, minWidth: 0 }}>
@@ -1622,14 +1888,14 @@ export function PimpinanLeafletMap({
 
       {renderLeafletCanvas(height, false)}
 
-      {/* Fullscreen Map Modal */}
-      {isFullscreen && (
+      {/* Fullscreen Map Modal rendered into document.body so parent card transforms never clip it */}
+      {isFullscreen && typeof document !== 'undefined' && createPortal(
         <div className="pimpinan-modal-overlay" onClick={() => setIsFullscreen(false)}>
           <div
             className="pimpinan-modal-card pimpinan-map-fullscreen-modal"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="pimpinan-modal-header">
+            <div className="pimpinan-modal-header" style={{ flexShrink: 0, marginBottom: '12px' }}>
               <div>
                 <h3 className="pimpinan-modal-title">
                   {modalTitle ||
@@ -1643,19 +1909,29 @@ export function PimpinanLeafletMap({
                 type="button"
                 className="pimpinan-modal-close"
                 onClick={() => setIsFullscreen(false)}
+                aria-label="Tutup Peta Layar Penuh"
               >
                 <X size={20} />
               </button>
             </div>
 
-            <div style={{ padding: '0 4px 10px' }}>
+            <div
+              style={{
+                flex: '1 1 auto',
+                minHeight: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                padding: '0 2px 2px'
+              }}
+            >
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
                   flexWrap: 'wrap',
-                  marginBottom: '12px'
+                  marginBottom: '10px',
+                  flexShrink: 0
                 }}
               >
                 <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#475569', marginRight: '4px' }}>
@@ -1666,9 +1942,9 @@ export function PimpinanLeafletMap({
                     key={r.wilayah}
                     type="button"
                     onClick={() => {
-                setFlySource('region');
-                setSelectedWilayah(r.wilayah);
-              }}
+                      setFlySource('region');
+                      setSelectedWilayah(r.wilayah);
+                    }}
                     style={{
                       fontSize: '0.74rem',
                       fontWeight: 700,
@@ -1686,11 +1962,621 @@ export function PimpinanLeafletMap({
                 ))}
               </div>
 
-              {renderLeafletCanvas(500, true)}
+              {renderLeafletCanvas('100%', true)}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
+    </div>
+  );
+}
+
+const RELIGION_TREND_SERIES = [
+  { key: 'Islam', label: 'Islam', color: '#064E3B' },
+  { key: 'Kristen', label: 'Kristen', color: '#0284C7' },
+  { key: 'Katolik', label: 'Katolik', color: '#10B981' },
+  { key: 'Hindu', label: 'Hindu', color: '#F59E0B' },
+  { key: 'Buddha', label: 'Buddha', color: '#38BDF8' },
+  { key: 'Konghucu', label: 'Konghucu', color: '#4F46E5' }
+];
+
+/* ==========================================================================
+   Grafik Multi-Garis: Tren Jumlah Penduduk Berdasarkan Agama
+   ========================================================================== */
+export function PimpinanReligionTrendChart({
+  trendSeries = [],
+  selectedWilayah = 'Nasional',
+  selectedYear = ''
+}) {
+  const [hoveredTrendAgama, setHoveredTrendAgama] = useState(null);
+  const [pinnedTrendAgama, setPinnedTrendAgama] = useState(null);
+  const [hoveredYearPoint, setHoveredYearPoint] = useState(null);
+
+  const focusedTrendAgama = hoveredTrendAgama || pinnedTrendAgama;
+
+  const trendScaleMax = useMemo(() => {
+    if (selectedWilayah === 'Nasional' || !trendSeries.length) return 250;
+    const vals = trendSeries.flatMap((pt) => [
+      Number(pt.IslamJuta) || 0,
+      Number(pt.KristenJuta) || 0,
+      Number(pt.KatolikJuta) || 0,
+      Number(pt.HinduJuta) || 0,
+      Number(pt.BuddhaJuta) || 0,
+      Number(pt.KonghucuJuta) || 0
+    ]);
+    const peak = Math.max(0, ...vals);
+    if (peak <= 1) return 1;
+    if (peak <= 5) return 5;
+    if (peak <= 10) return 10;
+    if (peak <= 25) return 25;
+    if (peak <= 50) return 50;
+    if (peak <= 100) return 100;
+    return Math.ceil(peak / 50) * 50;
+  }, [selectedWilayah, trendSeries]);
+
+  const trendYTicks = useMemo(() => {
+    const ticks = [];
+    for (let i = 5; i >= 0; i--) {
+      const val = (trendScaleMax * i) / 5;
+      ticks.push(Number.isInteger(val) ? String(val) : val.toFixed(1).replace('.', ','));
+    }
+    return ticks;
+  }, [trendScaleMax]);
+
+  const getChartY = (jutaVal, idxInMinor = 0) => {
+    const val = Math.max(0, Number(jutaVal) || 0);
+    if (selectedWilayah !== 'Nasional') {
+      const ratio = Math.min(1, val / Math.max(0.1, trendScaleMax));
+      return 152 - ratio * 130;
+    }
+    if (val >= 40) {
+      const ratio = Math.min(1, (val - 40) / 220);
+      return 110 - ratio * 90;
+    }
+    if (val >= 12) return 114;
+    if (val >= 6) return 126;
+    if (val >= 3) return 135;
+    if (val >= 1) return 143;
+    return 150 - idxInMinor;
+  };
+
+  if (!trendSeries.length) {
+    return (
+      <div style={{ padding: '40px 12px', textAlign: 'center', color: '#64748B', fontSize: '0.84rem' }}>
+        Data tren penduduk berdasarkan agama belum tersedia.
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="pimpinan-chart-legend pimp-lap-trend-legend">
+        {RELIGION_TREND_SERIES.map((cfg) => {
+          const isFocused = focusedTrendAgama === cfg.key;
+          const isDimmed = focusedTrendAgama !== null && !isFocused;
+          return (
+            <button
+              key={cfg.key}
+              type="button"
+              style={{ '--leg-color': cfg.color }}
+              className={`legend-key pimp-lap-trend-leg ${isFocused ? 'is-focused' : ''} ${isDimmed ? 'is-dimmed' : ''}`}
+              onMouseEnter={() => setHoveredTrendAgama(cfg.key)}
+              onMouseLeave={() => setHoveredTrendAgama(null)}
+              onClick={() => setPinnedTrendAgama((prev) => (prev === cfg.key ? null : cfg.key))}
+              title={`Hover atau klik untuk menyorot tren ${cfg.label}`}
+            >
+              <span className="key-dot" style={{ backgroundColor: cfg.color }} />
+              <span>{cfg.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="pimpinan-trend-chart-wrap" style={{ position: 'relative' }}>
+        <div className="pimpinan-y-axis-title">Juta Jiwa</div>
+        <div className="pimpinan-bars-scale-y" style={{ height: '165px', paddingBottom: '18px' }}>
+          {trendYTicks.map((tickLabel, idx) => (
+            <span key={`y-tick-${idx}`}>{tickLabel}</span>
+          ))}
+        </div>
+
+        <div
+          className="pimpinan-line-points-canvas"
+          style={{ position: 'relative', height: '185px' }}
+          onMouseLeave={() => setHoveredYearPoint(null)}
+        >
+          <svg
+            key={`${selectedYear}-${selectedWilayah}-${trendSeries.length}`}
+            viewBox="0 0 520 165"
+            className="pimpinan-line-svg pimp-lap-trend-svg"
+            style={{ height: '160px' }}
+            preserveAspectRatio="none"
+          >
+            <defs>
+              {RELIGION_TREND_SERIES.map((cfg) => (
+                <linearGradient
+                  key={`dash-grad-${cfg.key}`}
+                  id={`pimpDashTrendArea-${cfg.key}`}
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop offset="0%" stopColor={cfg.color} stopOpacity="0.22" />
+                  <stop offset="100%" stopColor={cfg.color} stopOpacity="0.01" />
+                </linearGradient>
+              ))}
+            </defs>
+
+            {[22, 48, 74, 100, 126, 152].map((gy) => (
+              <line key={gy} x1="0" y1={gy} x2="520" y2={gy} stroke="#F1F5F9" strokeWidth="1" />
+            ))}
+
+            {hoveredYearPoint && trendSeries.length > 0 && (() => {
+              const hIdx = trendSeries.findIndex((p) => String(p.tahun) === String(hoveredYearPoint.tahun));
+              if (hIdx < 0) return null;
+              const stepX = (520 - 90) / Math.max(1, trendSeries.length - 1);
+              const hx = 45 + hIdx * stepX;
+              return (
+                <g className="pimp-lap-hover-guide">
+                  <rect
+                    x={hx - stepX * 0.32}
+                    y="10"
+                    width={stepX * 0.64}
+                    height="146"
+                    rx="6"
+                    fill="#10B981"
+                    fillOpacity="0.07"
+                  />
+                  <line
+                    x1={hx}
+                    y1="14"
+                    x2={hx}
+                    y2="156"
+                    stroke="#059669"
+                    strokeWidth="1.2"
+                    strokeDasharray="3 3"
+                    strokeOpacity="0.55"
+                  />
+                </g>
+              );
+            })()}
+
+            {trendSeries.length > 1 && (() => {
+              const activeKey = focusedTrendAgama || 'Islam';
+              const activeIdx = RELIGION_TREND_SERIES.findIndex((c) => c.key === activeKey);
+              if (activeIdx < 0) return null;
+              const firstX = 45;
+              const lastX = 45 + (trendSeries.length - 1) * ((520 - 90) / Math.max(1, trendSeries.length - 1));
+              const linePts = trendSeries
+                .map((pt, idx) => {
+                  const x = 45 + idx * ((520 - 90) / Math.max(1, trendSeries.length - 1));
+                  const y = getChartY(pt[`${activeKey}Juta`], activeIdx);
+                  return `${x},${y}`;
+                })
+                .join(' ');
+              return (
+                <polygon
+                  key={`area-${activeKey}`}
+                  points={`${firstX},152 ${linePts} ${lastX},152`}
+                  fill={`url(#pimpDashTrendArea-${activeKey})`}
+                  className="pimp-lap-trend-area"
+                />
+              );
+            })()}
+
+            {RELIGION_TREND_SERIES.map((cfg, rIdx) => {
+              const points = trendSeries
+                .map((pt, idx) => {
+                  const x = 45 + idx * ((520 - 90) / Math.max(1, trendSeries.length - 1));
+                  const y = getChartY(pt[`${cfg.key}Juta`], rIdx);
+                  return `${x},${y}`;
+                })
+                .join(' ');
+              const isFocused = focusedTrendAgama === cfg.key;
+              const isDimmed = focusedTrendAgama !== null && !isFocused;
+
+              return (
+                <g
+                  key={cfg.key}
+                  className={`pimp-lap-series-group ${isFocused ? 'is-focused' : ''} ${isDimmed ? 'is-dimmed' : ''}`}
+                >
+                  <polyline
+                    fill="none"
+                    stroke={cfg.color}
+                    strokeWidth={isFocused ? '3' : (cfg.key === 'Islam' ? '2.4' : '1.9')}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    points={points}
+                    pathLength="100"
+                    className="pimp-lap-trend-line"
+                    style={{ '--series-idx': rIdx }}
+                  />
+                  {trendSeries.map((pt, idx) => {
+                    const x = 45 + idx * ((520 - 90) / Math.max(1, trendSeries.length - 1));
+                    const y = getChartY(pt[`${cfg.key}Juta`], rIdx);
+                    const isYearHovered = hoveredYearPoint && String(hoveredYearPoint.tahun) === String(pt.tahun);
+                    return (
+                      <g key={`${cfg.key}-${pt.tahun}`}>
+                        {isYearHovered && !isDimmed && (
+                          <circle
+                            cx={x}
+                            cy={y}
+                            r="8.5"
+                            fill="none"
+                            stroke={cfg.color}
+                            strokeWidth="1.2"
+                            className="pimp-lap-dot-halo"
+                          />
+                        )}
+                        <circle
+                          cx={x}
+                          cy={y}
+                          r={isFocused || isYearHovered ? '5.2' : '4'}
+                          fill={cfg.color}
+                          stroke="#FFFFFF"
+                          strokeWidth="1.3"
+                          className="pimp-lap-trend-dot"
+                          style={{ cursor: 'pointer', '--series-idx': rIdx, '--dot-idx': idx }}
+                          onMouseEnter={() => setHoveredYearPoint(pt)}
+                        />
+                      </g>
+                    );
+                  })}
+                </g>
+              );
+            })}
+
+            {trendSeries.map((pt, idx) => {
+              const stepX = (520 - 90) / Math.max(1, trendSeries.length - 1);
+              const cx = 45 + idx * stepX;
+              return (
+                <rect
+                  key={`hit-${pt.tahun}`}
+                  x={Math.max(0, cx - stepX / 2)}
+                  y="0"
+                  width={stepX}
+                  height="165"
+                  fill="transparent"
+                  style={{ cursor: 'pointer' }}
+                  onMouseEnter={() => setHoveredYearPoint(pt)}
+                />
+              );
+            })}
+          </svg>
+
+          <div className="pimpinan-line-x-axis" style={{ padding: '4px 18px 0' }}>
+            {trendSeries.map((pt) => {
+              const isHovered = hoveredYearPoint && String(hoveredYearPoint.tahun) === String(pt.tahun);
+              return (
+                <span
+                  key={pt.tahun}
+                  onMouseEnter={() => setHoveredYearPoint(pt)}
+                  className={`pimp-lap-x-year ${isHovered ? 'is-hovered' : ''}`}
+                  style={{
+                    cursor: 'pointer',
+                    color: isHovered ? '#064E3B' : undefined,
+                    fontWeight: isHovered || String(pt.tahun) === String(selectedYear) ? 800 : 600
+                  }}
+                >
+                  {pt.tahun}
+                </span>
+              );
+            })}
+          </div>
+
+          {hoveredYearPoint && (
+            <div className="pimpinan-trend-tooltip pimp-lap-tooltip-anim">
+              <div className="pimpinan-trend-tooltip-title">
+                Tahun {hoveredYearPoint.tahun} (Total: {hoveredYearPoint.totalJuta.toLocaleString('id-ID')} Juta)
+              </div>
+              <div className="pimpinan-trend-tooltip-grid">
+                {RELIGION_TREND_SERIES.map((cfg) => {
+                  const isRowHighlighted = focusedTrendAgama === cfg.key;
+                  return (
+                    <div
+                      key={cfg.key}
+                      className="pimpinan-trend-tooltip-row"
+                      style={{
+                        opacity: focusedTrendAgama && !isRowHighlighted ? 0.52 : 1,
+                        fontWeight: isRowHighlighted ? 700 : 500
+                      }}
+                    >
+                      <span className="key-dot" style={{ backgroundColor: cfg.color }} />
+                      <span>{cfg.label}:</span>
+                      <strong>{Number(hoveredYearPoint[cfg.key] || 0).toLocaleString('id-ID')} Jiwa</strong>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ==========================================================================
+   Grafik Garis Ganda: Prediksi Tren Penduduk & Rumah Ibadah (2021–2030)
+   ========================================================================== */
+export function PimpinanPredictionTrendChart({
+  historicalSeries = [],
+  forecastSeries = [],
+  selectedWilayah = 'Nasional',
+  forecastHorizon = 5,
+  focusPredYear = 2026,
+  onFocusYearChange = null
+}) {
+  const [hoveredSeries, setHoveredSeries] = useState(null);
+  const [hoveredYear, setHoveredYear] = useState(null);
+
+  const chartSeries = useMemo(
+    () => [...historicalSeries, ...forecastSeries],
+    [historicalSeries, forecastSeries]
+  );
+
+  const SVG_W = 900;
+  const SVG_H = 215;
+  const PAD_L = 42;
+  const PAD_R = 38;
+  const totalPts = Math.max(2, chartSeries.length);
+  const getX = (idx) => PAD_L + (idx * (SVG_W - PAD_L - PAD_R)) / (totalPts - 1);
+
+  const pendValues = chartSeries.map((p) => Number(p.pendudukJuta) || 0);
+  const rumValues = chartSeries.map((p) => Number(p.rumahRibu) || 0);
+  const minPend = Math.min(...pendValues, 0);
+  const maxPend = Math.max(...pendValues, 1);
+  const minRum = Math.min(...rumValues, 0);
+  const maxRum = Math.max(...rumValues, 1);
+
+  const getPendY = (val) => {
+    const span = Math.max(0.01, maxPend - minPend);
+    const norm = (Number(val) - minPend) / span;
+    return 62 - norm * 26;
+  };
+
+  const getRumY = (val) => {
+    const span = Math.max(0.01, maxRum - minRum);
+    const norm = (Number(val) - minRum) / span;
+    return 140 - norm * 26;
+  };
+
+  const lastHistIdx = Math.max(0, historicalSeries.length - 1);
+  const dividerX =
+    forecastSeries.length > 0
+      ? (getX(lastHistIdx) + getX(lastHistIdx + 1)) / 2
+      : SVG_W - PAD_R;
+
+  if (!chartSeries.length) {
+    return (
+      <div style={{ padding: '44px 12px', textAlign: 'center', color: '#64748B', fontSize: '0.84rem' }}>
+        Data prediksi tren belum tersedia.
+      </div>
+    );
+  }
+
+  const hoveredPoint = hoveredYear
+    ? chartSeries.find((p) => Number(p.tahun) === Number(hoveredYear))
+    : null;
+
+  return (
+    <div>
+      <div className="pimpinan-pred-subbar" style={{ marginBottom: '10px' }}>
+        <div className="pimpinan-chart-legend" style={{ margin: 0, gap: '14px' }}>
+          <div
+            className={`legend-key pimp-pred-leg-btn ${hoveredSeries === 'penduduk' ? 'is-focused' : ''} ${hoveredSeries === 'rumah' ? 'is-dimmed' : ''}`}
+            onMouseEnter={() => setHoveredSeries('penduduk')}
+            onMouseLeave={() => setHoveredSeries(null)}
+          >
+            <span className="key-dot" style={{ background: '#064E3B' }} />
+            <span>Penduduk (Juta Jiwa)</span>
+          </div>
+          <div
+            className={`legend-key pimp-pred-leg-btn ${hoveredSeries === 'rumah' ? 'is-focused' : ''} ${hoveredSeries === 'penduduk' ? 'is-dimmed' : ''}`}
+            onMouseEnter={() => setHoveredSeries('rumah')}
+            onMouseLeave={() => setHoveredSeries(null)}
+          >
+            <span className="key-dot" style={{ background: '#6EE7B7' }} />
+            <span>Rumah Ibadah (Ribu Unit)</span>
+          </div>
+        </div>
+
+        {hoveredPoint && (
+          <div style={{ fontSize: '0.76rem', color: '#064E3B', fontWeight: 700, background: '#ECFDF5', padding: '4px 10px', borderRadius: '6px' }}>
+            {hoveredPoint.tahun} ({hoveredPoint.isForecast ? 'Prediksi' : 'Aktual'}):{' '}
+            {Number(hoveredPoint.penduduk || 0).toLocaleString('id-ID')} Jiwa •{' '}
+            {Number(hoveredPoint.rumahIbadah || 0).toLocaleString('id-ID')} Unit (1 : {hoveredPoint.rasio || '-'})
+          </div>
+        )}
+      </div>
+
+      <div className="pimpinan-pred-chart-box">
+        <div className="pimpinan-bars-scale-y" style={{ height: '190px', paddingBottom: '22px' }}>
+          {(selectedWilayah === 'Nasional'
+            ? [300, 250, 200, 150, 100, 50, 0]
+            : (() => {
+                const top = Math.max(6, Math.ceil((maxPend * 1.15) / 6) * 6);
+                return [0, 1, 2, 3, 4, 5, 6].map((i) => Math.round((top * (6 - i)) / 6));
+              })()
+          ).map((tick, idx) => (
+            <span key={`dash-pred-y-${idx}`}>{tick}</span>
+          ))}
+        </div>
+
+        <div className="pimpinan-pred-svg-container">
+          <svg
+            key={`${selectedWilayah}-${forecastHorizon}-${chartSeries.length}`}
+            viewBox={`0 0 ${SVG_W} ${SVG_H}`}
+            className="pimpinan-pred-svg"
+            preserveAspectRatio="none"
+          >
+            {forecastSeries.length > 0 && (
+              <>
+                <rect
+                  x={dividerX}
+                  y="10"
+                  width={SVG_W - dividerX - 10}
+                  height="170"
+                  fill="#ECFDF5"
+                  fillOpacity="0.85"
+                  className="pimp-pred-forecast-zone"
+                />
+                <line
+                  x1={dividerX}
+                  y1="10"
+                  x2={dividerX}
+                  y2="180"
+                  stroke="#94A3B8"
+                  strokeWidth="1.2"
+                  strokeDasharray="4 4"
+                  pathLength="100"
+                  className="pimp-pred-divider"
+                />
+              </>
+            )}
+
+            {[20, 47, 74, 101, 128, 155, 180].map((gy) => (
+              <line key={gy} x1="0" y1={gy} x2={SVG_W} y2={gy} stroke="#E2E8F0" strokeWidth="0.8" />
+            ))}
+
+            {(hoveredYear || focusPredYear) && chartSeries.some((p) => Number(p.tahun) === Number(hoveredYear || focusPredYear)) && (() => {
+              const targetYr = hoveredYear || focusPredYear;
+              const tIdx = chartSeries.findIndex((p) => Number(p.tahun) === Number(targetYr));
+              if (tIdx < 0) return null;
+              const gx = getX(tIdx);
+              return (
+                <line
+                  x1={gx}
+                  y1="14"
+                  x2={gx}
+                  y2="178"
+                  stroke="#059669"
+                  strokeWidth="1.2"
+                  strokeDasharray="2 3"
+                  strokeOpacity={hoveredYear ? '0.5' : '0.28'}
+                />
+              );
+            })()}
+
+            {chartSeries.length > 1 && (
+              <polyline
+                fill="none"
+                stroke="#064E3B"
+                strokeWidth={hoveredSeries === 'penduduk' ? '3.2' : '2.4'}
+                pathLength="100"
+                className={`pimp-pred-line ${hoveredSeries === 'rumah' ? 'is-dimmed' : ''}`}
+                points={chartSeries.map((pt, idx) => `${getX(idx)},${getPendY(pt.pendudukJuta)}`).join(' ')}
+              />
+            )}
+
+            {chartSeries.length > 1 && (
+              <polyline
+                fill="none"
+                stroke="#6EE7B7"
+                strokeWidth={hoveredSeries === 'rumah' ? '3.2' : '2.4'}
+                pathLength="100"
+                className={`pimp-pred-line ${hoveredSeries === 'penduduk' ? 'is-dimmed' : ''}`}
+                points={chartSeries.map((pt, idx) => `${getX(idx)},${getRumY(pt.rumahRibu)}`).join(' ')}
+              />
+            )}
+
+            {chartSeries.map((pt, idx) => {
+              const x = getX(idx);
+              const yPend = getPendY(pt.pendudukJuta);
+              const yRum = getRumY(pt.rumahRibu);
+              const isFocused = Number(pt.tahun) === Number(focusPredYear);
+              const isHovered = Number(pt.tahun) === Number(hoveredYear);
+
+              return (
+                <g
+                  key={pt.tahun}
+                  className="pimp-pred-pt-group"
+                  style={{ cursor: pt.isForecast ? 'pointer' : 'default', '--pt-idx': idx }}
+                  onMouseEnter={() => setHoveredYear(pt.tahun)}
+                  onMouseLeave={() => setHoveredYear(null)}
+                  onClick={() => {
+                    if (pt.isForecast && onFocusYearChange) onFocusYearChange(pt.tahun);
+                  }}
+                >
+                  {isFocused && pt.isForecast && (
+                    <>
+                      <circle cx={x} cy={yPend} r="9" fill="none" stroke="#064E3B" strokeWidth="1.2" className="pimp-pred-focus-ring" />
+                      <circle cx={x} cy={yRum} r="9" fill="none" stroke="#10B981" strokeWidth="1.2" className="pimp-pred-focus-ring" />
+                    </>
+                  )}
+                  <circle
+                    cx={x}
+                    cy={yPend}
+                    r={isFocused || isHovered ? '5.6' : '4.2'}
+                    fill="#064E3B"
+                    stroke="#FFFFFF"
+                    strokeWidth="1.4"
+                    className={`pimp-pred-dot ${hoveredSeries === 'rumah' ? 'is-dimmed' : ''}`}
+                  />
+                  <text
+                    x={x}
+                    y={yPend - 10}
+                    textAnchor="middle"
+                    fontSize="11"
+                    fontWeight="700"
+                    fill={isFocused || isHovered ? '#064E3B' : '#0F172A'}
+                    opacity={hoveredSeries === 'rumah' ? 0.3 : 1}
+                  >
+                    {formatDecId(pt.pendudukJuta, 2)}
+                  </text>
+                  <circle
+                    cx={x}
+                    cy={yRum}
+                    r={isFocused || isHovered ? '5.6' : '4.2'}
+                    fill="#34D399"
+                    stroke="#FFFFFF"
+                    strokeWidth="1.4"
+                    className={`pimp-pred-dot ${hoveredSeries === 'penduduk' ? 'is-dimmed' : ''}`}
+                  />
+                  <text
+                    x={x}
+                    y={yRum + 17}
+                    textAnchor="middle"
+                    fontSize="11"
+                    fontWeight="700"
+                    fill={isFocused || isHovered ? '#047857' : '#0F172A'}
+                    opacity={hoveredSeries === 'penduduk' ? 0.3 : 1}
+                  >
+                    {formatDecId(pt.rumahRibu, 2)}
+                  </text>
+                  <text
+                    x={x}
+                    y="200"
+                    textAnchor="middle"
+                    fontSize="11.5"
+                    fontWeight={isFocused || pt.isForecast ? '700' : '600'}
+                    fill={isFocused ? '#059669' : (pt.isForecast ? '#064E3B' : '#334155')}
+                  >
+                    {pt.tahun}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+      </div>
+
+      <div className="pimpinan-pred-bottom-legend">
+        <div className="pred-legend-pill">
+          <span className="legend-item-dot">
+            <span className="key-dot" style={{ background: '#064E3B' }} />
+            <span>Data Aktual ({historicalSeries[0]?.tahun || 2021}–{historicalSeries[historicalSeries.length - 1]?.tahun || 2025})</span>
+          </span>
+          <span className="legend-item-dot">
+            <span className="key-dot" style={{ background: '#6EE7B7' }} />
+            <span>
+              Prediksi Regresi Linier ({forecastSeries[0]?.tahun || 2026}–{forecastSeries[forecastSeries.length - 1]?.tahun || 2030})
+            </span>
+          </span>
+        </div>
+      </div>
     </div>
   );
 }

@@ -16,7 +16,7 @@ import {
 } from '../components/Icons';
 import {
   getForecastSeries,
-  getAvailableYears,
+  getDefaultYear,
   getProvincesList,
   formatNumber,
   formatPercent,
@@ -33,7 +33,7 @@ const PredictionPage = ({ navigate, isEntranceReady = true }) => {
   const [horizonYears, setHorizonYears] = useState(3);
   const [statHoverTicks, setStatHoverTicks] = useState([0, 0, 0]);
   const pageRootRef = useRef(null);
-  const latestAvailableYear = getAvailableYears()[0] ?? null;
+  const latestAvailableYear = getDefaultYear();
 
   const bumpStatTick = (idx) => {
     setStatHoverTicks((prev) => prev.map((v, i) => (i === idx ? v + 1 : v)));

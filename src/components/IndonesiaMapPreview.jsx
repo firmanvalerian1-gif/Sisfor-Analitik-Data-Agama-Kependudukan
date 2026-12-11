@@ -5,7 +5,7 @@ import {
   getMasterData,
   getPendudukData,
   getProvinsiMaster,
-  getAvailableYears
+  getDefaultYear
 } from '../services/dataService';
 import { PimpinanLeafletMap } from '../pages/admin/PimpinanCharts';
 
@@ -18,9 +18,29 @@ const LEGEND_ITEMS = [
   { label: '< 2.000', color: '#93c5fd' }
 ];
 
+const emptyAgamaTotals = () => ({
+  Islam: 0,
+  Kristen: 0,
+  Katolik: 0,
+  Hindu: 0,
+  Buddha: 0,
+  Konghucu: 0
+});
+
+const normalizeCanonAgama = (val) => {
+  const lower = String(val || '').trim().toLowerCase();
+  if (lower.includes('islam')) return 'Islam';
+  if (lower.includes('kristen') || lower.includes('protestan')) return 'Kristen';
+  if (lower.includes('katolik')) return 'Katolik';
+  if (lower.includes('hindu')) return 'Hindu';
+  if (lower.includes('buddha') || lower.includes('budha')) return 'Buddha';
+  if (lower.includes('konghucu') || lower.includes('khonghucu')) return 'Konghucu';
+  return null;
+};
+
 const IndonesiaMapPreview = ({ year = null }) => {
   const [selectedProv, setSelectedProv] = useState('');
-  const activeYear = Number(year ?? getAvailableYears()[0] ?? 2025);
+  const activeYear = Number(year ?? getDefaultYear() ?? 2025);
 
   const provincesData = useMemo(() => {
     const provMaster = getProvinsiMaster() || [];
@@ -38,7 +58,10 @@ const IndonesiaMapPreview = ({ year = null }) => {
         provinsi: provName,
         totalPenduduk: 0,
         totalRumahIbadah: 0,
-        fallbackPemeluk: 0
+        fallbackPemeluk: 0,
+        agamaPenduduk: emptyAgamaTotals(),
+        fallbackAgamaPenduduk: emptyAgamaTotals(),
+        agamaRumah: emptyAgamaTotals()
       };
     });
 
@@ -47,7 +70,12 @@ const IndonesiaMapPreview = ({ year = null }) => {
       .forEach((d) => {
         const code = String(d.kode_wilayah || codeByName.get(d.provinsi) || '');
         if (statsByCode[code]) {
-          statsByCode[code].totalPenduduk += Number(d.jumlah_penduduk || 0);
+          const val = Number(d.jumlah_penduduk || 0);
+          statsByCode[code].totalPenduduk += val;
+          const ag = normalizeCanonAgama(d.agama);
+          if (ag) {
+            statsByCode[code].agamaPenduduk[ag] += val;
+          }
         }
       });
 
@@ -56,8 +84,15 @@ const IndonesiaMapPreview = ({ year = null }) => {
       .forEach((d) => {
         const code = String(d.kodeWilayah || codeByName.get(d.provinsi) || '');
         if (statsByCode[code]) {
-          statsByCode[code].totalRumahIbadah += Number(d.rumahIbadah || 0);
-          statsByCode[code].fallbackPemeluk += Number(d.pemeluk || 0);
+          const rVal = Number(d.rumahIbadah || 0);
+          const pVal = Number(d.pemeluk || 0);
+          statsByCode[code].totalRumahIbadah += rVal;
+          statsByCode[code].fallbackPemeluk += pVal;
+          const ag = normalizeCanonAgama(d.agama);
+          if (ag) {
+            statsByCode[code].agamaRumah[ag] += rVal;
+            statsByCode[code].fallbackAgamaPenduduk[ag] += pVal;
+          }
         }
       });
 
@@ -65,7 +100,9 @@ const IndonesiaMapPreview = ({ year = null }) => {
       kode_wilayah: row.kode_wilayah,
       provinsi: row.provinsi,
       totalPenduduk: row.totalPenduduk > 0 ? row.totalPenduduk : row.fallbackPemeluk,
-      totalRumahIbadah: row.totalRumahIbadah
+      totalRumahIbadah: row.totalRumahIbadah,
+      agamaPenduduk: row.totalPenduduk > 0 ? row.agamaPenduduk : row.fallbackAgamaPenduduk,
+      agamaRumah: row.agamaRumah
     }));
   }, [activeYear]);
 

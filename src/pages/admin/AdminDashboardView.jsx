@@ -1,10 +1,12 @@
 // src/pages/admin/AdminDashboardView.jsx
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { adminService } from '../../services/adminService';
+import { subscribeDataUpdate } from '../../services/dataService';
 import {
   Users, Building2, MapPin, Database, ArrowRight,
   History, Calendar, PieChart, FileText, Download, Scale, X,
-  Check, Loader2, Globe2, BarChart3
+  Check, Loader2, Globe2, BarChart3, UploadCloud, UserCog,
+  MessageSquare, Settings, Plus
 } from 'lucide-react';
 import { PimpinanLeafletMap, formatDecId } from './PimpinanCharts';
 import { PROVINCES_GEO } from '../../data/provinceGeo';
@@ -342,15 +344,260 @@ function AdminInteractiveDonut({
   );
 }
 
-export default function AdminDashboardView({ setActiveTab, user }) {
+function formatCompactCount(num, decimals = 1) {
+  const n = Number(num || 0);
+  if (n >= 1_000_000) {
+    const v = n / 1_000_000;
+    return `${Number.isInteger(v) ? v : formatDecId(v, decimals)} Jt`;
+  }
+  if (n >= 1_000) {
+    const v = n / 1_000;
+    return `${Number.isInteger(v) ? v : formatDecId(v, decimals)} Rb`;
+  }
+  return n.toLocaleString('id-ID');
+}
+
+export function AdminTrendAreaChart({
+  data = [],
+  valueKey = 'penduduk',
+  unitLabel = 'Jiwa',
+  lineColor = '#064E3B',
+  areaColor = '#10B981',
+  activeYear = null,
+  onPointClick = null,
+  emptyText = 'Belum ada data tren.'
+}) {
+  const [hoveredIdx, setHoveredIdx] = useState(null);
+
+  const width = 500;
+  const height = 212;
+  const padding = { top: 22, right: 24, bottom: 30, left: 60 };
+  const chartW = width - padding.left - padding.right;
+  const chartH = height - padding.top - padding.bottom;
+
+  const pointsData = useMemo(() => {
+    return (data || []).map((d, idx, arr) => {
+      const val = Number(d[valueKey] || 0);
+      const prevVal = idx > 0 ? Number(arr[idx - 1][valueKey] || 0) : null;
+      const yoy = prevVal && prevVal > 0 ? ((val - prevVal) / prevVal) * 100 : null;
+      return {
+        year: d.tahun,
+        val,
+        yoy
+      };
+    });
+  }, [data, valueKey]);
+
+  const { minVal, maxVal, yTicks, points, pathD, areaD } = useMemo(() => {
+    if (!pointsData.length) {
+      return { minVal: 0, maxVal: 1, yTicks: [], points: [], pathD: '', areaD: '' };
+    }
+    const vals = pointsData.map((p) => p.val);
+    const rawMax = Math.max(...vals);
+    const rawMin = Math.min(...vals);
+    const span = rawMax - rawMin || Math.max(rawMax * 0.1, 1);
+    const computedMin = Math.max(0, rawMin - span * 0.22);
+    const computedMax = rawMax + span * 0.22;
+    const range = computedMax - computedMin || 1;
+
+    const tickCount = 5;
+    const step = (computedMax - computedMin) / (tickCount - 1);
+    const ticks = Array.from({ length: tickCount }, (_, i) => {
+      const v = computedMax - i * step;
+      return formatCompactCount(v, 1);
+    });
+
+    const pts = pointsData.map((d, i) => {
+      const x = padding.left + (pointsData.length > 1 ? i / (pointsData.length - 1) : 0.5) * chartW;
+      const y = padding.top + chartH - ((d.val - computedMin) / range) * chartH;
+      return { ...d, x, y };
+    });
+
+    const pD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+    const aD = `${pD} L ${pts[pts.length - 1].x} ${padding.top + chartH} L ${pts[0].x} ${padding.top + chartH} Z`;
+    return { minVal: computedMin, maxVal: computedMax, yTicks: ticks, points: pts, pathD: pD, areaD: aD };
+  }, [pointsData, chartW, chartH, padding.left, padding.top]);
+
+  if (!points.length) {
+    return <p className="empty-text">{emptyText}</p>;
+  }
+
+  const gradId = `admin-trend-grad-${String(valueKey).replace(/[^a-zA-Z0-9_-]/g, '')}-${String(lineColor).replace('#', '')}`;
+  const hoveredPoint = hoveredIdx !== null && points[hoveredIdx] ? points[hoveredIdx] : null;
+  void minVal;
+  void maxVal;
+
+  return (
+    <div className="admin-trend-chart-wrap" onMouseLeave={() => setHoveredIdx(null)}>
+      <svg viewBox={`0 0 ${width} ${height}`} className="admin-trend-svg">
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={areaColor} stopOpacity="0.28" />
+            <stop offset="100%" stopColor={areaColor} stopOpacity="0.02" />
+          </linearGradient>
+        </defs>
+
+        {yTicks.map((label, idx) => {
+          const y = padding.top + (idx / (yTicks.length - 1)) * chartH;
+          return (
+            <g key={`${label}-${idx}`}>
+              <line
+                x1={padding.left}
+                y1={y}
+                x2={width - padding.right}
+                y2={y}
+                className="admin-trend-gridline"
+                strokeDasharray="3 3"
+              />
+              <text x={padding.left - 10} y={y + 3.5} textAnchor="end" className="admin-trend-ytick">
+                {label}
+              </text>
+            </g>
+          );
+        })}
+
+        {hoveredPoint && (
+          <line
+            x1={hoveredPoint.x}
+            y1={padding.top}
+            x2={hoveredPoint.x}
+            y2={padding.top + chartH}
+            stroke={lineColor}
+            strokeOpacity="0.35"
+            strokeWidth="1.5"
+            strokeDasharray="4 4"
+          />
+        )}
+
+        <path d={areaD} fill={`url(#${gradId})`} />
+
+        <path
+          d={pathD}
+          fill="none"
+          stroke={lineColor}
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+
+        {points.map((p, idx) => {
+          const isActive = hoveredIdx === idx || (activeYear !== null && Number(activeYear) === Number(p.year));
+          return (
+            <text
+              key={p.year}
+              x={p.x}
+              y={height - 7}
+              textAnchor="middle"
+              className={`admin-trend-xtick${isActive ? ' is-active' : ''}`}
+              style={isActive ? { fill: lineColor } : undefined}
+            >
+              {p.year}
+            </text>
+          );
+        })}
+
+        {points.map((p, idx) => {
+          const isActive = hoveredIdx === idx;
+          const isRinged = activeYear !== null
+            ? Number(activeYear) === Number(p.year)
+            : idx === points.length - 1;
+          return (
+            <g key={p.year}>
+              {isRinged && (
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r="8"
+                  fill="none"
+                  stroke={lineColor}
+                  strokeOpacity="0.35"
+                  strokeWidth="1.4"
+                />
+              )}
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r={isActive ? '6' : '4.5'}
+                fill="#ffffff"
+                stroke={lineColor}
+                strokeWidth={isActive ? '3' : '2.4'}
+                style={{ cursor: 'pointer' }}
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onClick={() => onPointClick?.(p.year)}
+              />
+              {/* Invisible wider hit target for easy hover & click */}
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r="18"
+                fill="transparent"
+                style={{ cursor: 'pointer' }}
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onClick={() => onPointClick?.(p.year)}
+              />
+            </g>
+          );
+        })}
+      </svg>
+
+      {hoveredPoint && (
+        <div
+          className="admin-trend-tooltip"
+          style={{
+            left: `${(hoveredPoint.x / width) * 100}%`,
+            top: `${Math.max(12, (hoveredPoint.y / height) * 100 - 12)}%`
+          }}
+        >
+          <div>Tahun {hoveredPoint.year}</div>
+          <strong>
+            {formatNumberStatic(hoveredPoint.val)} {unitLabel}
+          </strong>
+          {hoveredPoint.yoy !== null && (
+            <span className={hoveredPoint.yoy >= 0 ? 'up' : 'down'}>
+              {hoveredPoint.yoy >= 0 ? '+' : ''}
+              {formatDecId(hoveredPoint.yoy, 2)}% YoY
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function formatNumberStatic(num) {
+  return Number(num || 0).toLocaleString('id-ID');
+}
+
+export default function AdminDashboardView({ setActiveTab, user, prefs }) {
   const [stats, setStats] = useState(null);
   const [selectedYear, setSelectedYear] = useState(null);
   const [selectedWilayah, setSelectedWilayah] = useState('Nasional');
   const [availableYears, setAvailableYears] = useState([]);
   const [recentLogs, setRecentLogs] = useState([]);
   const [agamaDist, setAgamaDist] = useState([]);
+  const [rumahDist, setRumahDist] = useState([]);
+  const [rumahByJenis, setRumahByJenis] = useState([]);
+  const [historicalSeries, setHistoricalSeries] = useState([]);
   const [regionalData, setRegionalData] = useState([]);
   const [mapProvinces, setMapProvinces] = useState([]);
+  const [pendudukChartMode, setPendudukChartMode] = useState('tren'); // 'tren' | 'wilayah'
+  const [rumahChartMode, setRumahChartMode] = useState('agama'); // 'agama' | 'tren' | 'jenis'
+  const [latestImport, setLatestImport] = useState(null);
+  const [masterCounts, setMasterCounts] = useState({
+    provinsi: null,
+    agama: null,
+    jenis: null,
+    periode: null,
+    sumber: null
+  });
+  const [usersSummary, setUsersSummary] = useState({
+    total: null,
+    admin: 0,
+    pimpinan: 0,
+    locked: 0
+  });
+  const [kritikStats, setKritikStats] = useState(null);
+  const [latestKritik, setLatestKritik] = useState([]);
   const [mapMetric, setMapMetric] = useState('rumahIbadah'); // 'rumahIbadah' | 'penduduk'
   const [hoveredAgama, setHoveredAgama] = useState(null);
   const [pinnedAgama, setPinnedAgama] = useState(null);
@@ -394,13 +641,72 @@ export default function AdminDashboardView({ setActiveTab, user }) {
     return 'success';
   };
 
+  const loadModuleSummaries = async () => {
+    const [
+      importRes,
+      provRes,
+      agamaRes,
+      jenisRes,
+      periodeRes,
+      sumberRes,
+      usersRes,
+      ksStatsRes,
+      ksListRes
+    ] = await Promise.all([
+      adminService.getImportHistory().catch(() => null),
+      adminService.getMaster('provinsi').catch(() => null),
+      adminService.getMaster('agama').catch(() => null),
+      adminService.getMaster('jenis-rumah-ibadah').catch(() => null),
+      adminService.getMaster('periode').catch(() => null),
+      adminService.getMaster('sumber-data').catch(() => null),
+      adminService.getUsers().catch(() => null),
+      adminService.getKritikSaranStats().catch(() => null),
+      adminService.getKritikSaranList({ page: 1, limit: 2 }).catch(() => null)
+    ]);
+
+    if (importRes?.success && Array.isArray(importRes.data)) {
+      setLatestImport(importRes.data[0] || null);
+    }
+
+    setMasterCounts({
+      provinsi: Array.isArray(provRes?.data) ? provRes.data.length : null,
+      agama: Array.isArray(agamaRes?.data) ? agamaRes.data.length : null,
+      jenis: Array.isArray(jenisRes?.data) ? jenisRes.data.length : null,
+      periode: Array.isArray(periodeRes?.data) ? periodeRes.data.length : null,
+      sumber: Array.isArray(sumberRes?.data) ? sumberRes.data.length : null
+    });
+
+    if (usersRes?.success && Array.isArray(usersRes.data)) {
+      const list = usersRes.data;
+      const now = new Date();
+      const locked = list.filter((u) => u.locked_until && new Date(u.locked_until) > now).length;
+      const admin = list.filter((u) => String(u.role || '').toLowerCase() === 'admin').length;
+      const pimpinan = list.filter((u) => String(u.role || '').toLowerCase() === 'pimpinan').length;
+      setUsersSummary({
+        total: list.length,
+        admin,
+        pimpinan,
+        locked
+      });
+    }
+
+    if (ksStatsRes?.success && ksStatsRes.stats) {
+      setKritikStats(ksStatsRes.stats);
+    }
+
+    if (ksListRes?.success && Array.isArray(ksListRes.data)) {
+      setLatestKritik(ksListRes.data);
+    }
+  };
+
   const loadData = async (targetYear = selectedYear, targetWilayah = selectedWilayah) => {
     setIsLoading(true);
     setErrorMsg('');
     try {
       const [res, mapRes] = await Promise.all([
         adminService.getDashboardStats(targetYear, targetWilayah),
-        adminService.getPimpinanLaporanStatistik({ tahun: targetYear, mapTahun: targetYear }).catch(() => null)
+        adminService.getPimpinanLaporanStatistik({ tahun: targetYear, wilayah: targetWilayah, mapTahun: targetYear }).catch(() => null),
+        loadModuleSummaries()
       ]);
       if (res.success) {
         setStats(res.stats);
@@ -412,10 +718,15 @@ export default function AdminDashboardView({ setActiveTab, user }) {
         }
         setRecentLogs(res.recentLogs || []);
         setAgamaDist(res.agamaDistribution || []);
+        setRumahDist(res.rumahDistribution || []);
+        setRumahByJenis(res.rumahByJenis || []);
         setRegionalData(res.regionalComparison || []);
       }
-      if (mapRes?.success && mapRes?.data?.allMapProvinces) {
-        setMapProvinces(mapRes.data.allMapProvinces);
+      if (mapRes?.success && mapRes?.data) {
+        if (mapRes.data.allMapProvinces) {
+          setMapProvinces(mapRes.data.allMapProvinces);
+        }
+        setHistoricalSeries(Array.isArray(mapRes.data.historicalSeries) ? mapRes.data.historicalSeries : []);
       }
     } catch (err) {
       console.error('Failed to load dashboard stats:', err);
@@ -425,6 +736,14 @@ export default function AdminDashboardView({ setActiveTab, user }) {
     }
   };
 
+  const loadDataRef = useRef(loadData);
+  const filterStateRef = useRef({ selectedYear, selectedWilayah });
+
+  useEffect(() => {
+    loadDataRef.current = loadData;
+    filterStateRef.current = { selectedYear, selectedWilayah };
+  });
+
   useEffect(() => {
     let active = true;
     (async () => {
@@ -432,6 +751,14 @@ export default function AdminDashboardView({ setActiveTab, user }) {
       await loadData(selectedYear, selectedWilayah);
     })();
     return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = subscribeDataUpdate(() => {
+      const { selectedYear: yr, selectedWilayah: wil } = filterStateRef.current;
+      loadDataRef.current(yr, wil);
+    });
+    return () => unsubscribe();
   }, []);
 
   const handleYearChange = (newYear) => {
@@ -469,6 +796,51 @@ export default function AdminDashboardView({ setActiveTab, user }) {
     () => (agamaDist || []).filter((item) => item.agama !== 'Lainnya'),
     [agamaDist]
   );
+
+  const cleanRumahList = useMemo(
+    () => (rumahDist || []).filter((item) => item.agama !== 'Lainnya'),
+    [rumahDist]
+  );
+
+  const rumahAgamaRows = useMemo(() => {
+    const sorted = [...cleanRumahList].sort((a, b) => Number(b.total || 0) - Number(a.total || 0));
+    const maxVal = sorted.reduce((m, r) => Math.max(m, Number(r.total || 0)), 0);
+    return sorted.map((r) => {
+      const val = Number(r.total || 0);
+      return {
+        agama: r.agama,
+        total: val,
+        percentage: Number(r.percentage || 0),
+        pctOfMax: maxVal > 0 ? Math.min(100, Math.max(val > 0 ? 2 : 0, (val / maxVal) * 100)) : 0,
+        color: AGAMA_DONUT_COLORS[r.agama] || '#065F46'
+      };
+    });
+  }, [cleanRumahList]);
+
+  const pendudukRegionRows = useMemo(() => {
+    const sorted = [...(regionalData || [])].sort((a, b) => Number(b.penduduk || 0) - Number(a.penduduk || 0));
+    const maxVal = sorted.reduce((m, r) => Math.max(m, Number(r.penduduk || 0)), 0);
+    const totalSum = sorted.reduce((s, r) => s + Number(r.penduduk || 0), 0);
+    return sorted.map((r) => {
+      const val = Number(r.penduduk || 0);
+      return {
+        wilayah: r.wilayah,
+        penduduk: val,
+        pctOfMax: maxVal > 0 ? Math.min(100, Math.max(val > 0 ? 2 : 0, (val / maxVal) * 100)) : 0,
+        sharePct: totalSum > 0 ? (val / totalSum) * 100 : 0
+      };
+    });
+  }, [regionalData]);
+
+  const topRumahJenis = useMemo(() => {
+    const list = (rumahByJenis || []).slice(0, 6);
+    const maxTotal = list.reduce((m, r) => Math.max(m, Number(r.total || 0)), 0);
+    return list.map((r) => ({
+      ...r,
+      pctOfMax: maxTotal > 0 ? Math.min(100, (Number(r.total || 0) / maxTotal) * 100) : 0,
+      color: AGAMA_DONUT_COLORS[r.agama] || '#064E3B'
+    }));
+  }, [rumahByJenis]);
 
   const activeYear = stats?.selectedYear ?? selectedYear ?? '—';
 
@@ -640,10 +1012,6 @@ export default function AdminDashboardView({ setActiveTab, user }) {
           <div className="admin-welcome-accent" />
           <div>
             <h1 className="admin-welcome-title">Selamat Datang, {welcomeName}</h1>
-            <p className="admin-welcome-subtitle">
-              Berikut adalah ringkasan data kependudukan dan rumah ibadah di Indonesia
-              {selectedProvinceObj ? ` — Provinsi ${selectedProvinceObj.name}` : ''} (Tahun {activeYear}).
-            </p>
           </div>
         </div>
 
@@ -693,7 +1061,7 @@ export default function AdminDashboardView({ setActiveTab, user }) {
           isGrowth
           subText={
             stats?.pendudukGrowth != null
-              ? `↑ ${stats.pendudukGrowth > 0 ? '+' : ''}${Number(stats.pendudukGrowth).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}% dari tahun sebelumnya`
+              ? `${stats.pendudukGrowth < 0 ? '↓' : '↑'} ${stats.pendudukGrowth > 0 ? '+' : ''}${Number(stats.pendudukGrowth).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}% dari tahun sebelumnya`
               : `Data Tahun ${activeYear}`
           }
           actionLabel="Detail"
@@ -710,7 +1078,7 @@ export default function AdminDashboardView({ setActiveTab, user }) {
           isGrowth
           subText={
             stats?.rumahGrowth != null
-              ? `↑ ${stats.rumahGrowth > 0 ? '+' : ''}${Number(stats.rumahGrowth).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}% dari tahun sebelumnya`
+              ? `${stats.rumahGrowth < 0 ? '↓' : '↑'} ${stats.rumahGrowth > 0 ? '+' : ''}${Number(stats.rumahGrowth).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}% dari tahun sebelumnya`
               : 'Di seluruh Indonesia'
           }
           actionLabel="Detail"
@@ -867,7 +1235,538 @@ export default function AdminDashboardView({ setActiveTab, user }) {
         </div>
       </section>
 
-      {/* ===================== ROW 3: LAPORAN STATISTIK TERBARU + AKTIVITAS TERAKHIR ===================== */}
+      {/* ===================== ROW 2B: GRAFIK DATA PENDUDUK & GRAFIK DATA RUMAH IBADAH ===================== */}
+      <section className="admin-exec-charts-grid">
+        {/* Grafik Data Penduduk */}
+        <div className="admin-exec-card">
+          <div className="admin-exec-card-header">
+            <div className="admin-exec-card-title">
+              <BarChart3 size={18} color="#064E3B" />
+              <span>
+                Grafik Data Penduduk
+                {selectedProvinceObj ? ` (${selectedProvinceObj.name})` : ''}
+              </span>
+            </div>
+            <div className="admin-dash-header-actions">
+              <div className="admin-map-metric-toggle">
+                <button
+                  type="button"
+                  className={pendudukChartMode === 'tren' ? 'active' : ''}
+                  onClick={() => setPendudukChartMode('tren')}
+                >
+                  Tren
+                </button>
+                <button
+                  type="button"
+                  className={pendudukChartMode === 'wilayah' ? 'active' : ''}
+                  onClick={() => setPendudukChartMode('wilayah')}
+                >
+                  Wilayah
+                </button>
+              </div>
+              <button
+                type="button"
+                className="admin-card-see-all"
+                onClick={() => setActiveTab('penduduk')}
+              >
+                <span>Detail</span>
+                <ArrowRight size={14} />
+              </button>
+            </div>
+          </div>
+
+          <div className="admin-exec-card-body">
+            {pendudukChartMode === 'wilayah' ? (
+              pendudukRegionRows.length === 0 ? (
+                <p className="empty-text">Belum ada data wilayah penduduk.</p>
+              ) : (
+                <div className="admin-rumah-hbar-wrap">
+                  <div className="admin-rumah-hbar-grid">
+                    {[0, 20, 40, 60, 80, 100].map((tick) => (
+                      <div
+                        key={tick}
+                        className="admin-penduduk-hbar-gridline"
+                        style={{ left: `${tick}%` }}
+                      />
+                    ))}
+                    <div className="admin-penduduk-hbar-rows">
+                      {pendudukRegionRows.map((row, idx) => (
+                        <div
+                          key={row.wilayah}
+                          className="admin-rumah-hbar-row"
+                          style={{ '--hbar-idx': idx }}
+                          title={`${row.wilayah}: ${formatNumber(row.penduduk)} jiwa (${formatDecId(row.sharePct, 1)}%)`}
+                        >
+                          <span className="admin-rumah-hbar-label" title={row.wilayah}>
+                            {row.wilayah}
+                          </span>
+                          <div className="admin-penduduk-hbar-track">
+                            <div
+                              className="admin-penduduk-hbar-fill"
+                              style={{ width: `${row.pctOfMax}%`, background: '#064E3B' }}
+                            />
+                            <span className="admin-penduduk-hbar-pct">
+                              {formatCompactCount(row.penduduk)} ({formatDecId(row.sharePct, 1)}%)
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )
+            ) : (
+              <AdminTrendAreaChart
+                data={historicalSeries}
+                valueKey="penduduk"
+                unitLabel="jiwa"
+                lineColor="#064E3B"
+                areaColor="#10B981"
+                emptyText="Belum ada data tren penduduk."
+              />
+            )}
+          </div>
+        </div>
+
+        {/* Grafik Data Rumah Ibadah */}
+        <div className="admin-exec-card">
+          <div className="admin-exec-card-header">
+            <div className="admin-exec-card-title">
+              <Building2 size={18} color="#064E3B" />
+              <span>Grafik Rumah Ibadah</span>
+            </div>
+            <div className="admin-dash-header-actions">
+              <div className="admin-map-metric-toggle">
+                <button
+                  type="button"
+                  className={rumahChartMode === 'agama' ? 'active' : ''}
+                  onClick={() => setRumahChartMode('agama')}
+                >
+                  Agama
+                </button>
+                <button
+                  type="button"
+                  className={rumahChartMode === 'tren' ? 'active' : ''}
+                  onClick={() => setRumahChartMode('tren')}
+                >
+                  Tren
+                </button>
+                <button
+                  type="button"
+                  className={rumahChartMode === 'jenis' ? 'active' : ''}
+                  onClick={() => setRumahChartMode('jenis')}
+                >
+                  Jenis
+                </button>
+              </div>
+              <button
+                type="button"
+                className="admin-card-see-all"
+                onClick={() => setActiveTab('rumah-ibadah')}
+              >
+                <span>Detail</span>
+                <ArrowRight size={14} />
+              </button>
+            </div>
+          </div>
+
+          <div className="admin-exec-card-body">
+            {rumahChartMode === 'jenis' ? (
+              topRumahJenis.length === 0 ? (
+                <p className="empty-text">Belum ada data jenis rumah ibadah.</p>
+              ) : (
+                <div className="admin-rumah-hbar-wrap">
+                  <div className="admin-rumah-hbar-grid">
+                    {[0, 20, 40, 60, 80, 100].map((tick) => (
+                      <div
+                        key={tick}
+                        className="admin-penduduk-hbar-gridline"
+                        style={{ left: `${tick}%` }}
+                      />
+                    ))}
+                    <div className="admin-penduduk-hbar-rows">
+                      {topRumahJenis.map((item, idx) => (
+                        <div
+                          key={`${item.jenis}-${item.agama}`}
+                          className="admin-rumah-hbar-row"
+                          style={{ '--hbar-idx': idx }}
+                          title={`${item.jenis} (${item.agama}): ${formatNumber(item.total)} unit`}
+                        >
+                          <span className="admin-rumah-hbar-label" title={item.jenis}>
+                            {item.jenis}
+                          </span>
+                          <div className="admin-penduduk-hbar-track">
+                            <div
+                              className="admin-penduduk-hbar-fill"
+                              style={{
+                                width: `${Math.max(item.pctOfMax, item.total > 0 ? 2 : 0)}%`,
+                                background: item.color
+                              }}
+                            />
+                            <span className="admin-penduduk-hbar-pct">
+                              {formatNumber(item.total)}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )
+            ) : rumahChartMode === 'tren' ? (
+              <AdminTrendAreaChart
+                data={historicalSeries}
+                valueKey="rumahIbadah"
+                unitLabel="unit"
+                lineColor="#0B5D45"
+                areaColor="#34D399"
+                emptyText="Belum ada data tren rumah ibadah."
+              />
+            ) : rumahAgamaRows.length === 0 ? (
+              <p className="empty-text">Belum ada data rumah ibadah per agama.</p>
+            ) : (
+              <div className="admin-rumah-hbar-wrap">
+                <div className="admin-rumah-hbar-grid">
+                  {[0, 20, 40, 60, 80, 100].map((tick) => (
+                    <div
+                      key={tick}
+                      className="admin-penduduk-hbar-gridline"
+                      style={{ left: `${tick}%` }}
+                    />
+                  ))}
+                  <div className="admin-penduduk-hbar-rows">
+                    {rumahAgamaRows.map((row, idx) => (
+                      <div
+                        key={row.agama}
+                        className="admin-rumah-hbar-row"
+                        style={{ '--hbar-idx': idx }}
+                        title={`${row.agama}: ${formatNumber(row.total)} unit (${formatDecId(row.percentage, 1)}%)`}
+                      >
+                        <span className="admin-rumah-hbar-label" title={row.agama}>
+                          {row.agama}
+                        </span>
+                        <div className="admin-penduduk-hbar-track">
+                          <div
+                            className="admin-penduduk-hbar-fill"
+                            style={{ width: `${row.pctOfMax}%`, background: row.color }}
+                          />
+                          <span className="admin-penduduk-hbar-pct">
+                            {formatCompactCount(row.total)} ({formatDecId(row.percentage, 1)}%)
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* ===================== ROW 3: OPERASIONAL (IMPORT CSV, MASTER DATA, PENGGUNA) ===================== */}
+      <section className="admin-exec-ops-grid">
+        {/* 3. Import Data (CSV) */}
+        <div className="admin-exec-card">
+          <div className="admin-exec-card-header">
+            <div className="admin-exec-card-title">
+              <UploadCloud size={18} color="#064E3B" />
+              <span>Import Data (CSV)</span>
+            </div>
+            <button
+              type="button"
+              className="admin-card-see-all"
+              onClick={() => setActiveTab('import')}
+            >
+              <span>Riwayat</span>
+              <ArrowRight size={14} />
+            </button>
+          </div>
+
+          <div className="admin-exec-card-body admin-dash-card-col" style={{ paddingTop: '6px' }}>
+            <table className="admin-exec-report-table admin-dash-compact-table">
+              <tbody>
+                <tr>
+                  <td className="admin-dash-row-label">Terakhir Impor</td>
+                  <td className="admin-dash-row-count" title={latestImport?.fileName || ''}>
+                    {latestImport
+                      ? `${latestImport.targetType === 'rumah_ibadah' ? 'Rumah Ibadah' : 'Penduduk'} • ${formatNumber(latestImport.totalImported)} baris`
+                      : 'Belum ada'}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="admin-dash-row-label">Tanggal Impor</td>
+                  <td className="admin-dash-row-count">
+                    {latestImport?.createdAt ? formatTime(latestImport.createdAt) : '—'}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="admin-dash-row-label">Format Didukung</td>
+                  <td className="admin-dash-row-count">Penduduk &amp; Ibadah (.csv)</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div className="admin-dash-footer-action">
+              <button
+                type="button"
+                className="admin-btn-unduh-pill"
+                onClick={() => setActiveTab('import')}
+              >
+                <UploadCloud size={13} />
+                <span>Unggah CSV</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* 4. Master Data */}
+        <div className="admin-exec-card">
+          <div className="admin-exec-card-header">
+            <div className="admin-exec-card-title">
+              <Database size={18} color="#064E3B" />
+              <span>Master Data</span>
+            </div>
+            <button
+              type="button"
+              className="admin-card-see-all"
+              onClick={() => setActiveTab('master')}
+            >
+              <span>Lihat Semua</span>
+              <ArrowRight size={14} />
+            </button>
+          </div>
+
+          <div className="admin-exec-card-body admin-dash-card-col" style={{ paddingTop: '6px' }}>
+            <table className="admin-exec-report-table admin-dash-compact-table">
+              <tbody>
+                <tr className="admin-dash-clickable-row" onClick={() => setActiveTab('master')}>
+                  <td className="admin-dash-row-label">Provinsi &amp; Agama</td>
+                  <td className="admin-dash-row-count">
+                    {masterCounts.provinsi ?? stats?.totalProvinsi ?? '—'} prov • {masterCounts.agama ?? '—'} agama
+                  </td>
+                </tr>
+                <tr className="admin-dash-clickable-row" onClick={() => setActiveTab('master')}>
+                  <td className="admin-dash-row-label">Jenis Rumah Ibadah</td>
+                  <td className="admin-dash-row-count">{masterCounts.jenis ?? stats?.totalJenisMaster ?? '—'} jenis</td>
+                </tr>
+                <tr className="admin-dash-clickable-row" onClick={() => setActiveTab('master')}>
+                  <td className="admin-dash-row-label">Periode &amp; Sumber</td>
+                  <td className="admin-dash-row-count">
+                    {masterCounts.periode !== null || masterCounts.sumber !== null
+                      ? `${masterCounts.periode || 0} periode • ${masterCounts.sumber || 0} sumber`
+                      : '—'}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div className="admin-dash-footer-action">
+              <button
+                type="button"
+                className="admin-btn-unduh-pill"
+                onClick={() => setActiveTab('master')}
+              >
+                <Database size={13} />
+                <span>Kelola Master</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* 5. Pengguna Sistem */}
+        <div className="admin-exec-card">
+          <div className="admin-exec-card-header">
+            <div className="admin-exec-card-title">
+              <UserCog size={18} color="#064E3B" />
+              <span>Pengguna Sistem</span>
+            </div>
+            <button
+              type="button"
+              className="admin-card-see-all"
+              onClick={() => setActiveTab('users')}
+            >
+              <span>Kelola</span>
+              <ArrowRight size={14} />
+            </button>
+          </div>
+
+          <div className="admin-exec-card-body admin-dash-card-col" style={{ paddingTop: '6px' }}>
+            <table className="admin-exec-report-table admin-dash-compact-table">
+              <tbody>
+                <tr>
+                  <td className="admin-dash-row-label">Total Akun</td>
+                  <td className="admin-dash-row-count">{usersSummary.total ?? '—'} akun</td>
+                </tr>
+                <tr>
+                  <td className="admin-dash-row-label">Komposisi Peran</td>
+                  <td className="admin-dash-row-count">
+                    {usersSummary.total !== null
+                      ? `${usersSummary.admin} Admin • ${usersSummary.pimpinan} Pimpinan`
+                      : '—'}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="admin-dash-row-label">Status Keamanan</td>
+                  <td style={{ textAlign: 'right' }}>
+                    <span className={usersSummary.locked > 0 ? 'admin-dash-badge-warn' : 'admin-dash-badge-ok'}>
+                      {usersSummary.locked > 0 ? `${usersSummary.locked} Terkunci` : '0 Terkunci'}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div className="admin-dash-footer-action">
+              <button
+                type="button"
+                className="admin-btn-unduh-pill"
+                onClick={() => setActiveTab('users')}
+              >
+                <Plus size={13} />
+                <span>Tambah User</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================== ROW 4: KRITIK & SARAN + PENGATURAN AKUN ===================== */}
+      <section className="admin-exec-service-grid">
+        {/* 7. Kritik dan Saran */}
+        <div className="admin-exec-card">
+          <div className="admin-exec-card-header">
+            <div className="admin-exec-card-title">
+              <MessageSquare size={18} color="#064E3B" />
+              <span>Kritik dan Saran Masyarakat</span>
+              {kritikStats && (
+                <span className={kritikStats.belumDitindaklanjuti > 0 ? 'admin-dash-badge-warn' : 'admin-dash-badge-ok'}>
+                  {formatNumber(kritikStats.belumDitindaklanjuti)} Belum Dibalas
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              className="admin-card-see-all"
+              onClick={() => setActiveTab('kritik-saran')}
+            >
+              <span>
+                Lihat Semua{kritikStats ? ` (${formatNumber(kritikStats.totalMasukan)})` : ''}
+              </span>
+              <ArrowRight size={14} />
+            </button>
+          </div>
+
+          <div className="admin-exec-card-body" style={{ paddingTop: '6px' }}>
+            {latestKritik.length === 0 ? (
+              <p className="empty-text">Belum ada masukan masyarakat.</p>
+            ) : (
+              <table className="admin-exec-report-table admin-dash-compact-table">
+                <thead>
+                  <tr>
+                    <th>Pengirim &amp; Masukan</th>
+                    <th>Tanggal</th>
+                    <th style={{ textAlign: 'right' }}>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {latestKritik.slice(0, 2).map((item) => {
+                    const isDone = item.status === 'Selesai';
+                    const hasReply = Boolean(item.tanggapan_admin && String(item.tanggapan_admin).trim());
+                    return (
+                      <tr key={item.id}>
+                        <td className="admin-dash-feedback-cell">
+                          <div className="admin-dash-row-label">{item.nama_pengirim || 'Anonim'}</div>
+                          <div className="admin-dash-row-sub" title={item.isi_masukan}>
+                            {item.isi_masukan}
+                          </div>
+                        </td>
+                        <td className="admin-report-date-cell">{formatTime(item.tanggal_masuk)}</td>
+                        <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                          {isDone || hasReply ? (
+                            <button
+                              type="button"
+                              className="admin-dash-badge-ok"
+                              style={{ border: 'none', cursor: 'pointer' }}
+                              onClick={() => setActiveTab('kritik-saran')}
+                            >
+                              ✓ {isDone ? 'Selesai' : 'Sudah Dibalas'}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className="admin-btn-unduh-pill"
+                              onClick={() => setActiveTab('kritik-saran')}
+                            >
+                              <span>Balas</span>
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+
+        {/* 9. Pengaturan Akun */}
+        <div className="admin-exec-card">
+          <div className="admin-exec-card-header">
+            <div className="admin-exec-card-title">
+              <Settings size={18} color="#064E3B" />
+              <span>Pengaturan Akun</span>
+            </div>
+            <button
+              type="button"
+              className="admin-card-see-all"
+              onClick={() => setActiveTab('pengaturan-akun')}
+            >
+              <span>Buka</span>
+              <ArrowRight size={14} />
+            </button>
+          </div>
+
+          <div className="admin-exec-card-body admin-dash-card-col" style={{ paddingTop: '10px' }}>
+            <div className="admin-dash-account-header">
+              <div className="admin-dash-avatar">
+                {(welcomeName || 'A').charAt(0).toUpperCase()}
+              </div>
+              <div className="admin-dash-account-info">
+                <div className="admin-dash-account-name">{welcomeName}</div>
+                <div className="admin-dash-account-meta">
+                  Peran: {user?.role === 'pimpinan' ? 'Pimpinan' : 'Administrator'}
+                </div>
+              </div>
+            </div>
+
+            <table className="admin-exec-report-table admin-dash-compact-table">
+              <tbody>
+                <tr>
+                  <td className="admin-dash-row-label">Preferensi Tampilan</td>
+                  <td className="admin-dash-row-count">
+                    {prefs?.tema === 'gelap' ? 'Gelap' : 'Terang'} • {prefs?.bahasa === 'en' ? 'English' : 'Indonesia'} • {prefs?.perHalaman || 10} baris
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div className="admin-dash-footer-action">
+              <button
+                type="button"
+                className="admin-btn-unduh-pill"
+                onClick={() => setActiveTab('pengaturan-akun')}
+              >
+                <Settings size={13} />
+                <span>Kelola Akun</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================== ROW 5: LAPORAN STATISTIK TERBARU + AKTIVITAS TERAKHIR ===================== */}
       <section className="admin-exec-bottom-grid">
         {/* Left: Laporan Statistik Terbaru */}
         <div className="admin-exec-card admin-exec-bottom-card">

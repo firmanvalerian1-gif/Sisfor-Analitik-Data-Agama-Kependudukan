@@ -8,6 +8,7 @@ import {
   User, Mail, Calendar, FileText, History, Edit3, Plus
 } from 'lucide-react';
 import adminService from '../../services/adminService';
+import { subscribeDataUpdate } from '../../services/dataService';
 import AdminCrudToast from '../../components/AdminCrudToast';
 import { AdminAnimatedNumber } from './AdminDashboardView';
 
@@ -129,7 +130,7 @@ function formatTanggal(dateStr) {
 function StarDisplay({ rating, size = 16 }) {
   const num = Number(rating) || 0;
   return (
-    <div className="admin-ks-stars" style={{ display: 'flex', gap: '2px', alignItems: 'center' }}>
+    <div className="admin-ks-stars" style={{ display: 'inline-flex', gap: '2px', alignItems: 'center', verticalAlign: 'middle' }}>
       {[1, 2, 3, 4, 5].map((s, idx) => (
         <Star
           key={s}
@@ -215,14 +216,163 @@ function KategoriBadge({ kategori }) {
   );
 }
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function isValidEmailAddress(email) {
+  const cleaned = String(email || '').trim();
+  return Boolean(cleaned && cleaned.toLowerCase() !== 'null' && EMAIL_PATTERN.test(cleaned));
+}
+
+function resolveAutoStatusOnReply(nextReply, currentStatus, initialStatus, statusTouched) {
+  if (statusTouched) return currentStatus;
+  if (String(nextReply || '').trim().length > 0 && currentStatus === 'Baru') {
+    return 'Diproses';
+  }
+  if (String(nextReply || '').trim().length === 0 && initialStatus === 'Baru' && currentStatus === 'Diproses') {
+    return 'Baru';
+  }
+  return currentStatus;
+}
+
+function buildEmailSaveFeedback(emailResult, recipientEmail, baseSavedMessage) {
+  if (emailResult?.sent) {
+    return {
+      text: `${baseSavedMessage} Balasan terkirim ke email ${emailResult.toEmail || recipientEmail} dan status otomatis menjadi Selesai.`,
+      modalType: 'success',
+      toastType: 'success',
+      toastTitle: 'Terkirim & Status Selesai'
+    };
+  }
+  if (emailResult && !emailResult.sent && emailResult.reason !== 'OPTED_OUT' && emailResult.reason !== 'NO_VALID_EMAIL') {
+    return {
+      text: `${baseSavedMessage} Namun email ke ${recipientEmail} belum terkirim (${emailResult.message || 'konfigurasi Brevo belum aktif'}).`,
+      modalType: 'warning',
+      toastType: 'danger',
+      toastTitle: 'Tersimpan (Email Belum Terkirim)'
+    };
+  }
+  return {
+    text: baseSavedMessage,
+    modalType: 'success',
+    toastType: 'success',
+    toastTitle: 'Berhasil Memperbarui'
+  };
+}
+
+const REPLY_TEMPLATE_PRESETS = [
+  {
+    id: 'perbaiki',
+    label: 'Akan Diperbaiki',
+    buildText: ({ kategori }) =>
+      `Terima kasih banyak telah meluangkan waktu untuk menyampaikan masukan mengenai ${kategori}. Kami memohon maaf atas ketidaknyamanan yang Anda temui. Laporan Anda sudah kami terima dengan baik dan menjadi prioritas tim kami untuk segera diperbaiki agar sistem semakin nyaman dan akurat saat digunakan.`
+  },
+  {
+    id: 'selesai',
+    label: 'Sudah Diperbaiki',
+    buildText: ({ kategori }) =>
+      `Terima kasih banyak atas kepedulian dan masukan Anda mengenai ${kategori}. Dengan senang hati kami kabarkan bahwa perbaikan dan penyesuaian sesuai masukan Anda telah selesai kami terapkan. Silakan periksa kembali pada sistem kami—apabila masih ada hal yang dirasa perlu disempurnakan, jangan ragu memberi masukan kembali ya.`
+  },
+  {
+    id: 'apresiasi',
+    label: 'Apresiasi Saran',
+    buildText: ({ kategori }) =>
+      `Terima kasih sebesar-besarnya atas saran dan ide membangun yang Anda bagikan terkait ${kategori}. Masukan seperti ini sangat berarti bagi kami untuk terus menghadirkan visualisasi dan layanan data yang semakin informatif. Saran Anda sudah resmi kami catat sebagai bahan pengembangan sistem berikutnya.`
+  },
+  {
+    id: 'tinjau',
+    label: 'Sedang Ditinjau',
+    buildText: ({ kategori }) =>
+      `Terima kasih telah menghubungi kami mengenai ${kategori}. Saat ini tim pengelola sedang melakukan peninjauan dan pencocokan ulang dengan sumber data resmi kami agar keakuratan informasi tetap terjaga. Terima kasih banyak atas kesabaran, perhatian, dan kepercayaan Anda.`
+  }
+];
+
+function ReplyTemplateQuickBar({ kategori, activeReply, onSelect }) {
+  const safeKategori = String(kategori || '').trim() || 'layanan sistem';
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
+      {REPLY_TEMPLATE_PRESETS.map((preset) => {
+          const presetText = preset.buildText({ kategori: safeKategori });
+          const isSelected = String(activeReply || '').trim() === presetText;
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => onSelect(presetText)}
+              style={{
+                padding: '4px 10px',
+                borderRadius: '999px',
+                fontSize: '0.74rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                border: `1px solid ${isSelected ? '#064E3B' : 'var(--adm-border, #CBD5E1)'}`,
+                background: isSelected ? '#064E3B' : 'var(--adm-surface-alt, #F8FAFC)',
+                color: isSelected ? '#FFFFFF' : 'var(--adm-text-body, #334155)',
+                transition: 'all 0.15s ease'
+              }}
+            >
+              {preset.label}
+            </button>
+          );
+        })}
+    </div>
+  );
+}
+
+function EmailNotificationOption({ recipientEmail, checked, onChange }) {
+  const hasValid = isValidEmailAddress(recipientEmail);
+  if (!hasValid) {
+    return (
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: '8px',
+        padding: '10px 12px', borderRadius: '10px', marginBottom: '16px',
+        border: '1px solid var(--adm-border, #E2E8F0)',
+        background: 'var(--adm-surface-alt, #F8FAFC)',
+        fontSize: '0.78rem', color: 'var(--adm-muted, #64748B)'
+      }}>
+        <Mail size={15} style={{ flexShrink: 0 }} />
+        <span>Pengirim tidak mencantumkan email yang valid — balasan hanya disimpan di sistem.</span>
+      </div>
+    );
+  }
+
+  return (
+    <label style={{
+      display: 'flex', alignItems: 'flex-start', gap: '10px',
+      padding: '10px 12px', borderRadius: '10px', marginBottom: '16px',
+      border: '1px solid rgba(6, 78, 59, 0.25)',
+      background: 'rgba(16, 185, 129, 0.08)',
+      cursor: 'pointer', userSelect: 'none'
+    }}>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        style={{
+          marginTop: '2px', width: '16px', height: '16px',
+          accentColor: '#064E3B', cursor: 'pointer', flexShrink: 0
+        }}
+      />
+      <div style={{ fontSize: '0.8rem', lineHeight: 1.45 }}>
+        <div style={{ fontWeight: 700, color: 'var(--adm-text, #0F172A)' }}>
+          Kirim salinan tanggapan ke email pengirim
+        </div>
+        <div style={{ color: 'var(--adm-muted, #64748B)', marginTop: '2px' }}>
+          Tujuan: <strong style={{ color: 'var(--adm-text, #0F172A)' }}>{String(recipientEmail).trim()}</strong> (lepas centang jika hanya menyimpan internal). Status otomatis menjadi <strong>Selesai</strong> setelah email terkirim.
+        </div>
+      </div>
+    </label>
+  );
+}
+
 /* ─────────────────────────── Detail & Reply Modal (READ + QUICK REPLY) ─────────────────────────── */
 
 function DetailModal({ item, onClose, onSaved, onSwitchToEdit }) {
-  const [formStatus, setFormStatus] = useState(
-    item?.status === 'Belum Ditindaklanjuti' ? 'Baru' : (item?.status || 'Baru')
-  );
+  const initialStatus = item?.status === 'Belum Ditindaklanjuti' ? 'Baru' : (item?.status || 'Baru');
+  const [formStatus, setFormStatus] = useState(initialStatus);
+  const [statusTouched, setStatusTouched] = useState(false);
   const [tanggapan, setTanggapan] = useState(item?.tanggapan_admin || '');
   const [catatan, setCatatan] = useState(item?.catatan_internal || '');
+  const [sendEmail, setSendEmail] = useState(() => isValidEmailAddress(item?.email));
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState('');
   const [saveMsgType, setSaveMsgType] = useState('success');
@@ -234,14 +384,20 @@ function DetailModal({ item, onClose, onSaved, onSwitchToEdit }) {
     try {
       setSaving(true);
       setSaveMsg('');
-      await adminService.updateKritikSaranTanggapan(item.id, {
+      const hasValidEmail = isValidEmailAddress(item?.email);
+      const res = await adminService.updateKritikSaranTanggapan(item.id, {
         tanggapan_admin: tanggapan.trim() || null,
         catatan_internal: catatan.trim() || null,
-        status: formStatus
+        status: formStatus,
+        send_email: hasValidEmail && sendEmail
       });
-      setSaveMsgType('success');
-      setSaveMsg('Status dan tanggapan berhasil disimpan.');
-      onSaved && onSaved('Status dan tanggapan masukan berhasil diperbarui.', 'Berhasil Memperbarui');
+      if (res?.status) {
+        setFormStatus(res.status);
+      }
+      const fb = buildEmailSaveFeedback(res?.emailResult, item.email, 'Status dan tanggapan berhasil disimpan.');
+      setSaveMsgType(fb.modalType);
+      setSaveMsg(fb.text);
+      onSaved && onSaved(fb.text, fb.toastTitle, fb.toastType);
     } catch (err) {
       setSaveMsgType('error');
       setSaveMsg(err.message || 'Gagal menyimpan tanggapan.');
@@ -320,7 +476,7 @@ function DetailModal({ item, onClose, onSaved, onSwitchToEdit }) {
           <div style={{ padding: '24px', borderRight: '1px solid var(--adm-border-subtle, #F1F5F9)', overflowY: 'auto' }}>
             {/* Badges row */}
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '20px' }}>
-              <StatusBadge status={item.status} />
+              <StatusBadge status={formStatus} />
               <JenisBadge jenis={item.jenis_masukan || item.jenis} />
               <KategoriBadge kategori={item.kategori} />
             </div>
@@ -429,13 +585,13 @@ function DetailModal({ item, onClose, onSaved, onSwitchToEdit }) {
                 display: 'flex', gap: '8px', alignItems: 'flex-start',
                 padding: '10px 14px', borderRadius: '10px', marginBottom: '16px',
                 fontSize: '0.83rem', fontWeight: 500,
-                background: saveMsgType === 'success' ? '#ECFDF5' : '#FEF2F2',
-                border: `1px solid ${saveMsgType === 'success' ? '#A7F3D0' : '#FECACA'}`,
-                color: saveMsgType === 'success' ? '#065F46' : '#DC2626',
+                background: saveMsgType === 'success' ? '#ECFDF5' : (saveMsgType === 'warning' ? '#FFFBEB' : '#FEF2F2'),
+                border: `1px solid ${saveMsgType === 'success' ? '#A7F3D0' : (saveMsgType === 'warning' ? '#FDE68A' : '#FECACA')}`,
+                color: saveMsgType === 'success' ? '#065F46' : (saveMsgType === 'warning' ? '#92400E' : '#DC2626'),
               }}>
                 {saveMsgType === 'success'
-                  ? <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
-                  : <AlertCircle size={16} style={{ flexShrink: 0 }} />
+                  ? <CheckCircle2 size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
+                  : <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
                 }
                 <span>{saveMsg}</span>
               </div>
@@ -448,7 +604,10 @@ function DetailModal({ item, onClose, onSaved, onSwitchToEdit }) {
               </label>
               <select
                 value={formStatus}
-                onChange={(e) => setFormStatus(e.target.value)}
+                onChange={(e) => {
+                  setStatusTouched(true);
+                  setFormStatus(e.target.value);
+                }}
                 style={{
                   width: '100%', padding: '9px 12px', borderRadius: '10px',
                   border: '1px solid var(--adm-border, #CBD5E1)', fontSize: '0.88rem',
@@ -483,13 +642,25 @@ function DetailModal({ item, onClose, onSaved, onSwitchToEdit }) {
             </div>
 
             {/* Tanggapan Admin */}
-            <div style={{ marginBottom: '20px' }}>
+            <div style={{ marginBottom: '16px' }}>
               <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: 'var(--adm-text-body, #334155)', marginBottom: '6px' }}>
                 Catatan Balasan / Tanggapan Admin
               </label>
+              <ReplyTemplateQuickBar
+                kategori={item?.kategori}
+                activeReply={tanggapan}
+                onSelect={(nextText) => {
+                  setTanggapan(nextText);
+                  setFormStatus((prev) => resolveAutoStatusOnReply(nextText, prev, initialStatus, statusTouched));
+                }}
+              />
               <textarea
                 value={tanggapan}
-                onChange={(e) => setTanggapan(e.target.value)}
+                onChange={(e) => {
+                  const nextVal = e.target.value;
+                  setTanggapan(nextVal);
+                  setFormStatus((prev) => resolveAutoStatusOnReply(nextVal, prev, initialStatus, statusTouched));
+                }}
                 rows={5}
                 placeholder="Tuliskan tanggapan atau respons resmi untuk pengirim masukan..."
                 style={{
@@ -500,6 +671,12 @@ function DetailModal({ item, onClose, onSaved, onSwitchToEdit }) {
                 }}
               />
             </div>
+
+            <EmailNotificationOption
+              recipientEmail={item?.email}
+              checked={sendEmail}
+              onChange={setSendEmail}
+            />
 
             <button
               type="button"
@@ -535,15 +712,16 @@ function FormKritikSaranModal({ mode = 'edit', item, onClose, onSaved }) {
   const [jenisMasukan, setJenisMasukan] = useState(item?.jenis_masukan || item?.jenis || 'Saran');
   const [rating, setRating] = useState(Number(item?.rating) || 5);
   const [isiMasukan, setIsiMasukan] = useState(item?.isi_masukan || '');
-  const [status, setStatus] = useState(
-    item?.status === 'Belum Ditindaklanjuti' ? 'Baru' : (item?.status || 'Baru')
-  );
+  const initialStatus = item?.status === 'Belum Ditindaklanjuti' ? 'Baru' : (item?.status || 'Baru');
+  const [status, setStatus] = useState(initialStatus);
+  const [statusTouched, setStatusTouched] = useState(false);
   const [tanggapanAdmin, setTanggapanAdmin] = useState(
     item?.tanggapan_admin && item.tanggapan_admin !== 'null' ? item.tanggapan_admin : ''
   );
   const [catatanInternal, setCatatanInternal] = useState(
     item?.catatan_internal && item.catatan_internal !== 'null' ? item.catatan_internal : ''
   );
+  const [sendEmail, setSendEmail] = useState(() => Boolean(isEdit && isValidEmailAddress(item?.email)));
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -560,23 +738,26 @@ function FormKritikSaranModal({ mode = 'edit', item, onClose, onSaved }) {
       return;
     }
 
+    const cleanEmail = email.trim() || null;
     const payload = {
       nama_pengirim: namaPengirim.trim(),
-      email: email.trim() || null,
+      email: cleanEmail,
       kategori,
       jenis_masukan: jenisMasukan,
       rating: Number(rating) || 5,
       isi_masukan: isiMasukan.trim(),
       status,
       tanggapan_admin: tanggapanAdmin.trim() || null,
-      catatan_internal: catatanInternal.trim() || null
+      catatan_internal: catatanInternal.trim() || null,
+      ...(isEdit ? { send_email: isValidEmailAddress(cleanEmail) && sendEmail } : {})
     };
 
     try {
       setSaving(true);
       if (isEdit) {
-        await adminService.updateKritikSaran(item.id, payload);
-        onSaved && onSaved(`Data masukan #${item.id} berhasil diperbarui.`, 'Berhasil Memperbarui');
+        const res = await adminService.updateKritikSaran(item.id, payload);
+        const fb = buildEmailSaveFeedback(res?.emailResult, cleanEmail, `Data masukan #${item.id} berhasil diperbarui.`);
+        onSaved && onSaved(fb.text, fb.toastTitle, fb.toastType);
       } else {
         await adminService.createKritikSaran(payload);
         onSaved && onSaved(`Masukan baru dari "${payload.nama_pengirim}" berhasil ditambahkan.`, 'Berhasil Menambahkan');
@@ -752,7 +933,10 @@ function FormKritikSaranModal({ mode = 'edit', item, onClose, onSaved }) {
               <label style={fieldLabelStyle}>Status Tindak Lanjut</label>
               <select
                 value={status}
-                onChange={(e) => setStatus(e.target.value)}
+                onChange={(e) => {
+                  setStatusTouched(true);
+                  setStatus(e.target.value);
+                }}
                 style={fieldInputStyle}
               >
                 <option value="Baru">Belum Ditindaklanjuti (Baru)</option>
@@ -778,17 +962,29 @@ function FormKritikSaranModal({ mode = 'edit', item, onClose, onSaved }) {
           {/* Tanggapan Admin */}
           <div style={{ marginBottom: '14px' }}>
             <label style={fieldLabelStyle}>Catatan Balasan / Tanggapan Admin</label>
+            <ReplyTemplateQuickBar
+              kategori={kategori}
+              activeReply={tanggapanAdmin}
+              onSelect={(nextText) => {
+                setTanggapanAdmin(nextText);
+                setStatus((prev) => resolveAutoStatusOnReply(nextText, prev, initialStatus, statusTouched));
+              }}
+            />
             <textarea
               rows={3}
               value={tanggapanAdmin}
-              onChange={(e) => setTanggapanAdmin(e.target.value)}
+              onChange={(e) => {
+                const nextVal = e.target.value;
+                setTanggapanAdmin(nextVal);
+                setStatus((prev) => resolveAutoStatusOnReply(nextVal, prev, initialStatus, statusTouched));
+              }}
               placeholder="Tuliskan tanggapan atau tindak lanjut admin..."
               style={{ ...fieldInputStyle, resize: 'vertical' }}
             />
           </div>
 
           {/* Catatan Internal */}
-          <div style={{ marginBottom: '20px' }}>
+          <div style={{ marginBottom: isEdit ? '14px' : '20px' }}>
             <label style={fieldLabelStyle}>Catatan Internal (Opsional)</label>
             <textarea
               rows={2}
@@ -798,6 +994,14 @@ function FormKritikSaranModal({ mode = 'edit', item, onClose, onSaved }) {
               style={{ ...fieldInputStyle, resize: 'vertical' }}
             />
           </div>
+
+          {isEdit && (
+            <EmailNotificationOption
+              recipientEmail={email}
+              checked={sendEmail}
+              onChange={setSendEmail}
+            />
+          )}
 
           {/* Footer Buttons */}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', borderTop: '1px solid #F1F5F9', paddingTop: '16px' }}>
@@ -1018,6 +1222,14 @@ export default function AdminKritikSaranView() {
     return () => { active = false; };
   }, [loadData]);
 
+  useEffect(() => {
+    const unsubscribe = subscribeDataUpdate(() => {
+      loadData();
+      loadStats();
+    });
+    return () => unsubscribe();
+  }, [loadData, loadStats]);
+
   const handleOpenDetail = async (item) => {
     try {
       const data = await adminService.getKritikSaranDetail(item.id);
@@ -1069,9 +1281,9 @@ export default function AdminKritikSaranView() {
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
-  const handleRefreshAll = (successMessage, successTitle) => {
+  const handleRefreshAll = (successMessage, successTitle, toastType = 'success') => {
     if (successMessage) {
-      showNotice('success', successMessage, successTitle);
+      showNotice(toastType, successMessage, successTitle);
     }
     loadData();
     loadStats();
@@ -1341,17 +1553,38 @@ export default function AdminKritikSaranView() {
         )}
 
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
+          <table className="admin-ks-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
             <thead>
               <tr style={{ background: 'var(--adm-surface-alt, #F8FAFC)' }}>
-                {['No', 'Tanggal', 'Nama Pengirim', 'Email', 'Kategori', 'Jenis', 'Isi Masukan', 'Rating', 'Status', 'Aksi'].map((h) => (
-                  <th key={h} style={{
-                    padding: '12px 14px', textAlign: 'left',
-                    fontSize: '0.76rem', fontWeight: 700, color: 'var(--adm-text-body, #475569)',
-                    textTransform: 'uppercase', letterSpacing: '0.04em',
-                    borderBottom: '1px solid var(--adm-border, #E2E8F0)', whiteSpace: 'nowrap'
-                  }}>
-                    {h}
+                {[
+                  { label: 'No', align: 'center', width: '52px', pad: '12px 10px 12px 16px' },
+                  { label: 'Tanggal', align: 'left', width: '140px', pad: '12px 12px' },
+                  { label: 'Nama Pengirim', align: 'left', pad: '12px 12px' },
+                  { label: 'Email', align: 'left', pad: '12px 12px' },
+                  { label: 'Kategori', align: 'left', pad: '12px 12px' },
+                  { label: 'Jenis', align: 'center', width: '88px', pad: '12px 10px' },
+                  { label: 'Isi Masukan', align: 'left', pad: '12px 12px' },
+                  { label: 'Rating', align: 'center', width: '104px', pad: '12px 10px' },
+                  { label: 'Status', align: 'center', width: '165px', pad: '12px 10px' },
+                  { label: 'Aksi', align: 'center', width: '215px', pad: '12px 16px 12px 10px' }
+                ].map((col) => (
+                  <th
+                    key={col.label}
+                    style={{
+                      padding: col.pad,
+                      width: col.width,
+                      textAlign: col.align,
+                      verticalAlign: 'middle',
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
+                      color: 'var(--adm-text-body, #475569)',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em',
+                      borderBottom: '1px solid var(--adm-border, #E2E8F0)',
+                      whiteSpace: 'nowrap'
+                    }}
+                  >
+                    {col.label}
                   </th>
                 ))}
               </tr>
@@ -1382,27 +1615,39 @@ export default function AdminKritikSaranView() {
                       borderBottom: '1px solid var(--adm-border-subtle, #F1F5F9)'
                     }}
                   >
-                    <td style={{ padding: '12px 14px', color: 'var(--adm-muted, #94A3B8)', fontWeight: 500 }}>
+                    <td style={{ padding: '12px 10px 12px 16px', textAlign: 'center', verticalAlign: 'middle', color: 'var(--adm-muted, #94A3B8)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                       {(page - 1) * LIMIT + idx + 1}
                     </td>
-                    <td style={{ padding: '12px 14px', color: 'var(--adm-muted, #475569)', whiteSpace: 'nowrap', fontSize: '0.8rem' }}>
+                    <td style={{ padding: '12px 12px', textAlign: 'left', verticalAlign: 'middle', color: 'var(--adm-muted, #475569)', whiteSpace: 'nowrap', fontSize: '0.8rem' }}>
                       {formatTanggal(item.tanggal_masuk || item.tanggal)}
                     </td>
-                    <td style={{ padding: '12px 14px', color: 'var(--adm-text, #0F172A)', fontWeight: 600 }}>
-                      {item.nama_pengirim || item.nama}
+                    <td style={{ padding: '12px 12px', textAlign: 'left', verticalAlign: 'middle', color: 'var(--adm-text, #0F172A)', fontWeight: 600, maxWidth: '150px' }}>
+                      <span
+                        style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                        title={item.nama_pengirim || item.nama}
+                      >
+                        {item.nama_pengirim || item.nama}
+                      </span>
                     </td>
-                    <td style={{ padding: '12px 14px', color: 'var(--adm-text-body, #475569)' }}>
+                    <td style={{ padding: '12px 12px', textAlign: 'left', verticalAlign: 'middle', color: 'var(--adm-text-body, #475569)', maxWidth: '175px' }}>
                       {item.email && item.email !== 'null'
-                        ? item.email
+                        ? (
+                          <span
+                            style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                            title={item.email}
+                          >
+                            {item.email}
+                          </span>
+                        )
                         : <span style={{ color: 'var(--adm-muted, #CBD5E1)' }}>-</span>}
                     </td>
-                    <td style={{ padding: '12px 14px' }}>
+                    <td style={{ padding: '12px 12px', textAlign: 'left', verticalAlign: 'middle' }}>
                       <KategoriBadge kategori={item.kategori} />
                     </td>
-                    <td style={{ padding: '12px 14px' }}>
+                    <td style={{ padding: '12px 10px', textAlign: 'center', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
                       <JenisBadge jenis={item.jenis_masukan || item.jenis} />
                     </td>
-                    <td style={{ padding: '12px 14px', color: 'var(--adm-text-body, #475569)', maxWidth: '220px' }}>
+                    <td style={{ padding: '12px 12px', textAlign: 'left', verticalAlign: 'middle', color: 'var(--adm-text-body, #475569)', maxWidth: '200px' }}>
                       <span
                         style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                         title={item.isi_masukan}
@@ -1410,14 +1655,14 @@ export default function AdminKritikSaranView() {
                         {item.isi_masukan}
                       </span>
                     </td>
-                    <td style={{ padding: '12px 14px' }}>
+                    <td style={{ padding: '12px 10px', textAlign: 'center', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
                       <StarDisplay rating={item.rating} size={14} />
                     </td>
-                    <td style={{ padding: '12px 14px' }}>
+                    <td style={{ padding: '12px 10px', textAlign: 'center', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
                       <StatusBadge status={item.status} />
                     </td>
-                    <td style={{ padding: '12px 14px', whiteSpace: 'nowrap' }}>
-                      <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    <td style={{ padding: '12px 16px 12px 10px', textAlign: 'center', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                      <div style={{ display: 'inline-flex', gap: '6px', alignItems: 'center', justifyContent: 'center' }}>
                         {/* READ: View Detail */}
                         <button
                           type="button"

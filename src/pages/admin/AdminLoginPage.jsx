@@ -1,7 +1,19 @@
 // src/pages/admin/AdminLoginPage.jsx
 import { useState, useRef, useEffect } from 'react';
 import { adminService } from '../../services/adminService';
-import { Lock, User, AlertCircle, ArrowLeft, Eye, EyeOff, LogIn, Check } from 'lucide-react';
+import {
+  Lock,
+  User,
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  LogIn,
+  Check,
+  KeyRound,
+  CheckCircle2
+} from 'lucide-react';
 import garudaCleanImg from '../../assets/garuda-hd-clean.png';
 import pimpinanMonasScenery from '../../assets/pimpinan-monas-scenery.png';
 import indonesiaSvgPaths from '../../data/indonesiaSvgPaths.json';
@@ -12,7 +24,21 @@ export default function AdminLoginPage({ onLoginSuccess, navigate }) {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [loginSuccessNotice, setLoginSuccessNotice] = useState('');
   const [isLocked, setIsLocked] = useState(false);
+
+  // Forgot password states (PIN Pemulihan tanpa email, terpisah per peran)
+  const [isForgotMode, setIsForgotMode] = useState(false);
+  const [resetUsername, setResetUsername] = useState('');
+  const [recoveryPin, setRecoveryPin] = useState('');
+  const [showRecoveryPin, setShowRecoveryPin] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+  const [resetErrorMsg, setResetErrorMsg] = useState('');
+  const [resetSuccessMsg, setResetSuccessMsg] = useState('');
 
   // Animation states
   const [switchPhase, setSwitchPhase] = useState('initial-enter'); // 'initial-enter' | 'idle' | 'exit-left' | 'exit-right' | 'enter-left' | 'enter-right'
@@ -69,6 +95,7 @@ export default function AdminLoginPage({ onLoginSuccess, navigate }) {
 
     setIsLoading(true);
     setErrorMsg('');
+    setLoginSuccessNotice('');
     setIsLocked(false);
 
     try {
@@ -114,7 +141,11 @@ export default function AdminLoginPage({ onLoginSuccess, navigate }) {
 
     scheduleTimer(() => {
       setErrorMsg('');
+      setLoginSuccessNotice('');
       setIsLocked(false);
+      setIsForgotMode(false);
+      setResetErrorMsg('');
+      setResetSuccessMsg('');
       setPassword('');
       setShowPassword(false);
 
@@ -142,6 +173,94 @@ export default function AdminLoginPage({ onLoginSuccess, navigate }) {
   const handleSwitchToPimpinan = (e) => {
     e.preventDefault();
     switchRoleWithAnimation('pimpinan');
+  };
+
+  const handleOpenForgotMode = () => {
+    if (isBusySwitching || isLoading || successUser) return;
+    const defaultRole = isPimpinan ? 'pimpinan' : 'admin';
+    setErrorMsg('');
+    setLoginSuccessNotice('');
+    setIsLocked(false);
+    setResetErrorMsg('');
+    setResetSuccessMsg('');
+    setResetUsername(username.trim() || defaultRole);
+    setRecoveryPin('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setShowRecoveryPin(false);
+    setShowNewPassword(false);
+    setShowConfirmPassword(false);
+    setIsForgotMode(true);
+  };
+
+  const handleBackToLogin = () => {
+    if (isResetting) return;
+    setIsForgotMode(false);
+    setResetErrorMsg('');
+    setResetSuccessMsg('');
+    setPassword('');
+  };
+
+  const handleResetSubmit = async (e) => {
+    e.preventDefault();
+    if (isResetting) return;
+    setResetErrorMsg('');
+    setResetSuccessMsg('');
+
+    const activeRole = isPimpinan ? 'pimpinan' : 'admin';
+    const u = resetUsername.trim();
+    if (!u || !recoveryPin.trim() || !newPassword || !confirmPassword) {
+      setResetErrorMsg('Semua kolom wajib diisi.');
+      triggerShake();
+      return;
+    }
+
+    if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+      setResetErrorMsg('Kata sandi baru minimal 8 karakter (kombinasi huruf dan angka).');
+      triggerShake();
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setResetErrorMsg('Konfirmasi kata sandi tidak cocok.');
+      triggerShake();
+      return;
+    }
+
+    setIsResetting(true);
+    try {
+      const res = await adminService.forgotPassword({
+        username: u,
+        role: activeRole,
+        recoveryPin: recoveryPin.trim(),
+        newPassword,
+        confirmPassword
+      });
+      if (res.success) {
+        setResetSuccessMsg(
+          res.message || `Kata sandi akun "${u}" berhasil diperbarui. Silakan masuk.`
+        );
+        setRecoveryPin('');
+        setNewPassword('');
+        setConfirmPassword('');
+        scheduleTimer(() => {
+          setIsForgotMode(false);
+          setUsername(u);
+          setPassword('');
+          setLoginSuccessNotice(
+            `Kata sandi akun "${u}" berhasil direset. Silakan masuk dengan kata sandi baru.`
+          );
+        }, 1250);
+      } else {
+        setResetErrorMsg(res.message || 'Gagal mereset kata sandi.');
+        triggerShake();
+      }
+    } catch (err) {
+      setResetErrorMsg(err.message || 'Gagal mereset kata sandi.');
+      triggerShake();
+    } finally {
+      setIsResetting(false);
+    }
   };
 
   const handleBackToPublic = () => {
@@ -399,6 +518,196 @@ export default function AdminLoginPage({ onLoginSuccess, navigate }) {
                 </div>
                 <span className="login-success-redirect-note">login sedang proses...</span>
               </div>
+            ) : isForgotMode ? (
+              <div key={`forgot-${cardKey}`} className="pimpinan-card-stagger">
+                <div className="pimpinan-card-header">
+                  <div className="pimpinan-card-icon-badge" aria-hidden="true">
+                    <span className="admin-shield-halo" />
+                    <div
+                      style={{
+                        width: 56,
+                        height: 56,
+                        borderRadius: '50%',
+                        background: '#ECFDF5',
+                        border: '1px solid #A7F3D0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      <KeyRound size={26} color="#065F46" strokeWidth={2.2} />
+                    </div>
+                  </div>
+                  <h2 className="pimpinan-card-title">
+                    {isPimpinan ? 'Reset Password Pimpinan' : 'Reset Password Admin'}
+                  </h2>
+                  <p className="pimpinan-card-description">
+                    {isPimpinan
+                      ? 'Verifikasi akun Pimpinan menggunakan PIN Pemulihan'
+                      : 'Verifikasi akun Administrator menggunakan PIN Pemulihan'}
+                  </p>
+                </div>
+
+                {resetErrorMsg && (
+                  <div className="admin-login-alert alert-danger" role="alert">
+                    <AlertCircle size={18} className="alert-icon" />
+                    <div className="alert-content">
+                      <strong>Gagal Reset Kata Sandi</strong>
+                      <p>{resetErrorMsg}</p>
+                    </div>
+                  </div>
+                )}
+
+                {resetSuccessMsg && (
+                  <div className="admin-login-alert alert-success" role="status">
+                    <CheckCircle2 size={18} className="alert-icon" />
+                    <div className="alert-content">
+                      <strong>Berhasil Disimpan</strong>
+                      <p>{resetSuccessMsg}</p>
+                    </div>
+                  </div>
+                )}
+
+                <form onSubmit={handleResetSubmit} className="pimpinan-login-form pimpinan-reset-form">
+                  <div className="pimpinan-reset-field-group">
+                    <label htmlFor="reset-username-input" className="pimpinan-reset-label">
+                      Username
+                    </label>
+                    <div className="pimpinan-input-wrapper">
+                      <User size={17} className="pimpinan-field-icon" aria-hidden="true" />
+                      <input
+                        id="reset-username-input"
+                        type="text"
+                        autoComplete="username"
+                        placeholder={isPimpinan ? 'pimpinan' : 'admin'}
+                        value={resetUsername}
+                        onChange={(e) => setResetUsername(e.target.value)}
+                        disabled={isResetting}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="pimpinan-reset-field-group">
+                    <label htmlFor="reset-pin-input" className="pimpinan-reset-label">
+                      PIN Pemulihan
+                    </label>
+                    <div className="pimpinan-input-wrapper">
+                      <KeyRound size={17} className="pimpinan-field-icon" aria-hidden="true" />
+                      <input
+                        id="reset-pin-input"
+                        type={showRecoveryPin ? 'text' : 'password'}
+                        autoComplete="off"
+                        placeholder="Masukkan PIN Pemulihan"
+                        value={recoveryPin}
+                        onChange={(e) => setRecoveryPin(e.target.value)}
+                        disabled={isResetting}
+                        required
+                      />
+                      <button
+                        type="button"
+                        className="pimpinan-password-toggle-btn"
+                        onClick={() => setShowRecoveryPin((s) => !s)}
+                        tabIndex="-1"
+                        aria-label={showRecoveryPin ? 'Sembunyikan PIN' : 'Tampilkan PIN'}
+                      >
+                        {showRecoveryPin ? <EyeOff size={17} /> : <Eye size={17} />}
+                      </button>
+                    </div>
+                    <p className="pimpinan-reset-pin-warning">
+                      <AlertCircle size={13} aria-hidden="true" />
+                      <span>Jangan membagikan PIN Pemulihan ini kepada siapa pun.</span>
+                    </p>
+                  </div>
+
+                  <div className="pimpinan-reset-field-group">
+                    <label htmlFor="reset-newpw-input" className="pimpinan-reset-label">
+                      Password Baru
+                    </label>
+                    <div className="pimpinan-input-wrapper">
+                      <Lock size={17} className="pimpinan-field-icon" aria-hidden="true" />
+                      <input
+                        id="reset-newpw-input"
+                        type={showNewPassword ? 'text' : 'password'}
+                        autoComplete="new-password"
+                        placeholder="Minimal 8 karakter (huruf & angka)"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        disabled={isResetting}
+                        required
+                      />
+                      <button
+                        type="button"
+                        className="pimpinan-password-toggle-btn"
+                        onClick={() => setShowNewPassword((s) => !s)}
+                        tabIndex="-1"
+                        aria-label={showNewPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                      >
+                        {showNewPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="pimpinan-reset-field-group">
+                    <label htmlFor="reset-confirmpw-input" className="pimpinan-reset-label">
+                      Konfirmasi Password
+                    </label>
+                    <div className="pimpinan-input-wrapper">
+                      <Lock size={17} className="pimpinan-field-icon" aria-hidden="true" />
+                      <input
+                        id="reset-confirmpw-input"
+                        type={showConfirmPassword ? 'text' : 'password'}
+                        autoComplete="new-password"
+                        placeholder="Ulangi password baru"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        disabled={isResetting}
+                        required
+                      />
+                      <button
+                        type="button"
+                        className="pimpinan-password-toggle-btn"
+                        onClick={() => setShowConfirmPassword((s) => !s)}
+                        tabIndex="-1"
+                        aria-label={showConfirmPassword ? 'Sembunyikan konfirmasi password' : 'Tampilkan konfirmasi password'}
+                      >
+                        {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className={`btn-pimpinan-submit ${isResetting ? 'is-loading' : ''}`}
+                    disabled={isResetting}
+                  >
+                    {isResetting ? (
+                      <span className="btn-loading-flex">
+                        <span className="spinner-sm" /> Menyimpan...
+                      </span>
+                    ) : (
+                      <>
+                        <span>Simpan Password Baru</span>
+                        <ArrowRight size={17} />
+                      </>
+                    )}
+                  </button>
+                </form>
+
+                <div className="pimpinan-divider" role="separator">
+                  <span>atau</span>
+                </div>
+
+                <button
+                  type="button"
+                  className="btn-admin-switch-user"
+                  onClick={handleBackToLogin}
+                  disabled={isResetting}
+                >
+                  <ArrowLeft size={17} />
+                  <span>Kembali ke Halaman Login</span>
+                </button>
+              </div>
             ) : (
               <div
                 key={cardKey}
@@ -503,6 +812,17 @@ export default function AdminLoginPage({ onLoginSuccess, navigate }) {
                   </p>
                 </div>
 
+                {/* Success Notification Alert */}
+                {loginSuccessNotice && (
+                  <div className="admin-login-alert alert-success" role="status">
+                    <CheckCircle2 size={18} className="alert-icon" />
+                    <div className="alert-content">
+                      <strong>Kata Sandi Diperbarui</strong>
+                      <p>{loginSuccessNotice}</p>
+                    </div>
+                  </div>
+                )}
+
                 {/* Error Notification Alert */}
                 {errorMsg && (
                   <div
@@ -560,6 +880,16 @@ export default function AdminLoginPage({ onLoginSuccess, navigate }) {
                         aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
                       >
                         {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                      </button>
+                    </div>
+                    <div className="pimpinan-forgot-row">
+                      <button
+                        type="button"
+                        className="pimpinan-forgot-link-btn"
+                        onClick={handleOpenForgotMode}
+                        disabled={isLoading || isBusySwitching}
+                      >
+                        Lupa password?
                       </button>
                     </div>
                   </div>

@@ -1,4 +1,4 @@
-﻿// server/index.js
+// server/index.js
 import './config/dbConfig.js';
 import express from 'express';
 import cors from 'cors';
@@ -142,6 +142,7 @@ app.use('/api', (req, res, next) => {
 });
 
 app.post('/api/auth/login', loginLimiter);
+app.post('/api/auth/forgot-password', loginLimiter);
 app.post('/api/kritik-saran', publicSubmitLimiter);
 app.post('/api/feedback', publicSubmitLimiter);
 

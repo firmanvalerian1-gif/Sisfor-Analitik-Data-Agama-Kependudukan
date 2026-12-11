@@ -1,8 +1,10 @@
 // src/pages/admin/PimpinanLaporanStatistikView.jsx
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { adminService } from '../../services/adminService';
 import { AdminAnimatedNumber } from './AdminDashboardView';
 import { downloadCsvContent } from '../../services/dataService';
+import { generatePimpinanLaporanStatistikPdf } from '../../utils/adminReportPdf';
+import garudaRiImg from '../../assets/garuda-hd-clean.png';
 import {
   Users,
   Building2,
@@ -15,6 +17,7 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   List,
   Landmark,
   AlertCircle
@@ -75,7 +78,8 @@ export default function PimpinanLaporanStatistikView({
   onYearChange,
   selectedWilayah: parentWilayah,
   onWilayahChange,
-  onOpenAccountSettings
+  onOpenAccountSettings,
+  syncTick = 0
 }) {
   const [selectedYear, setSelectedYear] = useState(parentYear || '2025');
   const [selectedWilayah, setSelectedWilayah] = useState(parentWilayah || 'Nasional');
@@ -107,7 +111,28 @@ export default function PimpinanLaporanStatistikView({
   const [tablePage, setTablePage] = useState(1);
   const [detailProvinceModal, setDetailProvinceModal] = useState(null);
   const [showTrendDetailModal, setShowTrendDetailModal] = useState(false);
+  const [showExportMenu, setShowExportMenu] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const exportMenuRef = useRef(null);
   const mapZoom = usePimpinanMapZoom();
+
+  useEffect(() => {
+    if (!showExportMenu) return undefined;
+    const handleClickOutside = (e) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target)) {
+        setShowExportMenu(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setShowExportMenu(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showExportMenu]);
 
   const bumpKpiTick = (idx) => {
     setKpiHoverTicks((prev) => prev.map((v, i) => (i === idx ? v + 1 : v)));
@@ -152,7 +177,7 @@ export default function PimpinanLaporanStatistikView({
     return () => {
       active = false;
     };
-  }, [selectedYear, selectedWilayah, mapYear, mapProvinsi]);
+  }, [selectedYear, selectedWilayah, mapYear, mapProvinsi, syncTick]);
 
   const handleTopYearChange = (yr) => {
     setSelectedYear(yr);
@@ -168,7 +193,7 @@ export default function PimpinanLaporanStatistikView({
 
   const availableYears = reportData?.availableYears?.length
     ? reportData.availableYears
-    : [2025, 2024, 2023, 2022, 2021];
+    : [2026, 2025, 2024, 2023, 2022, 2021];
 
   const summary = reportData?.summary || null;
   const agamaList = useMemo(() => {
@@ -248,8 +273,9 @@ export default function PimpinanLaporanStatistikView({
     return provinceTableData.slice(start, start + ROWS_PER_PAGE);
   }, [provinceTableData, tablePage]);
 
-  // CSV Download for Ringkasan Statistik per Provinsi
+  // CSV & PDF Download for Ringkasan Statistik per Provinsi
   const handleDownloadLaporan = () => {
+    setShowExportMenu(false);
     if (!provinceTableData.length) return;
     const headers = [
       'No',
@@ -286,6 +312,32 @@ export default function PimpinanLaporanStatistikView({
 
     const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
     downloadCsvContent(`Laporan_Statistik_Provinsi_${selectedYear}.csv`, csvContent);
+  };
+
+  const handleDownloadPdfLaporan = async () => {
+    setShowExportMenu(false);
+    if (isExportingPdf || !provinceTableData.length) return;
+    setIsExportingPdf(true);
+    try {
+      const wilayahLabel =
+        selectedWilayah === 'Nasional'
+          ? 'Indonesia'
+          : PROVINCES_GEO.find((p) => String(p.id) === String(selectedWilayah))?.name || 'Wilayah';
+      await generatePimpinanLaporanStatistikPdf({
+        selectedYear,
+        wilayahLabel,
+        summary,
+        agamaList,
+        worshipStats,
+        provinceTableData,
+        logoSrc: garudaRiImg
+      });
+    } catch (err) {
+      console.error('Export PDF Laporan Statistik error:', err);
+      setLoadError(err?.message || 'Gagal mengunduh PDF Laporan Statistik.');
+    } finally {
+      setIsExportingPdf(false);
+    }
   };
 
   const trendScaleMax = useMemo(() => {
@@ -717,7 +769,7 @@ export default function PimpinanLaporanStatistikView({
               >
                 <svg
                   key={`${selectedYear}-${selectedWilayah}-${trendSeries.length}`}
-                  viewBox="0 0 520 165"
+                  viewBox="0 0 380 165"
                   className="pimpinan-line-svg pimp-lap-trend-svg"
                   style={{ height: '160px' }}
                   preserveAspectRatio="none"
@@ -744,7 +796,7 @@ export default function PimpinanLaporanStatistikView({
                       key={gy}
                       x1="0"
                       y1={gy}
-                      x2="520"
+                      x2="380"
                       y2={gy}
                       stroke="#F1F5F9"
                       strokeWidth="1"
@@ -755,8 +807,8 @@ export default function PimpinanLaporanStatistikView({
                   {hoveredYearPoint && trendSeries.length > 0 && (() => {
                     const hIdx = trendSeries.findIndex((p) => String(p.tahun) === String(hoveredYearPoint.tahun));
                     if (hIdx < 0) return null;
-                    const stepX = (520 - 90) / Math.max(1, trendSeries.length - 1);
-                    const hx = 45 + hIdx * stepX;
+                    const stepX = (380 - 66) / Math.max(1, trendSeries.length - 1);
+                    const hx = 33 + hIdx * stepX;
                     return (
                       <g className="pimp-lap-hover-guide">
                         <rect
@@ -787,11 +839,11 @@ export default function PimpinanLaporanStatistikView({
                     const activeKey = focusedTrendAgama || 'Islam';
                     const activeIdx = TREND_SERIES_CONFIG.findIndex((c) => c.key === activeKey);
                     if (activeIdx < 0) return null;
-                    const firstX = 45;
-                    const lastX = 45 + (trendSeries.length - 1) * ((520 - 90) / Math.max(1, trendSeries.length - 1));
+                    const firstX = 33;
+                    const lastX = 33 + (trendSeries.length - 1) * ((380 - 66) / Math.max(1, trendSeries.length - 1));
                     const linePts = trendSeries
                       .map((pt, idx) => {
-                        const x = 45 + idx * ((520 - 90) / Math.max(1, trendSeries.length - 1));
+                        const x = 33 + idx * ((380 - 66) / Math.max(1, trendSeries.length - 1));
                         const y = getChartY(pt[`${activeKey}Juta`], activeIdx);
                         return `${x},${y}`;
                       })
@@ -811,7 +863,7 @@ export default function PimpinanLaporanStatistikView({
                     if (!trendSeries.length) return null;
                     const points = trendSeries
                       .map((pt, idx) => {
-                        const x = 45 + idx * ((520 - 90) / Math.max(1, trendSeries.length - 1));
+                        const x = 33 + idx * ((380 - 66) / Math.max(1, trendSeries.length - 1));
                         const y = getChartY(pt[`${cfg.key}Juta`], rIdx);
                         return `${x},${y}`;
                       })
@@ -836,7 +888,7 @@ export default function PimpinanLaporanStatistikView({
                           style={{ '--series-idx': rIdx }}
                         />
                         {trendSeries.map((pt, idx) => {
-                          const x = 45 + idx * ((520 - 90) / Math.max(1, trendSeries.length - 1));
+                          const x = 33 + idx * ((380 - 66) / Math.max(1, trendSeries.length - 1));
                           const y = getChartY(pt[`${cfg.key}Juta`], rIdx);
                           const isYearHovered = hoveredYearPoint && String(hoveredYearPoint.tahun) === String(pt.tahun);
                           return (
@@ -876,8 +928,8 @@ export default function PimpinanLaporanStatistikView({
 
                   {/* Full-column interactive hover zones across years */}
                   {trendSeries.length > 0 && trendSeries.map((pt, idx) => {
-                    const stepX = (520 - 90) / Math.max(1, trendSeries.length - 1);
-                    const cx = 45 + idx * stepX;
+                    const stepX = (380 - 66) / Math.max(1, trendSeries.length - 1);
+                    const cx = 33 + idx * stepX;
                     return (
                       <rect
                         key={`hit-${pt.tahun}`}
@@ -1167,14 +1219,28 @@ export default function PimpinanLaporanStatistikView({
               <List size={18} color="#FFFFFF" />
               <span>Ringkasan Statistik per Provinsi</span>
             </div>
-            <button
-              type="button"
-              className="pimpinan-btn-download-white pimp-lap-download-btn"
-              onClick={handleDownloadLaporan}
-            >
-              <Download size={14} />
-              <span>Unduh Laporan</span>
-            </button>
+            <div ref={exportMenuRef} className="pimp-lap-export-wrap" style={{ position: 'relative' }}>
+              <button
+                type="button"
+                className="pimpinan-btn-download-white pimp-lap-download-btn"
+                disabled={isExportingPdf}
+                onClick={() => setShowExportMenu((prev) => !prev)}
+              >
+                <Download size={14} />
+                <span>{isExportingPdf ? 'Menyiapkan PDF...' : 'Unduh Laporan'}</span>
+                <ChevronDown size={13} />
+              </button>
+              {showExportMenu && (
+                <div className="pimpinan-vis-export-dropdown pimp-vis-dropdown-anim">
+                  <button type="button" onClick={handleDownloadLaporan}>
+                    Unduh Ringkasan (.CSV)
+                  </button>
+                  <button type="button" onClick={handleDownloadPdfLaporan} disabled={isExportingPdf}>
+                    Cetak / Simpan PDF Laporan
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="pimpinan-panel-body" style={{ padding: '0' }}>
@@ -1326,44 +1392,46 @@ export default function PimpinanLaporanStatistikView({
               </div>
             </div>
 
-            <table className="pimpinan-prov-summary-table" style={{ marginTop: '12px' }}>
-              <thead>
-                <tr>
-                  <th>Agama</th>
-                  <th style={{ textAlign: 'right' }}>Jumlah Pemeluk</th>
-                  <th style={{ textAlign: 'right' }}>Persentase</th>
-                  <th style={{ textAlign: 'right' }}>Rumah Ibadah</th>
-                  <th style={{ textAlign: 'center' }}>Rasio (Jiwa/Unit)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(detailProvinceModal.detailAgama || []).map((ag) => (
-                  <tr key={ag.agama}>
-                    <td style={{ fontWeight: 700 }}>
-                      <span
-                        className="legend-dot"
-                        style={{
-                          backgroundColor: AGAMA_COLORS[ag.agama] || '#059669',
-                          display: 'inline-block',
-                          marginRight: '8px'
-                        }}
-                      />
-                      {ag.agama}
-                    </td>
-                    <td style={{ textAlign: 'right', fontWeight: 600 }}>
-                      {Number(ag.penduduk || 0).toLocaleString('id-ID')}
-                    </td>
-                    <td style={{ textAlign: 'right' }}>{formatDecId(ag.percentage, 1)}%</td>
-                    <td style={{ textAlign: 'right', fontWeight: 600 }}>
-                      {Number(ag.rumahIbadah || 0).toLocaleString('id-ID')} Unit
-                    </td>
-                    <td style={{ textAlign: 'center', fontWeight: 700, color: '#064E3B' }}>
-                      {ag.rasio > 0 ? `1 : ${ag.rasio.toLocaleString('id-ID')}` : '-'}
-                    </td>
+            <div className="pimpinan-modal-table-scroll" style={{ marginTop: '12px' }}>
+              <table className="pimpinan-prov-summary-table">
+                <thead>
+                  <tr>
+                    <th>Agama</th>
+                    <th style={{ textAlign: 'right' }}>Jumlah Pemeluk</th>
+                    <th style={{ textAlign: 'right' }}>Persentase</th>
+                    <th style={{ textAlign: 'right' }}>Rumah Ibadah</th>
+                    <th style={{ textAlign: 'center' }}>Rasio (Jiwa/Unit)</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {(detailProvinceModal.detailAgama || []).map((ag) => (
+                    <tr key={ag.agama}>
+                      <td style={{ fontWeight: 700 }}>
+                        <span
+                          className="legend-dot"
+                          style={{
+                            backgroundColor: AGAMA_COLORS[ag.agama] || '#059669',
+                            display: 'inline-block',
+                            marginRight: '8px'
+                          }}
+                        />
+                        {ag.agama}
+                      </td>
+                      <td style={{ textAlign: 'right', fontWeight: 600 }}>
+                        {Number(ag.penduduk || 0).toLocaleString('id-ID')}
+                      </td>
+                      <td style={{ textAlign: 'right' }}>{formatDecId(ag.percentage, 1)}%</td>
+                      <td style={{ textAlign: 'right', fontWeight: 600 }}>
+                        {Number(ag.rumahIbadah || 0).toLocaleString('id-ID')} Unit
+                      </td>
+                      <td style={{ textAlign: 'center', fontWeight: 700, color: '#064E3B' }}>
+                        {ag.rasio > 0 ? `1 : ${ag.rasio.toLocaleString('id-ID')}` : '-'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -1399,7 +1467,7 @@ export default function PimpinanLaporanStatistikView({
               </button>
             </div>
 
-            <div style={{ overflowX: 'auto' }}>
+            <div className="pimpinan-modal-table-scroll is-trend-scroll">
               <table className="pimpinan-prov-summary-table">
                 <thead>
                   <tr>

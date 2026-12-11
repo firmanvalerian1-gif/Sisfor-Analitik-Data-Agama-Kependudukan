@@ -3,6 +3,8 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { adminService } from '../../services/adminService';
 import { AdminAnimatedNumber } from './AdminDashboardView';
 import { downloadCsvContent } from '../../services/dataService';
+import { generatePimpinanPrediksiPdf } from '../../utils/adminReportPdf';
+import garudaRiImg from '../../assets/garuda-hd-clean.png';
 import {
   Users,
   Home,
@@ -32,7 +34,8 @@ export default function PimpinanAnalisisPrediksiView({
   onYearChange,
   selectedWilayah: parentWilayah,
   onWilayahChange,
-  onOpenAccountSettings
+  onOpenAccountSettings,
+  syncTick = 0
 }) {
   const [selectedYear, setSelectedYear] = useState(parentYear || '2025');
   const [selectedWilayah, setSelectedWilayah] = useState(parentWilayah || 'Nasional');
@@ -42,6 +45,7 @@ export default function PimpinanAnalisisPrediksiView({
   const [hoveredSeries, setHoveredSeries] = useState(null); // 'penduduk' | 'rumah' | null
   const [kpiHoverTicks, setKpiHoverTicks] = useState([0, 0, 0]);
   const [showExportMenu, setShowExportMenu] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
 
   const bumpKpiTick = (idx) => {
     setKpiHoverTicks((prev) => prev.map((v, i) => (i === idx ? v + 1 : v)));
@@ -73,6 +77,7 @@ export default function PimpinanAnalisisPrediksiView({
   };
 
   const exportMenuRef = useRef(null);
+  const chartSvgRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -83,7 +88,7 @@ export default function PimpinanAnalisisPrediksiView({
     return () => {
       active = false;
     };
-  }, [selectedYear, selectedWilayah]);
+  }, [selectedYear, selectedWilayah, syncTick]);
 
   useEffect(() => {
     if (!showExportMenu) return undefined;
@@ -115,7 +120,7 @@ export default function PimpinanAnalisisPrediksiView({
 
   const availableYears = predData?.availableYears?.length
     ? predData.availableYears
-    : [2025, 2024, 2023, 2022, 2021];
+    : [2026, 2025, 2024, 2023, 2022, 2021];
 
   const historicalSeries = predData?.historicalSeries || [];
   const forecastSeriesAll = predData?.forecastSeries || [];
@@ -144,7 +149,7 @@ export default function PimpinanAnalisisPrediksiView({
   // Compute average annual growth rates across the series (preserve negative trends)
   const growthMetrics = useMemo(() => {
     if (historicalSeries.length < 2 || !forecastSeries.length) {
-      return { avgPendGrowth: 0.89, avgRumahGrowth: 1.59 };
+      return { avgPendGrowth: null, avgRumahGrowth: null };
     }
     const firstHist = historicalSeries[0];
     const lastHist = historicalSeries[historicalSeries.length - 1];
@@ -161,6 +166,16 @@ export default function PimpinanAnalisisPrediksiView({
       avgRumahGrowth: Number(Number(nextRumahGrowth).toFixed(2))
     };
   }, [historicalSeries, forecastSeries, activePredPoint]);
+
+  const ratioStabilityLabel = useMemo(() => {
+    const lastHistRatio = historicalSeries[historicalSeries.length - 1]?.rasio;
+    const targetPredRatio = lastPredPoint?.rasio;
+    if (!targetPredRatio) return 'Belum Tersedia';
+    if (!lastHistRatio) return 'Proyeksi Rasio';
+    const pctDiff = ((targetPredRatio - lastHistRatio) / lastHistRatio) * 100;
+    if (Math.abs(pctDiff) <= 10) return 'Rasio Tetap Stabil';
+    return pctDiff > 10 ? 'Beban Rasio Meningkat' : 'Rasio Lebih Ideal';
+  }, [historicalSeries, lastPredPoint]);
 
   const wilayahLabel =
     selectedWilayah === 'Nasional'
@@ -191,22 +206,43 @@ export default function PimpinanAnalisisPrediksiView({
     ];
     const rows = chartSeries.map((pt) => [
       pt.tahun,
-      pt.isForecast ? 'Prediksi Regresi Linier' : 'Data Aktual Database',
+      `"${pt.isForecast ? 'Prediksi Regresi Linier' : 'Data Aktual Database'}"`,
       `"${wilayahLabel}"`,
       pt.penduduk,
-      pt.pendudukJuta,
+      `"${formatDecId(pt.pendudukJuta, 2)}"`,
       pt.rumahIbadah,
-      pt.rumahRibu,
+      `"${formatDecId(pt.rumahRibu, 2)}"`,
       `"1 : ${pt.rasio || '-'}"`
     ]);
 
+    const startYr = chartSeries[0]?.tahun || 2021;
+    const endYr = chartSeries[chartSeries.length - 1]?.tahun || 2030;
+    const safeWilayah = String(wilayahLabel || 'Indonesia').replace(/[^a-zA-Z0-9_-]+/g, '_');
     const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    downloadCsvContent(`Analisis_Prediksi_${wilayahLabel}_2021_2030.csv`, csvContent);
+    downloadCsvContent(`Analisis_Prediksi_${safeWilayah}_${startYr}_${endYr}.csv`, csvContent);
   };
 
-  const handlePrint = () => {
+  const handlePrint = async () => {
     setShowExportMenu(false);
-    window.print();
+    if (isExportingPdf || !chartSeries.length) return;
+    setIsExportingPdf(true);
+    try {
+      await generatePimpinanPrediksiPdf({
+        wilayahLabel,
+        forecastHorizon,
+        chartSeries,
+        growthMetrics,
+        activePredPoint,
+        lastPredPoint,
+        chartSvgNode: chartSvgRef.current,
+        logoSrc: garudaRiImg
+      });
+    } catch (err) {
+      console.error('Export PDF Analisis & Prediksi error:', err);
+      setLoadError(err?.message || 'Gagal mengunduh PDF Analisis & Prediksi.');
+    } finally {
+      setIsExportingPdf(false);
+    }
   };
 
   // Chart coordinate scaling (maps 10 points cleanly across SVG 900 x 210)
@@ -527,10 +563,11 @@ export default function PimpinanAnalisisPrediksiView({
                 <button
                   type="button"
                   className="pimpinan-pred-download-btn pimp-pred-dl-btn"
+                  disabled={isExportingPdf}
                   onClick={() => setShowExportMenu((prev) => !prev)}
                 >
                   <Download size={14} />
-                  <span>Unduh Grafik</span>
+                  <span>{isExportingPdf ? 'Mengunduh PDF...' : 'Unduh Grafik'}</span>
                   <ChevronDown size={14} />
                 </button>
                 {showExportMenu && (
@@ -538,11 +575,11 @@ export default function PimpinanAnalisisPrediksiView({
                     className="pimpinan-vis-export-dropdown pimp-vis-dropdown-anim"
                     style={{ top: 'calc(100% + 6px)', bottom: 'auto' }}
                   >
-                    <button type="button" onClick={handleExportCsv}>
+                    <button type="button" onClick={handleExportCsv} disabled={!chartSeries.length}>
                       Unduh Data Prediksi (.CSV)
                     </button>
-                    <button type="button" onClick={handlePrint}>
-                      Cetak / Simpan PDF Grafik
+                    <button type="button" onClick={handlePrint} disabled={isExportingPdf || !chartSeries.length}>
+                      {isExportingPdf ? 'Menyusun PDF...' : 'Cetak / Simpan PDF Grafik'}
                     </button>
                   </div>
                 )}
@@ -565,6 +602,7 @@ export default function PimpinanAnalisisPrediksiView({
 
               <div className="pimpinan-pred-svg-container">
                 <svg
+                  ref={chartSvgRef}
                   key={`${selectedYear}-${selectedWilayah}-${forecastHorizon}-${chartSeries.length}`}
                   viewBox={`0 0 ${SVG_W} ${SVG_H}`}
                   className="pimpinan-pred-svg"
@@ -804,11 +842,28 @@ export default function PimpinanAnalisisPrediksiView({
                 <Lightbulb size={32} color="#064E3B" />
               </div>
               <p className="pimpinan-pred-insight-desc">
-                Berdasarkan tren historis database (2021–2025), jumlah penduduk {wilayahLabel} diprediksi akan
-                terus meningkat dengan rata-rata pertumbuhan sekitar{' '}
-                <strong>{formatDecId(growthMetrics.avgPendGrowth, 2)}% per tahun</strong>, seiring dengan
-                bertambahnya jumlah rumah ibadah sebesar{' '}
-                <strong>+{formatDecId(growthMetrics.avgRumahGrowth, 2)}% per tahun</strong> di seluruh wilayah.
+                {growthMetrics.avgPendGrowth === null || growthMetrics.avgRumahGrowth === null ? (
+                  <>Data historis database belum mencukupi untuk menghitung proyeksi pertumbuhan wilayah ini.</>
+                ) : (
+                  <>
+                    Berdasarkan tren historis database (2021–2025), jumlah penduduk {wilayahLabel} diprediksi{' '}
+                    {growthMetrics.avgPendGrowth < 0 ? 'mengalami penurunan' : 'akan terus meningkat'} dengan
+                    rata-rata perubahan sekitar{' '}
+                    <strong>
+                      {growthMetrics.avgPendGrowth > 0 ? '+' : ''}
+                      {formatDecId(growthMetrics.avgPendGrowth, 2)}% per tahun
+                    </strong>
+                    , seiring dengan{' '}
+                    {growthMetrics.avgRumahGrowth < 0
+                      ? 'perubahan jumlah rumah ibadah sebesar '
+                      : 'bertambahnya jumlah rumah ibadah sebesar '}
+                    <strong>
+                      {growthMetrics.avgRumahGrowth > 0 ? '+' : ''}
+                      {formatDecId(growthMetrics.avgRumahGrowth, 2)}% per tahun
+                    </strong>{' '}
+                    di seluruh wilayah.
+                  </>
+                )}
               </p>
             </div>
           </div>
@@ -831,16 +886,26 @@ export default function PimpinanAnalisisPrediksiView({
                 </div>
                 <div className="pred-summary-info">
                   <span className="pred-summary-tag">
-                    {growthMetrics.avgPendGrowth < 0 ? 'Menurun' : 'Meningkat'}
+                    {growthMetrics.avgPendGrowth === null
+                      ? 'Belum Tersedia'
+                      : growthMetrics.avgPendGrowth < 0
+                        ? 'Menurun'
+                        : 'Meningkat'}
                   </span>
                   <strong className="pred-summary-val">
-                    {growthMetrics.avgPendGrowth < 0 ? '-' : '+'}
-                    <AdminAnimatedNumber
-                      value={Math.abs(growthMetrics.avgPendGrowth)}
-                      isReady={!isLoading}
-                      fallback={formatDecId(Math.abs(growthMetrics.avgPendGrowth), 2)}
-                      formatter={(v) => `${formatDecId(v, 2)}%`}
-                    />
+                    {growthMetrics.avgPendGrowth === null ? (
+                      '-'
+                    ) : (
+                      <>
+                        {growthMetrics.avgPendGrowth < 0 ? '-' : '+'}
+                        <AdminAnimatedNumber
+                          value={Math.abs(growthMetrics.avgPendGrowth)}
+                          isReady={!isLoading}
+                          fallback={formatDecId(Math.abs(growthMetrics.avgPendGrowth), 2)}
+                          formatter={(v) => `${formatDecId(v, 2)}%`}
+                        />
+                      </>
+                    )}
                   </strong>
                   <span className="pred-summary-sub">Pertumbuhan Penduduk</span>
                 </div>
@@ -853,38 +918,52 @@ export default function PimpinanAnalisisPrediksiView({
                 </div>
                 <div className="pred-summary-info">
                   <span className="pred-summary-tag">
-                    {growthMetrics.avgRumahGrowth < 0 ? 'Menurun' : 'Meningkat'}
+                    {growthMetrics.avgRumahGrowth === null
+                      ? 'Belum Tersedia'
+                      : growthMetrics.avgRumahGrowth < 0
+                        ? 'Menurun'
+                        : 'Meningkat'}
                   </span>
                   <strong className="pred-summary-val">
-                    {growthMetrics.avgRumahGrowth < 0 ? '-' : '+'}
-                    <AdminAnimatedNumber
-                      value={Math.abs(growthMetrics.avgRumahGrowth)}
-                      isReady={!isLoading}
-                      fallback={formatDecId(Math.abs(growthMetrics.avgRumahGrowth), 2)}
-                      formatter={(v) => `${formatDecId(v, 2)}%`}
-                    />
+                    {growthMetrics.avgRumahGrowth === null ? (
+                      '-'
+                    ) : (
+                      <>
+                        {growthMetrics.avgRumahGrowth < 0 ? '-' : '+'}
+                        <AdminAnimatedNumber
+                          value={Math.abs(growthMetrics.avgRumahGrowth)}
+                          isReady={!isLoading}
+                          fallback={formatDecId(Math.abs(growthMetrics.avgRumahGrowth), 2)}
+                          formatter={(v) => `${formatDecId(v, 2)}%`}
+                        />
+                      </>
+                    )}
                   </strong>
                   <span className="pred-summary-sub">Pertumbuhan Rumah Ibadah</span>
                 </div>
               </div>
 
-              {/* Col 3: Rasio Tetap Stabil */}
+              {/* Col 3: Rasio Kecukupan */}
               <div className="pred-summary-col pimp-pred-sum-col" style={{ '--sum-idx': 2 }}>
                 <div className="pred-summary-icon">
                   <ShieldCheck size={24} color="#064E3B" />
                 </div>
                 <div className="pred-summary-info">
-                  <span className="pred-summary-tag">Rasio Tetap Stabil</span>
+                  <span className="pred-summary-tag">{ratioStabilityLabel}</span>
                   <strong className="pred-summary-val">
-                    <AdminAnimatedNumber
-                      value={lastPredPoint?.rasio ? Number(lastPredPoint.rasio) : 651}
-                      isReady={!isLoading}
-                      fallback={`1 : ${(lastPredPoint?.rasio || 651).toLocaleString('id-ID')}`}
-                      formatter={(v) => `1 : ${Math.round(v).toLocaleString('id-ID')}`}
-                    />
+                    {lastPredPoint?.rasio ? (
+                      <AdminAnimatedNumber
+                        value={Number(lastPredPoint.rasio)}
+                        isReady={!isLoading}
+                        fallback={`1 : ${Number(lastPredPoint.rasio).toLocaleString('id-ID')}`}
+                        formatter={(v) => `1 : ${Math.round(v).toLocaleString('id-ID')}`}
+                      />
+                    ) : (
+                      '-'
+                    )}
                   </strong>
                   <span className="pred-summary-sub">
-                    di Tahun {lastPredPoint?.tahun || 2030}
+                    {lastPredPoint?.tahun ? `di Tahun ${lastPredPoint.tahun}` : 'Belum ada proyeksi'}
                   </span>
                 </div>
               </div>

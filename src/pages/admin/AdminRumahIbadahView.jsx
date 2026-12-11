@@ -1,12 +1,13 @@
 // src/pages/admin/AdminRumahIbadahView.jsx
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { adminService } from '../../services/adminService';
+import { subscribeDataUpdate } from '../../services/dataService';
 import { PimpinanLeafletMap } from './PimpinanCharts';
 import {
   Search, Plus, Edit2, Trash2, ChevronLeft, ChevronRight,
   X, AlertCircle, CheckCircle2, RotateCcw, Building2, LayoutGrid,
   MapPin, Database, BarChart2, PieChart, Award, ArrowRight,
-  Calendar, Users, ArrowUpDown
+  Calendar, ArrowUpDown
 } from 'lucide-react';
 import {
   AdminAnimatedNumber,
@@ -16,6 +17,18 @@ import { AGAMA_COLORS } from '../../data/agamaColors';
 import AdminCrudToast from '../../components/AdminCrudToast';
 
 const CANONICAL_RELIGIONS = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'];
+const RECENT_RUMAH_STORAGE_KEY = 'kemenag_rumah_ibadah_recent_ops';
+
+function loadStoredRecentRumahOps() {
+  try {
+    const raw = sessionStorage.getItem(RECENT_RUMAH_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 function normalizeAgamaName(name) {
   const s = String(name || '').trim();
@@ -29,11 +42,18 @@ function formatCompactUnits(num) {
   return n.toLocaleString('id-ID');
 }
 
-export default function AdminRumahIbadahView() {
+export default function AdminRumahIbadahView({ defaultLimit = 15 }) {
   const [data, setData] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(15);
+  const [limit, setLimit] = useState(() => Number(defaultLimit) || 15);
+  const [prevDefaultLimit, setPrevDefaultLimit] = useState(defaultLimit);
+  if (defaultLimit !== prevDefaultLimit) {
+    setPrevDefaultLimit(defaultLimit);
+    if (Number(defaultLimit) >= 5) {
+      setLimit(Number(defaultLimit));
+    }
+  }
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -47,7 +67,8 @@ export default function AdminRumahIbadahView() {
 
   // Analytics state synchronized with MySQL (Dashboard Admin, Pimpinan & Publik)
   const [analyticsStats, setAnalyticsStats] = useState(null);
-  const [availableYears, setAvailableYears] = useState([2025, 2024, 2023, 2022, 2021]);
+  const [availableYears, setAvailableYears] = useState([2026, 2025, 2024, 2023, 2022, 2021]);
+  const [defaultYear, setDefaultYear] = useState(2025);
   const [rumahDistribution, setRumahDistribution] = useState([]);
   const [rumahByJenis, setRumahByJenis] = useState([]);
   const [allMapProvinces, setAllMapProvinces] = useState([]);
@@ -68,21 +89,7 @@ export default function AdminRumahIbadahView() {
   const [provinces, setProvinces] = useState([]);
   const [agamas, setAgamas] = useState([]);
   const [masterJenisList, setMasterJenisList] = useState([]);
-  const [years, setYears] = useState([2021, 2022, 2023, 2024, 2025]);
-
-  // Selectable years for Add/Edit (including 2025 and future years)
-  const formYearOptions = useMemo(() => {
-    const currentYear = new Date().getFullYear();
-    const maxSelectYear = Math.max(2035, currentYear + 5);
-    const set = new Set([
-      ...years.map(Number),
-      2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035
-    ]);
-    for (let y = 2025; y <= maxSelectYear; y++) {
-      set.add(y);
-    }
-    return Array.from(set).filter(y => !isNaN(y) && y >= 2000).sort((a, b) => a - b);
-  }, [years]);
+  const [years, setYears] = useState([2021, 2022, 2023, 2024, 2025, 2026]);
 
   // CRUD Modal states
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -91,7 +98,6 @@ export default function AdminRumahIbadahView() {
 
   // Form fields
   const [formTahun, setFormTahun] = useState('2025');
-  const [isManualTahun, setIsManualTahun] = useState(false);
   const [formKodeWilayah, setFormKodeWilayah] = useState('');
   const [formAgama, setFormAgama] = useState('');
   const [formJenis, setFormJenis] = useState('');
@@ -107,9 +113,55 @@ export default function AdminRumahIbadahView() {
   // Notification Banner / Toast
   const [notice, setNotice] = useState(null);
 
+  // Recent added/updated rumah ibadah records (shown directly at bottom of Data Rumah Ibadah page)
+  const [recentDbRows, setRecentDbRows] = useState([]);
+  const [recentLoading, setRecentLoading] = useState(true);
+  const [recentSessionItems, setRecentSessionItems] = useState(loadStoredRecentRumahOps);
+  const [highlightedId, setHighlightedId] = useState(null);
+  const recentSectionRef = useRef(null);
+  const highlightTimerRef = useRef(null);
+
   const showNotice = (type, message, title) => {
     setNotice({ type, message, title });
     setTimeout(() => setNotice(null), 4500);
+  };
+
+  const recordRecentOp = (savedRow, { tag, delta } = {}) => {
+    if (!savedRow || !savedRow.id) return;
+    const matchedProv = provinces.find(
+      p => String(p.kode_wilayah) === String(savedRow.kode_wilayah)
+    );
+    const enriched = {
+      ...savedRow,
+      provinsi: savedRow.provinsi || matchedProv?.nama || `Wilayah ${savedRow.kode_wilayah}`,
+      gugus_wilayah: savedRow.gugus_wilayah || matchedProv?.gugus_wilayah || '-',
+      _recentTag: tag || 'Baru Ditambahkan',
+      _recentDelta: delta ?? null,
+      _recentAt: new Date().toISOString()
+    };
+
+    setRecentSessionItems(prev => {
+      const filtered = prev.filter(item => Number(item.id) !== Number(enriched.id));
+      const next = [enriched, ...filtered].slice(0, 8);
+      try {
+        sessionStorage.setItem(RECENT_RUMAH_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
+
+    setHighlightedId(Number(enriched.id));
+    if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+    highlightTimerRef.current = setTimeout(() => {
+      setHighlightedId(null);
+    }, 8000);
+
+    if (!showCrudModal) {
+      requestAnimationFrame(() => {
+        recentSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
   };
 
   // Load masters
@@ -157,8 +209,13 @@ export default function AdminRumahIbadahView() {
 
         if (dashRes?.success) {
           setAnalyticsStats(dashRes.stats || null);
+          if (Number.isInteger(Number(dashRes.stats?.latestYear))) {
+            setDefaultYear(Number(dashRes.stats.latestYear));
+          }
           if (Array.isArray(dashRes.availableYears) && dashRes.availableYears.length > 0) {
             setAvailableYears(dashRes.availableYears);
+            const numericYears = dashRes.availableYears.map(Number).filter(n => !isNaN(n));
+            setYears(prev => Array.from(new Set([...prev, ...numericYears])).sort((a, b) => a - b));
           }
           setRumahDistribution(dashRes.rumahDistribution || []);
           setRumahByJenis(dashRes.rumahByJenis || []);
@@ -214,16 +271,94 @@ export default function AdminRumahIbadahView() {
     return () => { active = false; };
   }, [selectedTahun, selectedKodeWilayah, selectedAgama, selectedJenis, appliedSearch, limit]);
 
-  const handleTopSearchSubmit = (e) => {
-    e.preventDefault();
+  const loadDataRef = useRef(loadData);
+  const pageRef = useRef(page);
+
+  useEffect(() => {
+    loadDataRef.current = loadData;
+    pageRef.current = page;
+  });
+
+  useEffect(() => {
+    const unsubscribe = subscribeDataUpdate(() => {
+      setAnalyticsRefreshTick((t) => t + 1);
+      loadDataRef.current(pageRef.current);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Debounced live search sync inside Cari & Kelola modal
+  useEffect(() => {
     const trimmed = search.trim();
-    if (trimmed === appliedSearch) {
-      loadData(1, trimmed);
-    } else {
+    if (trimmed === appliedSearch) return undefined;
+    const timer = setTimeout(() => {
       setAppliedSearch(trimmed);
+    }, 280);
+    return () => clearTimeout(timer);
+  }, [search, appliedSearch]);
+
+  // Fetch newest rows directly from MySQL (ORDER BY id DESC) for "Data Rumah Ibadah Terbaru"
+  useEffect(() => {
+    let active = true;
+    async function loadRecentDb() {
+      setRecentLoading(true);
+      try {
+        const res = await adminService.getRumahIbadah({
+          page: 1,
+          limit: 8,
+          sortBy: 'id',
+          sortOrder: 'DESC'
+        });
+        if (active && res.success) {
+          setRecentDbRows(Array.isArray(res.data) ? res.data : []);
+        }
+      } catch (err) {
+        console.error('Failed to fetch recent rumah ibadah rows:', err);
+      } finally {
+        if (active) setRecentLoading(false);
+      }
     }
-    setShowCrudModal(true);
-  };
+    loadRecentDb();
+    return () => { active = false; };
+  }, [analyticsRefreshTick]);
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+    };
+  }, []);
+
+  const displayedRecentRows = useMemo(() => {
+    const merged = [];
+    const seenIds = new Set();
+    const resolveProv = (row) => {
+      if (row.provinsi) return row;
+      const found = provinces.find(p => String(p.kode_wilayah) === String(row.kode_wilayah));
+      return {
+        ...row,
+        provinsi: found?.nama || `Wilayah ${row.kode_wilayah}`,
+        gugus_wilayah: found?.gugus_wilayah || row.gugus_wilayah || '-'
+      };
+    };
+
+    recentSessionItems.forEach(item => {
+      const idNum = Number(item.id);
+      if (!seenIds.has(idNum)) {
+        seenIds.add(idNum);
+        merged.push(resolveProv(item));
+      }
+    });
+
+    recentDbRows.forEach(item => {
+      const idNum = Number(item.id);
+      if (!seenIds.has(idNum)) {
+        seenIds.add(idNum);
+        merged.push(resolveProv({ ...item, _recentTag: null }));
+      }
+    });
+
+    return merged.slice(0, 10);
+  }, [recentSessionItems, recentDbRows, provinces]);
 
   const handleModalSearchSubmit = (e) => {
     e.preventDefault();
@@ -261,9 +396,8 @@ export default function AdminRumahIbadahView() {
     const defaultAgama = selectedAgama || agamas[0]?.nama || 'Islam';
     const firstJenis = selectedJenis || masterJenisList.find(j => j.agama.toLowerCase() === defaultAgama.toLowerCase())?.jenis || 'Masjid Jami';
 
-    const defaultTahun = years.includes(2025) ? '2025' : (String(years[years.length - 1]) || '2025');
+    const defaultTahun = selectedTahun || String(defaultYear || years[years.length - 1] || '2025');
     setFormTahun(defaultTahun);
-    setIsManualTahun(false);
     setFormKodeWilayah(selectedKodeWilayah || provinces[0]?.kode_wilayah || '11');
     setFormAgama(defaultAgama);
     setFormJenis(firstJenis);
@@ -277,13 +411,11 @@ export default function AdminRumahIbadahView() {
   const handleOpenEdit = (item) => {
     setModalMode('edit');
     setEditItem(item);
-    const itemYear = String(item.tahun);
-    setFormTahun(itemYear);
-    setIsManualTahun(!formYearOptions.includes(Number(itemYear)));
-    setFormKodeWilayah(item.kode_wilayah);
-    setFormAgama(item.agama);
-    setFormJenis(item.jenis);
-    setFormJumlah(String(item.jumlah));
+    setFormTahun(String(item.tahun));
+    setFormKodeWilayah(String(item.kode_wilayah || ''));
+    setFormAgama(item.agama || '');
+    setFormJenis(item.jenis || '');
+    setFormJumlah(String(item.jumlah ?? ''));
     setFormError('');
     setIsModalOpen(true);
   };
@@ -302,6 +434,12 @@ export default function AdminRumahIbadahView() {
 
     if (!formTahun || !formKodeWilayah || !formAgama || !formJenis || formJumlah === '') {
       setFormError('Semua kolom wajib diisi.');
+      return;
+    }
+
+    const yr = Number(formTahun);
+    if (!Number.isInteger(yr) || yr < 1990 || yr > 2050) {
+      setFormError('Tahun harus berupa angka bulat antara 1990 sampai 2050.');
       return;
     }
 
@@ -334,6 +472,10 @@ export default function AdminRumahIbadahView() {
           );
           setYears(prev => Array.from(new Set([...prev, payload.tahun])).sort((a, b) => a - b));
           setIsModalOpen(false);
+          recordRecentOp(res.data, {
+            tag: res.merged ? '+Akumulasi' : res.replaced ? 'Diperbarui' : 'Baru Ditambahkan',
+            delta: res.merged ? payload.jumlah : null
+          });
           loadData(1);
           setAnalyticsRefreshTick(t => t + 1);
         }
@@ -347,6 +489,7 @@ export default function AdminRumahIbadahView() {
           );
           setYears(prev => Array.from(new Set([...prev, payload.tahun])).sort((a, b) => a - b));
           setIsModalOpen(false);
+          recordRecentOp(res.data, { tag: 'Diedit' });
           loadData(page);
           setAnalyticsRefreshTick(t => t + 1);
         }
@@ -365,7 +508,18 @@ export default function AdminRumahIbadahView() {
     try {
       const res = await adminService.deleteRumahIbadah(deleteItem.id);
       if (res.success) {
+        const deletedId = Number(deleteItem.id);
         showNotice('success', `Data rumah ibadah ID #${deleteItem.id} berhasil dihapus.`);
+        setRecentSessionItems(prev => {
+          const next = prev.filter(item => Number(item.id) !== deletedId);
+          try {
+            sessionStorage.setItem(RECENT_RUMAH_STORAGE_KEY, JSON.stringify(next));
+          } catch {
+            // Ignore storage quota errors
+          }
+          return next;
+        });
+        if (highlightedId === deletedId) setHighlightedId(null);
         setDeleteItem(null);
         const nextPage = data.length === 1 && page > 1 ? page - 1 : page;
         loadData(nextPage);
@@ -379,7 +533,7 @@ export default function AdminRumahIbadahView() {
   };
 
   // Derived MySQL analytics computations
-  const effectiveYear = Number(selectedTahun) || analyticsStats?.selectedYear || availableYears[0] || 2025;
+  const effectiveYear = Number(selectedTahun) || analyticsStats?.selectedYear || defaultYear || 2025;
   const orderedProvinces = useMemo(() => {
     return [...provinces].sort((a, b) => {
       const ka = a.kode_wilayah === '91' ? '93' : String(a.kode_wilayah || '');
@@ -527,40 +681,23 @@ export default function AdminRumahIbadahView() {
           </div>
         </div>
 
-        <button onClick={handleOpenCreate} className="btn-admin-primary btn-icon-text">
-          <Plus size={16} /> Tambah Data Rumah Ibadah
-        </button>
-      </section>
-
-      {/* Filter & Search Bar Strip (Matches Mockup) */}
-      <section className="admin-rumah-filter-strip">
-        <form onSubmit={handleTopSearchSubmit} className="admin-rumah-search-group">
-          <div className="admin-rumah-search-input-wrap">
-            <Search size={15} className="admin-rumah-search-icon" />
-            <input
-              type="text"
-              placeholder="Cari provinsi, agama, atau jenis rumah ibadah..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-          <button type="submit" className="btn-admin-primary admin-rumah-cari-submit">
-            Cari
-          </button>
-        </form>
-
-        <div className="admin-rumah-filter-pills">
+        <div className="admin-welcome-controls">
           <div className="pimpinan-select-filter admin-filter-pill">
-            <Calendar size={14} color="#064E3B" />
+            <Calendar size={15} color="#064E3B" />
             <span>Tahun:</span>
             <select
               value={selectedTahun}
               onChange={(e) => setSelectedTahun(e.target.value)}
               aria-label="Filter Tahun"
             >
-              <option value="">{availableYears[0] || 2025}</option>
               {availableYears
-                .filter(y => y !== (availableYears[0] || 2025))
+                .filter(y => y > defaultYear)
+                .map(y => (
+                  <option key={y} value={String(y)}>{y}</option>
+                ))}
+              <option value="">{defaultYear}</option>
+              {availableYears
+                .filter(y => y < defaultYear)
                 .map(y => (
                   <option key={y} value={String(y)}>{y}</option>
                 ))}
@@ -568,7 +705,7 @@ export default function AdminRumahIbadahView() {
           </div>
 
           <div className="pimpinan-select-filter admin-filter-pill">
-            <MapPin size={14} color="#064E3B" />
+            <MapPin size={15} color="#064E3B" />
             <select
               value={selectedKodeWilayah}
               onChange={(e) => setSelectedKodeWilayah(e.target.value)}
@@ -583,36 +720,24 @@ export default function AdminRumahIbadahView() {
             </select>
           </div>
 
-          <div className="pimpinan-select-filter admin-filter-pill">
-            <Users size={14} color="#064E3B" />
-            <select
-              value={selectedAgama}
-              onChange={(e) => {
-                setSelectedAgama(e.target.value);
-                setSelectedJenis('');
-              }}
-              aria-label="Filter Agama"
-            >
-              <option value="">Semua Agama</option>
-              {agamas.map(a => (
-                <option key={a.id || a.nama} value={a.nama}>{a.nama}</option>
-              ))}
-            </select>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowCrudModal(true)}
+            className="pimpinan-select-filter admin-filter-pill admin-penduduk-cari-btn"
+            title="Cari dan kelola data rumah ibadah di MySQL (Agama / Jenis / Tambah / Edit / Hapus)"
+          >
+            <Search size={15} color="#064E3B" />
+            <span>Cari</span>
+          </button>
 
-          <div className="pimpinan-select-filter admin-filter-pill">
-            <Building2 size={14} color="#064E3B" />
-            <select
-              value={selectedJenis}
-              onChange={(e) => setSelectedJenis(e.target.value)}
-              aria-label="Filter Jenis Rumah Ibadah"
-            >
-              <option value="">Semua Jenis</option>
-              {availableJenisForFilter.map(j => (
-                <option key={j.id || j.jenis} value={j.jenis}>{j.jenis}</option>
-              ))}
-            </select>
-          </div>
+          <button
+            type="button"
+            onClick={handleOpenCreate}
+            className="btn-admin-primary btn-icon-text"
+            title="Tambah data rumah ibadah baru ke database MySQL"
+          >
+            <Plus size={16} /> Tambah Data Rumah Ibadah
+          </button>
         </div>
       </section>
 
@@ -1098,6 +1223,147 @@ export default function AdminRumahIbadahView() {
         </div>
       </section>
 
+      {/* Row 4: Data Rumah Ibadah Terbaru (Langsung terlihat setelah Admin menambah/mengubah data) */}
+      <section ref={recentSectionRef} className="admin-exec-card admin-penduduk-recent-card">
+        <div className="admin-exec-card-header">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <Database size={17} color="#064e3b" />
+            <h3 className="admin-exec-card-title" style={{ margin: 0 }}>
+              Data Rumah Ibadah Terbaru
+            </h3>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => setShowCrudModal(true)}
+              className="admin-card-link"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+            >
+              Kelola Semua <ArrowRight size={14} />
+            </button>
+          </div>
+        </div>
+
+        <div className="admin-exec-card-body" style={{ padding: 0 }}>
+          <div className="table-responsive">
+            <table className="admin-data-table admin-penduduk-recent-table">
+              <thead>
+                <tr>
+                  <th style={{ width: '74px' }}>ID</th>
+                  <th style={{ width: '80px' }}>Tahun</th>
+                  <th style={{ width: '74px' }}>Kode</th>
+                  <th>Provinsi</th>
+                  <th>Agama</th>
+                  <th>Jenis Rumah Ibadah</th>
+                  <th style={{ textAlign: 'right' }}>Jumlah Unit</th>
+                  <th style={{ width: '175px' }}>Status</th>
+                  <th style={{ width: '106px', textAlign: 'center' }}>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentLoading && displayedRecentRows.length === 0 ? (
+                  <tr>
+                    <td colSpan="9" className="td-empty" style={{ padding: '28px 16px' }}>
+                      <p style={{ margin: 0 }}>Memuat rekaman data terbaru...</p>
+                    </td>
+                  </tr>
+                ) : displayedRecentRows.length === 0 ? (
+                  <tr>
+                    <td colSpan="9" className="td-empty" style={{ padding: '28px 16px' }}>
+                      <p style={{ margin: 0 }}>Belum ada rekaman data rumah ibadah di MySQL.</p>
+                    </td>
+                  </tr>
+                ) : (
+                  displayedRecentRows.map((row) => {
+                    const isHighlighted = Number(highlightedId) === Number(row.id);
+                    const hasSessionTag = Boolean(row._recentTag);
+                    const normAg = normalizeAgamaName(row.agama);
+                    return (
+                      <tr
+                        key={`recent-ri-${row.id}`}
+                        className={`admin-penduduk-recent-row${isHighlighted ? ' is-highlighted' : ''}${hasSessionTag ? ' is-session-op' : ''}`}
+                      >
+                        <td><span className="id-badge">#{row.id}</span></td>
+                        <td><strong>{row.tahun}</strong></td>
+                        <td><code>{row.kode_wilayah}</code></td>
+                        <td className="font-semibold">
+                          <div>{row.provinsi}</div>
+                          {row.gugus_wilayah && row.gugus_wilayah !== '-' && (
+                            <span className="admin-penduduk-recent-sub">{row.gugus_wilayah}</span>
+                          )}
+                        </td>
+                        <td>
+                          <span className="agama-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                            <span
+                              style={{
+                                width: '8px',
+                                height: '8px',
+                                borderRadius: '999px',
+                                backgroundColor: AGAMA_COLORS[normAg] || '#064e3b',
+                                flexShrink: 0
+                              }}
+                            />
+                            {row.agama}
+                          </span>
+                        </td>
+                        <td><span className="jenis-badge">{row.jenis}</span></td>
+                        <td style={{ textAlign: 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                          {Number(row.jumlah).toLocaleString('id-ID')} unit
+                        </td>
+                        <td>
+                          {row._recentTag ? (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                              <span
+                                className={`admin-recent-badge ${
+                                  row._recentTag === '+Akumulasi'
+                                    ? 'is-merge'
+                                    : row._recentTag === 'Diperbarui' || row._recentTag === 'Diedit'
+                                      ? 'is-edit'
+                                      : 'is-new'
+                                }`}
+                              >
+                                {row._recentTag}
+                              </span>
+                              {row._recentDelta != null && (
+                                <span className="admin-recent-delta">
+                                  (+{Number(row._recentDelta).toLocaleString('id-ID')})
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="admin-recent-badge is-db">Tersimpan</span>
+                          )}
+                        </td>
+                        <td>
+                          <div className="actions-cell">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEdit(row)}
+                              className="btn-action-icon edit"
+                              title="Ubah Data"
+                            >
+                              <Edit2 size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteItem(row)}
+                              className="btn-action-icon delete"
+                              title="Hapus Data"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       {/* Analytics Detail Modal 1: Rincian Seluruh Jenis Rumah Ibadah */}
       {showJenisDetailModal && (
         <div className="admin-modal-overlay" onClick={() => setShowJenisDetailModal(false)}>
@@ -1220,13 +1486,13 @@ export default function AdminRumahIbadahView() {
           <div className="admin-modal-container admin-penduduk-modal-xl" onClick={e => e.stopPropagation()}>
             <div className="admin-modal-header">
               <div>
-                <h3 style={{ margin: 0 }}>Cari &amp; Kelola Data Rumah Ibadah (MySQL)</h3>
+                <h3 style={{ margin: 0 }}>Cari &amp; Kelola Data Rumah Ibadah</h3>
                 <span style={{ fontSize: '0.78rem', color: '#64748b' }}>
                   Perubahan di sini otomatis memperbarui grafik, peta, Pimpinan, dan Web Publik.
                 </span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <button onClick={handleOpenCreate} className="btn-admin-primary btn-icon-text">
+                <button type="button" onClick={handleOpenCreate} className="btn-admin-primary btn-icon-text">
                   <Plus size={15} /> Tambah Data
                 </button>
                 <button type="button" onClick={() => setShowCrudModal(false)} className="modal-close-btn">
@@ -1235,7 +1501,7 @@ export default function AdminRumahIbadahView() {
               </div>
             </div>
 
-            <div className="modal-body-padding" style={{ maxHeight: '75vh', overflowY: 'auto' }}>
+            <div className="modal-body-padding">
               {/* Filter Bar */}
               <div className="admin-filter-bar" style={{ marginBottom: '14px' }}>
                 <form onSubmit={handleModalSearchSubmit} className="search-box-admin">
@@ -1245,7 +1511,22 @@ export default function AdminRumahIbadahView() {
                     placeholder="Cari provinsi, jenis, atau agama..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
+                    style={{ paddingRight: search ? '30px' : '12px' }}
                   />
+                  {search && (
+                    <button
+                      type="button"
+                      className="search-clear-admin"
+                      onClick={() => {
+                        setSearch('');
+                        setAppliedSearch('');
+                      }}
+                      title="Hapus kata kunci"
+                      aria-label="Hapus kata kunci"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
                   <button type="submit" className="btn-search-admin">Cari</button>
                 </form>
 
@@ -1357,6 +1638,7 @@ export default function AdminRumahIbadahView() {
                             <td>
                               <div className="actions-cell">
                                 <button
+                                  type="button"
                                   onClick={() => handleOpenEdit(row)}
                                   className="btn-action-icon edit"
                                   title="Ubah Data"
@@ -1364,6 +1646,7 @@ export default function AdminRumahIbadahView() {
                                   <Edit2 size={15} />
                                 </button>
                                 <button
+                                  type="button"
                                   onClick={() => setDeleteItem(row)}
                                   className="btn-action-icon delete"
                                   title="Hapus Data"
@@ -1393,7 +1676,10 @@ export default function AdminRumahIbadahView() {
                         onChange={(e) => setLimit(Number(e.target.value))}
                         className="select-limit"
                       >
+                        <option value="5">5</option>
+                        <option value="10">10</option>
                         <option value="15">15</option>
+                        <option value="20">20</option>
                         <option value="25">25</option>
                         <option value="50">50</option>
                       </select>
@@ -1401,6 +1687,7 @@ export default function AdminRumahIbadahView() {
 
                     <div className="page-buttons">
                       <button
+                        type="button"
                         disabled={page <= 1 || isLoading}
                         onClick={() => loadData(page - 1)}
                         className="btn-page"
@@ -1411,6 +1698,7 @@ export default function AdminRumahIbadahView() {
                         Halaman <strong>{page}</strong> dari <strong>{totalPages || 1}</strong>
                       </span>
                       <button
+                        type="button"
                         disabled={page >= totalPages || isLoading}
                         onClick={() => loadData(page + 1)}
                         className="btn-page"
@@ -1428,7 +1716,7 @@ export default function AdminRumahIbadahView() {
 
       {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="admin-modal-overlay" onClick={() => setIsModalOpen(false)}>
+        <div className="admin-modal-overlay is-nested" onClick={() => setIsModalOpen(false)}>
           <div className="admin-modal-container" onClick={(e) => e.stopPropagation()}>
             <div className="admin-modal-header">
               <h3>{modalMode === 'create' ? 'Tambah Data Rumah Ibadah' : `Ubah Data Rumah Ibadah ID #${editItem?.id}`}</h3>
@@ -1446,59 +1734,19 @@ export default function AdminRumahIbadahView() {
 
             <form onSubmit={handleFormSubmit} className="admin-modal-form">
               <div className="form-group-admin">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                  <label style={{ margin: 0 }}>Tahun Periode *</label>
-                  <button
-                    type="button"
-                    onClick={() => setIsManualTahun(!isManualTahun)}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: '#064E3B',
-                      fontSize: '0.78rem',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      padding: '2px 4px',
-                      textDecoration: 'underline'
-                    }}
-                  >
-                    {isManualTahun ? '← Pilih dari Daftar Tahun' : '✎ Ketik Tahun Manual'}
-                  </button>
-                </div>
-                {isManualTahun ? (
-                  <input
-                    type="number"
-                    min="2000"
-                    max="2050"
-                    placeholder="Contoh: 2025, 2026, 2027..."
-                    value={formTahun}
-                    onChange={(e) => setFormTahun(e.target.value)}
-                    disabled={formSubmitting}
-                    required
-                  />
-                ) : (
-                  <select
-                    value={formTahun}
-                    onChange={(e) => {
-                      if (e.target.value === '__custom__') {
-                        setIsManualTahun(true);
-                        setFormTahun('');
-                      } else {
-                        setFormTahun(e.target.value);
-                      }
-                    }}
-                    disabled={formSubmitting}
-                    required
-                  >
-                    <option value="" disabled>-- Pilih Tahun Periode --</option>
-                    {formYearOptions.map(y => (
-                      <option key={y} value={y}>{y}</option>
-                    ))}
-                    <option value="__custom__">+ Ketik Tahun Lainnya...</option>
-                  </select>
-                )}
+                <label>Tahun Periode *</label>
+                <input
+                  type="number"
+                  min="1990"
+                  max="2050"
+                  placeholder="Contoh: 2025, 2026..."
+                  value={formTahun}
+                  onChange={(e) => setFormTahun(e.target.value)}
+                  disabled={formSubmitting}
+                  required
+                />
                 <span style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '4px', display: 'block' }}>
-                  Tersedia opsi tahun 2025 dan seterusnya untuk penambahan data baru.
+                  Data tersimpan ke MySQL dan otomatis diperbarui di Web Publik (khusus tahun baru, pastikan data Penduduk tahun tersebut juga tersedia).
                 </span>
               </div>
 
@@ -1610,7 +1858,7 @@ export default function AdminRumahIbadahView() {
 
       {/* Delete Confirmation Modal */}
       {deleteItem && (
-        <div className="admin-modal-overlay" onClick={() => setDeleteItem(null)}>
+        <div className="admin-modal-overlay is-nested" onClick={() => setDeleteItem(null)}>
           <div className="admin-modal-container modal-sm" onClick={(e) => e.stopPropagation()}>
             <div className="admin-modal-header header-danger">
               <div className="modal-title-flex">

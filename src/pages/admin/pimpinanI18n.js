@@ -53,7 +53,26 @@ const DICT = {
     dataUnit: 'Data',
     prefSave: 'Simpan Preferensi',
     prefNote: 'Pengaturan ini akan diterapkan di seluruh halaman sistem.',
-    loading: 'Memuat data akun...'
+    loading: 'Memuat data akun...',
+
+    pinTitle: 'PIN Pemulihan Akun (Lupa Password)',
+    pinActive: 'PIN Pemulihan Aktif',
+    pinUnset: 'Belum Diatur',
+    pinCurrentPw: 'Kata Sandi Saat Ini',
+    pinNew: 'PIN Pemulihan Baru',
+    pinConfirm: 'Konfirmasi PIN Pemulihan',
+    phPinCurrentPw: 'Masukkan kata sandi saat ini',
+    phPinNew: 'Minimal 6 karakter tanpa spasi',
+    phPinConfirm: 'Ulangi PIN Pemulihan baru',
+    pinGenerateBtn: 'Buat PIN Acak',
+    pinSave: 'Simpan PIN Pemulihan',
+    pinRevealTitle: 'PIN Pemulihan Baru Aktif',
+    pinRevealDesc: 'Catat atau unduh PIN ini sekarang. Demi keamanan, PIN hanya ditampilkan 1 kali ini saja. Jangan membagikan PIN Pemulihan ini kepada siapa pun.',
+    pinCopyBtn: 'Salin PIN',
+    pinCopiedBtn: 'PIN Disalin',
+    pinDownloadBtn: 'Unduh Cadangan (.txt)',
+    pinCloseReveal: 'Saya Sudah Menyimpan PIN — Tutup',
+    pinHint: 'PIN Pemulihan digunakan sebagai kode cadangan apabila Anda lupa kata sandi saat login. Simpan di tempat aman dan jangan bagikan kepada siapa pun.'
   },
   en: {
     navGroupMain: 'MAIN MENU',
@@ -105,7 +124,26 @@ const DICT = {
     dataUnit: 'Rows',
     prefSave: 'Save Preferences',
     prefNote: 'These settings are applied across the whole system.',
-    loading: 'Loading account data...'
+    loading: 'Loading account data...',
+
+    pinTitle: 'Account Recovery PIN (Forgot Password)',
+    pinActive: 'Recovery PIN Active',
+    pinUnset: 'Not Set',
+    pinCurrentPw: 'Current Password',
+    pinNew: 'New Recovery PIN',
+    pinConfirm: 'Confirm Recovery PIN',
+    phPinCurrentPw: 'Enter current password',
+    phPinNew: 'At least 6 non-space chars',
+    phPinConfirm: 'Repeat new Recovery PIN',
+    pinGenerateBtn: 'Generate PIN',
+    pinSave: 'Save Recovery PIN',
+    pinRevealTitle: 'New Recovery PIN Active',
+    pinRevealDesc: 'Record or download this PIN now. For security, it is shown only once. Do not share this Recovery PIN with anyone.',
+    pinCopyBtn: 'Copy PIN',
+    pinCopiedBtn: 'Copied',
+    pinDownloadBtn: 'Download Backup (.txt)',
+    pinCloseReveal: 'I Have Saved the PIN — Close',
+    pinHint: 'Your Recovery PIN serves as a backup code if you forget your password during login. Keep it in a safe place and never share it with anyone.'
   }
 };
 

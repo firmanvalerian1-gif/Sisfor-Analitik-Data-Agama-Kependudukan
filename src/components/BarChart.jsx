@@ -75,6 +75,12 @@ const BarChart = ({ year = 2025, provinsi = 'Semua' }) => {
   const axisMax = maxVal || 1;
   const yTicks = Array.from({ length: 6 }, (_, index) => {
     const val = axisMax * (1 - index / 5);
+    if (maxVal === 0) {
+      return {
+        val,
+        label: index === 5 ? '0' : ''
+      };
+    }
     return {
       val,
       label: `${(val / 1_000_000).toLocaleString('id-ID', { maximumFractionDigits: 1 })}M`

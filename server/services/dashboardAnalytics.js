@@ -1,4 +1,4 @@
-export async function getAvailableDashboardYears(pool, { activeOnly = false } = {}) {
+export async function getDashboardYearMetadata(pool, { activeOnly = false } = {}) {
   const activeFilter = activeOnly
     ? `WHERE NOT EXISTS (
          SELECT 1 FROM master_periode mp
@@ -6,31 +6,56 @@ export async function getAvailableDashboardYears(pool, { activeOnly = false } = 
            AND LOWER(COALESCE(mp.status, 'aktif')) <> 'aktif'
        )`
     : '';
-  const [rows] = await pool.query(`
-    SELECT tahun
-    FROM (
-      SELECT tahun, 'penduduk' AS sumber FROM penduduk
-      UNION ALL
-      SELECT tahun, 'rumah_ibadah' AS sumber FROM rumah_ibadah
-    ) sumber_data
-    ${activeFilter}
-    GROUP BY tahun
-    HAVING COUNT(DISTINCT sumber) = 2
-    ORDER BY tahun DESC
-  `);
-  return rows.map(({ tahun }) => Number(tahun));
+  const [[completeRows], [periode2026Rows]] = await Promise.all([
+    pool.query(`
+      SELECT tahun
+      FROM (
+        SELECT tahun, 'penduduk' AS sumber FROM penduduk
+        UNION ALL
+        SELECT tahun, 'rumah_ibadah' AS sumber FROM rumah_ibadah
+      ) sumber_data
+      ${activeFilter}
+      GROUP BY tahun
+      HAVING COUNT(DISTINCT sumber) = 2
+      ORDER BY tahun DESC
+    `),
+    pool.query(
+      'SELECT status FROM master_periode WHERE tahun = 2026 LIMIT 1'
+    ).catch(() => [[]])
+  ]);
+  const completeYears = completeRows.map(({ tahun }) => Number(tahun));
+
+  // Include 2026 in selectable year filters (even before 2026 data is populated)
+  // so Admin, Pimpinan, and Publik can immediately inspect and verify 2026 inputs.
+  const yearSet = new Set(completeYears);
+  const periode2026 = periode2026Rows?.[0];
+  const is2026Disabled = activeOnly && periode2026 && String(periode2026.status || 'aktif').toLowerCase() !== 'aktif';
+  if (!is2026Disabled) {
+    yearSet.add(2026);
+  }
+
+  const availableYears = [...yearSet].sort((a, b) => b - a);
+  const defaultYear = completeYears[0] ?? availableYears[0] ?? null;
+  return { availableYears, completeYears, defaultYear };
+}
+
+export async function getAvailableDashboardYears(pool, { activeOnly = false } = {}) {
+  const { availableYears } = await getDashboardYearMetadata(pool, { activeOnly });
+  return availableYears;
 }
 
 export async function getDashboardSnapshot(pool, { tahun, kodeWilayah, activeOnly = false } = {}) {
-  const availableYears = await getAvailableDashboardYears(pool, { activeOnly });
+  const { availableYears, completeYears, defaultYear } = await getDashboardYearMetadata(pool, { activeOnly });
   const selectedYear = tahun === undefined || tahun === null || tahun === ''
-    ? (availableYears[0] ?? null)
+    ? defaultYear
     : Number(tahun);
 
   if (!Number.isInteger(selectedYear) || (activeOnly && !availableYears.includes(selectedYear))) {
     return {
       selectedYear,
+      defaultYear,
       availableYears,
+      completeYears,
       hasData: false,
       summary: null,
       agamaDistribution: [],
@@ -40,45 +65,55 @@ export async function getDashboardSnapshot(pool, { tahun, kodeWilayah, activeOnl
 
   const filter = kodeWilayah ? ' AND kode_wilayah = ?' : '';
   const params = kodeWilayah ? [selectedYear, String(kodeWilayah)] : [selectedYear];
-  const [[pendudukTotal]] = await pool.query(
-    `SELECT COUNT(*) AS rowCount, COALESCE(SUM(jumlah), 0) AS total
-     FROM penduduk WHERE tahun = ?${filter}`,
-    params
-  );
-  const [[rumahTotal]] = await pool.query(
-    `SELECT COUNT(*) AS rowCount, COALESCE(SUM(jumlah), 0) AS total
-     FROM rumah_ibadah WHERE tahun = ?${filter}`,
-    params
-  );
   const previousParams = kodeWilayah ? [selectedYear - 1, String(kodeWilayah)] : [selectedYear - 1];
-  const [[previousPenduduk]] = await pool.query(
-    `SELECT COALESCE(SUM(jumlah), 0) AS total
-     FROM penduduk WHERE tahun = ?${filter}`,
-    previousParams
-  );
-  const [[previousRumah]] = await pool.query(
-    `SELECT COALESCE(SUM(jumlah), 0) AS total
-     FROM rumah_ibadah WHERE tahun = ?${filter}`,
-    previousParams
-  );
-  const [agamaRows] = await pool.query(
-    `SELECT agama, SUM(jumlah) AS total
-     FROM penduduk WHERE tahun = ?${filter}
-     GROUP BY agama
-     ORDER BY CASE WHEN agama = 'Lainnya' THEN 1 ELSE 0 END ASC, total DESC`,
-    params
-  );
-  const [rumahRows] = await pool.query(
-    `SELECT agama, SUM(jumlah) AS total
-     FROM rumah_ibadah WHERE tahun = ?${filter}
-     GROUP BY agama
-     ORDER BY CASE WHEN agama = 'Lainnya' THEN 1 ELSE 0 END ASC, total DESC`,
-    params
-  );
+
+  const [
+    [[pendudukTotal]],
+    [[rumahTotal]],
+    [[previousPenduduk]],
+    [[previousRumah]],
+    [agamaRows],
+    [rumahRows]
+  ] = await Promise.all([
+    pool.query(
+      `SELECT COUNT(*) AS rowCount, COALESCE(SUM(jumlah), 0) AS total
+       FROM penduduk WHERE tahun = ?${filter}`,
+      params
+    ),
+    pool.query(
+      `SELECT COUNT(*) AS rowCount, COALESCE(SUM(jumlah), 0) AS total
+       FROM rumah_ibadah WHERE tahun = ?${filter}`,
+      params
+    ),
+    pool.query(
+      `SELECT COALESCE(SUM(jumlah), 0) AS total
+       FROM penduduk WHERE tahun = ?${filter}`,
+      previousParams
+    ),
+    pool.query(
+      `SELECT COALESCE(SUM(jumlah), 0) AS total
+       FROM rumah_ibadah WHERE tahun = ?${filter}`,
+      previousParams
+    ),
+    pool.query(
+      `SELECT agama, SUM(jumlah) AS total
+       FROM penduduk WHERE tahun = ?${filter}
+       GROUP BY agama
+       ORDER BY CASE WHEN agama = 'Lainnya' THEN 1 ELSE 0 END ASC, total DESC`,
+      params
+    ),
+    pool.query(
+      `SELECT agama, SUM(jumlah) AS total
+       FROM rumah_ibadah WHERE tahun = ?${filter}
+       GROUP BY agama
+       ORDER BY CASE WHEN agama = 'Lainnya' THEN 1 ELSE 0 END ASC, total DESC`,
+      params
+    )
+  ]);
 
   const totalPenduduk = Number(pendudukTotal.total);
   const totalRumahIbadah = Number(rumahTotal.total);
-  const hasData = Number(pendudukTotal.rowCount) > 0 && Number(rumahTotal.rowCount) > 0;
+  const hasData = Number(pendudukTotal.rowCount) > 0 || Number(rumahTotal.rowCount) > 0;
   const previousPendudukTotal = Number(previousPenduduk.total);
   const previousRumahTotal = Number(previousRumah.total);
   const agamaDistribution = agamaRows.map(({ agama, total }) => ({
@@ -98,18 +133,20 @@ export async function getDashboardSnapshot(pool, { tahun, kodeWilayah, activeOnl
 
   return {
     selectedYear,
+    defaultYear,
     availableYears,
+    completeYears,
     hasData,
     summary: hasData ? {
       totalPenduduk,
       totalRumahIbadah,
-      rasioKecukupan: totalRumahIbadah > 0
+      rasioKecukupan: totalPenduduk > 0 && totalRumahIbadah > 0
         ? Math.round(totalPenduduk / totalRumahIbadah)
         : null,
-      pendudukGrowth: previousPendudukTotal > 0
+      pendudukGrowth: totalPenduduk > 0 && previousPendudukTotal > 0
         ? Number((((totalPenduduk - previousPendudukTotal) / previousPendudukTotal) * 100).toFixed(2))
         : null,
-      rumahGrowth: previousRumahTotal > 0
+      rumahGrowth: totalRumahIbadah > 0 && previousRumahTotal > 0
         ? Number((((totalRumahIbadah - previousRumahTotal) / previousRumahTotal) * 100).toFixed(2))
         : null
     } : null,
@@ -221,16 +258,18 @@ export async function getIslamPredictionSeries(pool, provinsi, agama = 'all') {
     params.push(kodeWilayah);
   }
 
-  const [populationRows] = await pool.query(
-    `SELECT tahun, SUM(jumlah) AS total FROM penduduk
-     ${whereClause} GROUP BY tahun ORDER BY tahun`,
-    params
-  );
-  const [worshipRows] = await pool.query(
-    `SELECT tahun, SUM(jumlah) AS total FROM rumah_ibadah
-     ${whereClause} GROUP BY tahun ORDER BY tahun`,
-    params
-  );
+  const [[populationRows], [worshipRows]] = await Promise.all([
+    pool.query(
+      `SELECT tahun, SUM(jumlah) AS total FROM penduduk
+       ${whereClause} GROUP BY tahun ORDER BY tahun`,
+      params
+    ),
+    pool.query(
+      `SELECT tahun, SUM(jumlah) AS total FROM rumah_ibadah
+       ${whereClause} GROUP BY tahun ORDER BY tahun`,
+      params
+    )
+  ]);
   const worshipByYear = new Map(worshipRows.map(row => [Number(row.tahun), Number(row.total)]));
   const history = populationRows
     .filter(row => worshipByYear.has(Number(row.tahun)))
@@ -289,16 +328,18 @@ function normalizeAgamaName(agama) {
 
 export async function getPimpinanLaporanStatistik(pool, { tahun, kodeWilayah, mapTahun, mapKodeWilayah } = {}) {
   const snapshot = await getDashboardSnapshot(pool, { tahun, kodeWilayah });
-  const { selectedYear, availableYears, hasData } = snapshot;
+  const { selectedYear, defaultYear, availableYears, completeYears, hasData } = snapshot;
 
   const effectiveMapYear = mapTahun && Number.isInteger(Number(mapTahun))
     ? Number(mapTahun)
     : selectedYear;
 
-  if (!hasData || selectedYear === null) {
+  if (selectedYear === null) {
     return {
       selectedYear,
+      defaultYear,
       availableYears,
+      completeYears,
       hasData: false,
       summary: null,
       agamaDistribution: [],
@@ -367,19 +408,110 @@ export async function getPimpinanLaporanStatistik(pool, { tahun, kodeWilayah, ma
     }
   ];
 
-  // 2. Historical Trend by Religion (2021 - 2025)
+  // Run independent analytical queries concurrently
   const trendFilter = kodeWilayah ? ' WHERE kode_wilayah = ?' : '';
   const trendParams = kodeWilayah ? [String(kodeWilayah)] : [];
-  const [trendRows] = await pool.query(
-    `SELECT tahun, agama, SUM(jumlah) AS total
-     FROM penduduk
-     ${trendFilter}
-     GROUP BY tahun, agama
-     ORDER BY tahun ASC`,
-    trendParams
-  );
+  const histFilter = kodeWilayah ? ' WHERE kode_wilayah = ?' : '';
+  const histParams = kodeWilayah ? [String(kodeWilayah)] : [];
+  const needsSeparateTableQuery = effectiveMapYear !== selectedYear;
 
-  const yearsAsc = [...availableYears].sort((a, b) => a - b);
+  const [
+    [trendRows],
+    [mapPendudukRows],
+    [mapRumahRows],
+    tblPendResult,
+    tblRumResult,
+    regionalComparison,
+    [scatterRows],
+    [histPendRows],
+    [histRumahRows],
+    rawForecast
+  ] = await Promise.all([
+    pool.query(
+      `SELECT tahun, agama, SUM(jumlah) AS total
+       FROM penduduk
+       ${trendFilter}
+       GROUP BY tahun, agama
+       ORDER BY tahun ASC`,
+      trendParams
+    ),
+    pool.query(
+      `SELECT pr.kode_wilayah, pr.nama AS provinsi, pr.gugus_wilayah, p.agama, COALESCE(SUM(p.jumlah), 0) AS total
+       FROM provinsi pr
+       LEFT JOIN penduduk p ON pr.kode_wilayah = p.kode_wilayah AND p.tahun = ?
+       GROUP BY pr.kode_wilayah, pr.nama, pr.gugus_wilayah, p.agama
+       ORDER BY CASE WHEN pr.kode_wilayah = '91' THEN '93' ELSE pr.kode_wilayah END ASC`,
+      [effectiveMapYear]
+    ),
+    pool.query(
+      `SELECT kode_wilayah, agama, COALESCE(SUM(jumlah), 0) AS total
+       FROM rumah_ibadah
+       WHERE tahun = ?
+       GROUP BY kode_wilayah, agama`,
+      [effectiveMapYear]
+    ),
+    needsSeparateTableQuery
+      ? pool.query(
+          `SELECT pr.kode_wilayah, pr.nama AS provinsi, pr.gugus_wilayah, p.agama, COALESCE(SUM(p.jumlah), 0) AS total
+           FROM provinsi pr
+           LEFT JOIN penduduk p ON pr.kode_wilayah = p.kode_wilayah AND p.tahun = ?
+           GROUP BY pr.kode_wilayah, pr.nama, pr.gugus_wilayah, p.agama
+           ORDER BY pr.kode_wilayah ASC`,
+          [selectedYear]
+        )
+      : Promise.resolve([null]),
+    needsSeparateTableQuery
+      ? pool.query(
+          `SELECT kode_wilayah, agama, COALESCE(SUM(jumlah), 0) AS total
+           FROM rumah_ibadah
+           WHERE tahun = ?
+           GROUP BY kode_wilayah, agama`,
+          [selectedYear]
+        )
+      : Promise.resolve([null]),
+    getRegionalComparison(pool, selectedYear, kodeWilayah),
+    pool.query(`
+      SELECT
+        pr.kode_wilayah,
+        pr.nama AS provinsi,
+        p.tahun,
+        SUM(p.jumlah) AS total_penduduk,
+        COALESCE(r.total_rumah, 0) AS total_rumah_ibadah
+      FROM penduduk p
+      JOIN provinsi pr ON p.kode_wilayah = pr.kode_wilayah
+      LEFT JOIN (
+        SELECT kode_wilayah, tahun, SUM(jumlah) AS total_rumah
+        FROM rumah_ibadah
+        GROUP BY kode_wilayah, tahun
+      ) r ON r.kode_wilayah = p.kode_wilayah AND r.tahun = p.tahun
+      GROUP BY pr.kode_wilayah, pr.nama, p.tahun, r.total_rumah
+      ORDER BY p.tahun ASC, pr.kode_wilayah ASC
+    `),
+    pool.query(
+      `SELECT tahun, SUM(jumlah) AS total FROM penduduk${histFilter} GROUP BY tahun ORDER BY tahun ASC`,
+      histParams
+    ),
+    pool.query(
+      `SELECT tahun, SUM(jumlah) AS total FROM rumah_ibadah${histFilter} GROUP BY tahun ORDER BY tahun ASC`,
+      histParams
+    ),
+    getIslamPredictionSeries(
+      pool,
+      kodeWilayah || 'Semua Provinsi',
+      'Semua Agama'
+    )
+  ]);
+
+  const [tblPendRows] = tblPendResult;
+  const [tblRumRows] = tblRumResult;
+
+  // 2. Historical Trend by Religion (2021 - 2025)
+  const yearsSet = new Set((completeYears || []).map(Number));
+  for (const row of trendRows) {
+    const yr = Number(row.tahun);
+    if (Number.isInteger(yr) && yr <= 2026) yearsSet.add(yr);
+  }
+  const yearsAsc = [...yearsSet].sort((a, b) => a - b);
   const trendMap = new Map();
   for (const yr of yearsAsc) {
     trendMap.set(yr, {
@@ -418,23 +550,6 @@ export async function getPimpinanLaporanStatistik(pool, { tahun, kodeWilayah, ma
   }));
 
   // 3. Province Distribution for Map (uses effectiveMapYear)
-  const [mapPendudukRows] = await pool.query(
-    `SELECT pr.kode_wilayah, pr.nama AS provinsi, pr.gugus_wilayah, p.agama, COALESCE(SUM(p.jumlah), 0) AS total
-     FROM provinsi pr
-     LEFT JOIN penduduk p ON pr.kode_wilayah = p.kode_wilayah AND p.tahun = ?
-     GROUP BY pr.kode_wilayah, pr.nama, pr.gugus_wilayah, p.agama
-     ORDER BY CASE WHEN pr.kode_wilayah = '91' THEN '93' ELSE pr.kode_wilayah END ASC`,
-    [effectiveMapYear]
-  );
-
-  const [mapRumahRows] = await pool.query(
-    `SELECT kode_wilayah, agama, COALESCE(SUM(jumlah), 0) AS total
-     FROM rumah_ibadah
-     WHERE tahun = ?
-     GROUP BY kode_wilayah, agama`,
-    [effectiveMapYear]
-  );
-
   const buildProvinceStats = (pendRows, rumRows) => {
     const provMap = new Map();
     for (const r of pendRows) {
@@ -521,25 +636,9 @@ export async function getPimpinanLaporanStatistik(pool, { tahun, kodeWilayah, ma
   const mapProvinceDistribution = buildProvinceStats(mapPendudukRows, mapRumahRows);
 
   // 4. Province Summary Table (for selectedYear, filtered by kodeWilayah if selected)
-  let provinceTableData = mapProvinceDistribution;
-  if (effectiveMapYear !== selectedYear) {
-    const [tblPendRows] = await pool.query(
-      `SELECT pr.kode_wilayah, pr.nama AS provinsi, pr.gugus_wilayah, p.agama, COALESCE(SUM(p.jumlah), 0) AS total
-       FROM provinsi pr
-       LEFT JOIN penduduk p ON pr.kode_wilayah = p.kode_wilayah AND p.tahun = ?
-       GROUP BY pr.kode_wilayah, pr.nama, pr.gugus_wilayah, p.agama
-       ORDER BY pr.kode_wilayah ASC`,
-      [selectedYear]
-    );
-    const [tblRumRows] = await pool.query(
-      `SELECT kode_wilayah, agama, COALESCE(SUM(jumlah), 0) AS total
-       FROM rumah_ibadah
-       WHERE tahun = ?
-       GROUP BY kode_wilayah, agama`,
-      [selectedYear]
-    );
-    provinceTableData = buildProvinceStats(tblPendRows, tblRumRows);
-  }
+  let provinceTableData = needsSeparateTableQuery && tblPendRows && tblRumRows
+    ? buildProvinceStats(tblPendRows, tblRumRows)
+    : mapProvinceDistribution;
 
   if (kodeWilayah) {
     provinceTableData = provinceTableData
@@ -551,28 +650,7 @@ export async function getPimpinanLaporanStatistik(pool, { tahun, kodeWilayah, ma
     ? mapProvinceDistribution.filter((p) => String(p.kode_wilayah) === String(mapKodeWilayah) || p.provinsi === mapKodeWilayah)
     : mapProvinceDistribution;
 
-  // 5. Regional Comparison (5 Gugus Wilayah Kepulauan)
-  const regionalComparison = await getRegionalComparison(pool, selectedYear, kodeWilayah);
-
   // 6. Multi-year Province Scatter Observations (Penduduk vs Rumah Ibadah)
-  const [scatterRows] = await pool.query(`
-    SELECT
-      pr.kode_wilayah,
-      pr.nama AS provinsi,
-      p.tahun,
-      SUM(p.jumlah) AS total_penduduk,
-      COALESCE(r.total_rumah, 0) AS total_rumah_ibadah
-    FROM penduduk p
-    JOIN provinsi pr ON p.kode_wilayah = pr.kode_wilayah
-    LEFT JOIN (
-      SELECT kode_wilayah, tahun, SUM(jumlah) AS total_rumah
-      FROM rumah_ibadah
-      GROUP BY kode_wilayah, tahun
-    ) r ON r.kode_wilayah = p.kode_wilayah AND r.tahun = p.tahun
-    GROUP BY pr.kode_wilayah, pr.nama, p.tahun, r.total_rumah
-    ORDER BY p.tahun ASC, pr.kode_wilayah ASC
-  `);
-
   const scatterPoints = scatterRows.map((row) => ({
     kode_wilayah: row.kode_wilayah,
     provinsi: row.provinsi,
@@ -603,16 +681,6 @@ export async function getPimpinanLaporanStatistik(pool, { tahun, kodeWilayah, ma
   }
 
   // 7. Historical (2021-2025) + OLS Linear Regression Forecast (2026-2030)
-  const histFilter = kodeWilayah ? ' WHERE kode_wilayah = ?' : '';
-  const histParams = kodeWilayah ? [String(kodeWilayah)] : [];
-  const [histPendRows] = await pool.query(
-    `SELECT tahun, SUM(jumlah) AS total FROM penduduk${histFilter} GROUP BY tahun ORDER BY tahun ASC`,
-    histParams
-  );
-  const [histRumahRows] = await pool.query(
-    `SELECT tahun, SUM(jumlah) AS total FROM rumah_ibadah${histFilter} GROUP BY tahun ORDER BY tahun ASC`,
-    histParams
-  );
   const histRumahMap = new Map(histRumahRows.map((r) => [Number(r.tahun), Number(r.total)]));
 
   const historicalSeries = histPendRows
@@ -631,12 +699,6 @@ export async function getPimpinanLaporanStatistik(pool, { tahun, kodeWilayah, ma
         rasio: rum > 0 ? Math.round(pend / rum) : null
       };
     });
-
-  const rawForecast = await getIslamPredictionSeries(
-    pool,
-    kodeWilayah || 'Semua Provinsi',
-    'Semua Agama'
-  );
 
   const lastActual = historicalSeries[historicalSeries.length - 1] || null;
   const forecastSeries = rawForecast.map((pt, idx) => {
@@ -666,9 +728,11 @@ export async function getPimpinanLaporanStatistik(pool, { tahun, kodeWilayah, ma
 
   return {
     selectedYear,
+    defaultYear,
     effectiveMapYear,
     availableYears,
-    hasData: true,
+    completeYears,
+    hasData,
     summary: snapshot.summary,
     agamaDistribution: snapshot.agamaDistribution,
     rumahDistribution: snapshot.rumahDistribution,

@@ -2,7 +2,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { adminService } from '../../services/adminService';
 import {
-  User,
   Mail,
   Landmark,
   CalendarDays,
@@ -16,9 +15,28 @@ import {
   ChevronDown,
   CheckCircle2,
   AlertCircle,
-  X
+  X,
+  KeyRound,
+  Sparkles,
+  Copy,
+  Check,
+  Download
 } from 'lucide-react';
 import { createTranslator, PER_PAGE_OPTIONS } from './pimpinanI18n';
+
+function generateSecureRecoveryPin() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = new Uint8Array(7);
+  if (typeof window !== 'undefined' && window.crypto && typeof window.crypto.getRandomValues === 'function') {
+    window.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i += 1) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  const chars = Array.from(bytes, (b) => alphabet[b % alphabet.length]);
+  return `KMN-${chars.slice(0, 4).join('')}-${chars.slice(4, 7).join('')}`;
+}
 
 const MONTHS_SHORT_ID = [
   'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
@@ -116,7 +134,7 @@ export default function PimpinanPengaturanAkunView({
   onPrefsSaved,
   onProfileSaved
 }) {
-  const t = useMemo(() => createTranslator(prefs?.bahasa || 'id'), [prefs?.bahasa]);
+  const t = useMemo(() => createTranslator('id'), []);
 
   const [profile, setProfile] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -136,12 +154,20 @@ export default function PimpinanPengaturanAkunView({
 
   // Preferensi
   const [prefForm, setPrefForm] = useState({
-    bahasa: prefs?.bahasa || 'id',
+    bahasa: 'id',
     tema: prefs?.tema || 'terang',
     perHalaman: prefs?.perHalaman || 10
   });
   const [isSavingPref, setIsSavingPref] = useState(false);
   const [prefNotice, setPrefNotice] = useState(null);
+
+  // PIN Pemulihan (Lupa Password tanpa email)
+  const [pinForm, setPinForm] = useState({ currentPw: '', pinBaru: '', pinKonfirmasi: '' });
+  const [pinShown, setPinShown] = useState({ currentPw: false, pinBaru: false, pinKonfirmasi: false });
+  const [isSavingPin, setIsSavingPin] = useState(false);
+  const [pinNotice, setPinNotice] = useState(null);
+  const [revealedPin, setRevealedPin] = useState('');
+  const [pinCopied, setPinCopied] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -160,7 +186,7 @@ export default function PimpinanPengaturanAkunView({
           });
           const loadedPrefs = res.data.preferensi || {};
           setPrefForm({
-            bahasa: loadedPrefs.bahasa || 'id',
+            bahasa: 'id',
             tema: loadedPrefs.tema || 'terang',
             perHalaman: loadedPrefs.perHalaman || 10
           });
@@ -278,7 +304,7 @@ export default function PimpinanPengaturanAkunView({
     setIsSavingPref(true);
     try {
       const res = await adminService.updatePreferences({
-        bahasa: prefForm.bahasa,
+        bahasa: 'id',
         tema: prefForm.tema,
         perHalaman: Number(prefForm.perHalaman)
       });
@@ -291,6 +317,102 @@ export default function PimpinanPengaturanAkunView({
       setPrefNotice({ type: 'error', text: err.message || 'Gagal menyimpan preferensi.' });
     } finally {
       setIsSavingPref(false);
+    }
+  };
+
+  /* --------------------------- PIN Pemulihan -------------------------- */
+  const handleGeneratePin = () => {
+    const generated = generateSecureRecoveryPin();
+    setPinNotice(null);
+    setPinForm((p) => ({
+      ...p,
+      pinBaru: generated,
+      pinKonfirmasi: generated
+    }));
+    setPinShown((s) => ({ ...s, pinBaru: true, pinKonfirmasi: true }));
+  };
+
+  const handleCopyRevealedPin = async () => {
+    if (!revealedPin) return;
+    try {
+      await navigator.clipboard.writeText(revealedPin);
+      setPinCopied(true);
+      setTimeout(() => setPinCopied(false), 2200);
+    } catch {
+      setPinNotice({ type: 'error', text: 'Gagal menyalin otomatis. Silakan blok dan salin manual.' });
+    }
+  };
+
+  const handleDownloadPinBackup = () => {
+    if (!revealedPin) return;
+    const uname = profile?.username || user?.username || (isPimpinanRole ? 'pimpinan' : 'admin');
+    const roleLabel = isPimpinanRole ? 'Pimpinan' : 'Administrator';
+    const content = [
+      'KARTU CADANGAN PIN PEMULIHAN AKUN (LUPA PASSWORD)',
+      'Sistem Informasi Analitik Data Kependudukan & Rumah Ibadah',
+      '================================================================',
+      `Username     : ${uname}`,
+      `Peran Akun   : ${roleLabel}`,
+      `PIN Pemulihan: ${revealedPin}`,
+      `Dibuat Pada  : ${new Date().toLocaleString('id-ID')}`,
+      '================================================================',
+      'PERINGATAN KEAMANAN:',
+      'Jangan membagikan PIN Pemulihan ini kepada siapa pun.',
+      'Simpan file ini di tempat pribadi yang aman.'
+    ].join('\r\n');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `PIN_Pemulihan_${uname}.txt`);
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => {
+      if (link.parentNode) link.parentNode.removeChild(link);
+      URL.revokeObjectURL(url);
+    }, 1000);
+  };
+
+  const saveRecoveryPin = async (e) => {
+    e.preventDefault();
+    if (isSavingPin) return;
+    setPinNotice(null);
+
+    const newPin = String(pinForm.pinBaru || '').trim();
+    const confirmPin = String(pinForm.pinKonfirmasi || '').trim();
+
+    if (!pinForm.currentPw || !newPin || !confirmPin) {
+      setPinNotice({ type: 'error', text: 'Semua kolom PIN Pemulihan wajib diisi.' });
+      return;
+    }
+    if (newPin.length < 6 || newPin.length > 32 || /\s/.test(newPin)) {
+      setPinNotice({ type: 'error', text: 'PIN Pemulihan minimal 6–32 karakter dan tanpa spasi.' });
+      return;
+    }
+    if (newPin !== confirmPin) {
+      setPinNotice({ type: 'error', text: 'Konfirmasi PIN Pemulihan tidak cocok.' });
+      return;
+    }
+
+    setIsSavingPin(true);
+    try {
+      const res = await adminService.updateRecoveryPin({
+        currentPassword: pinForm.currentPw,
+        recoveryPin: newPin,
+        confirmRecoveryPin: confirmPin
+      });
+      if (res.success) {
+        setProfile((prev) => (prev ? { ...prev, has_recovery_pin: true } : prev));
+        setPinForm({ currentPw: '', pinBaru: '', pinKonfirmasi: '' });
+        setPinShown({ currentPw: false, pinBaru: false, pinKonfirmasi: false });
+        setRevealedPin(newPin);
+        setPinCopied(false);
+        setPinNotice(null);
+      }
+    } catch (err) {
+      setPinNotice({ type: 'error', text: err.message || 'Gagal memperbarui PIN Pemulihan.' });
+    } finally {
+      setIsSavingPin(false);
     }
   };
 
@@ -516,11 +638,10 @@ export default function PimpinanPengaturanAkunView({
                   <div className="acc-select-wrap">
                     <select
                       id="acc-pref-bahasa"
-                      value={prefForm.bahasa}
+                      value="id"
                       onChange={(e) => setPrefForm((p) => ({ ...p, bahasa: e.target.value }))}
                     >
                       <option value="id">{t('langId')}</option>
-                      <option value="en">{t('langEn')}</option>
                     </select>
                     <ChevronDown size={14} className="acc-select-chev" />
                   </div>
@@ -578,6 +699,148 @@ export default function PimpinanPengaturanAkunView({
                 <span>{t('prefNote')}</span>
               </div>
             </form>
+          </section>
+
+          {/* ===================== ROW 3: PIN PEMULIHAN (LUPA PASSWORD) ===================== */}
+          <section className="acc-card acc-pref-card acc-card-prefs" style={{ marginTop: '20px' }}>
+            <div className="acc-card-head" style={{ justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span className="acc-head-icon acc-head-icon-lock">
+                  <KeyRound size={19} strokeWidth={2.3} />
+                </span>
+                <span>{t('pinTitle')}</span>
+              </div>
+              <span
+                style={{
+                  fontSize: '0.74rem',
+                  fontWeight: 700,
+                  padding: '4px 10px',
+                  borderRadius: '999px',
+                  background: profile?.has_recovery_pin ? '#ECFDF5' : '#FEF3C7',
+                  color: profile?.has_recovery_pin ? '#065F46' : '#92400E',
+                  border: profile?.has_recovery_pin ? '1px solid #A7F3D0' : '1px solid #FDE68A'
+                }}
+              >
+                {profile?.has_recovery_pin ? t('pinActive') : t('pinUnset')}
+              </span>
+            </div>
+
+            {revealedPin ? (
+              <div className="acc-pref-body" style={{ gridTemplateColumns: '1fr' }}>
+                <div className="acc-pin-reveal-box" role="status">
+                  <div className="acc-pin-reveal-head">
+                    <CheckCircle2 size={19} />
+                    <span>{t('pinRevealTitle')}</span>
+                  </div>
+                  <p className="acc-pin-reveal-desc">{t('pinRevealDesc')}</p>
+                  <div className="acc-pin-reveal-code">{revealedPin}</div>
+                  <div className="acc-pin-reveal-actions">
+                    <button
+                      type="button"
+                      className="acc-btn-outline"
+                      onClick={handleCopyRevealedPin}
+                    >
+                      {pinCopied ? <Check size={15} /> : <Copy size={15} />}
+                      <span>{pinCopied ? t('pinCopiedBtn') : t('pinCopyBtn')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="acc-btn-solid"
+                      onClick={handleDownloadPinBackup}
+                    >
+                      <Download size={15} />
+                      <span>{t('pinDownloadBtn')}</span>
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    className="acc-pin-reveal-close-link"
+                    onClick={() => {
+                      setRevealedPin('');
+                      setPinCopied(false);
+                    }}
+                  >
+                    {t('pinCloseReveal')}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form className="acc-pref-body" onSubmit={saveRecoveryPin} noValidate>
+                <div className="acc-pref-left">
+                  <Notice notice={pinNotice} onClose={() => setPinNotice(null)} />
+
+                  <PasswordField
+                    id="acc-pin-current-pw"
+                    label={t('pinCurrentPw')}
+                    placeholder={t('phPinCurrentPw')}
+                    value={pinForm.currentPw}
+                    onChange={(e) => setPinForm((p) => ({ ...p, currentPw: e.target.value }))}
+                    shown={pinShown.currentPw}
+                    onToggle={() => setPinShown((s) => ({ ...s, currentPw: !s.currentPw }))}
+                    autoComplete="current-password"
+                  />
+
+                  <div className="acc-pw-row">
+                    <label htmlFor="acc-pin-new" className="acc-pw-label">
+                      {t('pinNew')}
+                    </label>
+                    <div className="acc-pin-input-row">
+                      <div className="acc-pw-input-wrap">
+                        <input
+                          id="acc-pin-new"
+                          type={pinShown.pinBaru ? 'text' : 'password'}
+                          value={pinForm.pinBaru}
+                          onChange={(e) => setPinForm((p) => ({ ...p, pinBaru: e.target.value }))}
+                          placeholder={t('phPinNew')}
+                          autoComplete="off"
+                        />
+                        <button
+                          type="button"
+                          className="acc-pw-eye"
+                          onClick={() => setPinShown((s) => ({ ...s, pinBaru: !s.pinBaru }))}
+                          tabIndex={-1}
+                          aria-label={pinShown.pinBaru ? 'Sembunyikan PIN' : 'Tampilkan PIN'}
+                        >
+                          {pinShown.pinBaru ? <Eye size={17} /> : <EyeOff size={17} />}
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        className="acc-btn-generate-pin"
+                        onClick={handleGeneratePin}
+                        disabled={isSavingPin}
+                      >
+                        <Sparkles size={14} />
+                        <span>{t('pinGenerateBtn')}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <PasswordField
+                    id="acc-pin-confirm"
+                    label={t('pinConfirm')}
+                    placeholder={t('phPinConfirm')}
+                    value={pinForm.pinKonfirmasi}
+                    onChange={(e) => setPinForm((p) => ({ ...p, pinKonfirmasi: e.target.value }))}
+                    shown={pinShown.pinKonfirmasi}
+                    onToggle={() => setPinShown((s) => ({ ...s, pinKonfirmasi: !s.pinKonfirmasi }))}
+                    autoComplete="off"
+                  />
+
+                  <div className="acc-pref-actions">
+                    <button type="submit" className="acc-btn-solid" disabled={isSavingPin}>
+                      <KeyRound size={15} />
+                      <span>{isSavingPin ? t('pwSaving') : t('pinSave')}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="acc-pref-right">
+                  <Info size={18} className="acc-pref-info-icon" />
+                  <span>{t('pinHint')}</span>
+                </div>
+              </form>
+            )}
           </section>
         </>
       )}

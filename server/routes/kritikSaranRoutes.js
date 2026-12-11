@@ -3,6 +3,7 @@ import express from 'express';
 import pool from '../db.js';
 import { requireAuth, requireAdmin } from '../middleware/auth.js';
 import { logActivity } from '../services/logService.js';
+import { sendKritikSaranReplyEmail } from '../services/mailService.js';
 import { escapeLike, parsePositiveInt, safeErrorMessage, validatePublicFeedbackPayload } from '../utils/httpHelpers.js';
 
 const router = express.Router();
@@ -24,6 +25,17 @@ const VALID_CATEGORIES = [
 // PUBLIC ENDPOINTS
 // ============================================================================
 
+function formatAverageResponseTime(avgMinutes, handledCount) {
+  if (!handledCount || avgMinutes === null || avgMinutes === undefined || Number.isNaN(Number(avgMinutes))) {
+    return 'Belum Ada';
+  }
+  const mins = Math.max(0, Number(avgMinutes));
+  if (mins < 1) return '< 1 Menit';
+  if (mins < 60) return `± ${Math.round(mins)} Menit`;
+  if (mins < 1440) return `± ${Math.max(1, Math.round(mins / 60))} Jam`;
+  return `± ${Math.max(1, Math.round(mins / 1440))} Hari`;
+}
+
 /**
  * GET /api/kritik-saran/summary
  * Returns public dynamic statistics for the "Suara Pengguna" card
@@ -34,7 +46,16 @@ router.get('/summary', async (req, res) => {
       SELECT 
         COUNT(*) AS totalCount,
         ROUND(COALESCE(AVG(rating), 0), 1) AS averageRating,
-        COUNT(CASE WHEN status IN ('Diproses', 'Selesai') THEN 1 END) AS handledCount
+        COUNT(CASE WHEN status IN ('Diproses', 'Selesai') THEN 1 END) AS handledCount,
+        AVG(
+          CASE
+            WHEN status IN ('Diproses', 'Selesai')
+              AND COALESCE(tanggal_selesai, tanggal_diperbarui) IS NOT NULL
+              AND COALESCE(tanggal_selesai, tanggal_diperbarui) >= tanggal_masuk
+            THEN TIMESTAMPDIFF(MINUTE, tanggal_masuk, COALESCE(tanggal_selesai, tanggal_diperbarui))
+            ELSE NULL
+          END
+        ) AS avgMinutes
       FROM kritik_saran
     `);
 
@@ -47,7 +68,7 @@ router.get('/summary', async (req, res) => {
       totalCount: total,
       averageRating: total > 0 ? Number(stats.averageRating) : 0,
       processedPercent,
-      averageResponseTime: '1–2 Hari'
+      averageResponseTime: formatAverageResponseTime(stats.avgMinutes, handled)
     });
   } catch (error) {
     console.error('Error fetching public kritik-saran summary:', error);
@@ -639,7 +660,8 @@ export async function updateAdminKritikSaranTanggapan(req, res) {
     if (!id) {
       return res.status(400).json({ success: false, message: 'ID masukan tidak valid.' });
     }
-    const { tanggapan_admin, catatan_internal, status } = req.body;
+    const { tanggapan_admin, catatan_internal, status, send_email, sendEmail } = req.body;
+    const shouldSendEmail = send_email === true || sendEmail === true;
 
     const [currentRows] = await pool.query('SELECT * FROM kritik_saran WHERE id = ?', [id]);
     if (currentRows.length === 0) {
@@ -647,8 +669,22 @@ export async function updateAdminKritikSaranTanggapan(req, res) {
     }
     const current = currentRows[0];
     const statusLama = current.status;
-    const targetStatus = status && ['Baru', 'Diproses', 'Selesai'].includes(status) ? status : statusLama;
-    const tanggalSelesai = targetStatus === 'Selesai' ? new Date() : current.tanggal_selesai;
+    let targetStatus = status && ['Baru', 'Diproses', 'Selesai'].includes(status) ? status : statusLama;
+    const finalTanggapan = tanggapan_admin !== undefined
+      ? (tanggapan_admin === null ? null : (String(tanggapan_admin).trim() || null))
+      : current.tanggapan_admin;
+    const finalCatatan = catatan_internal !== undefined
+      ? (catatan_internal === null ? null : (String(catatan_internal).trim() || null))
+      : current.catatan_internal;
+
+    // Jika admin mulai memberi balasan saat status masih Baru, otomatis naik ke Diproses
+    if (finalTanggapan && targetStatus === 'Baru') {
+      targetStatus = 'Diproses';
+    }
+
+    const tanggalSelesaiInitial = targetStatus === 'Selesai'
+      ? (current.tanggal_selesai || new Date())
+      : (targetStatus === 'Baru' ? null : current.tanggal_selesai);
 
     await pool.query(`
       UPDATE kritik_saran 
@@ -661,22 +697,43 @@ export async function updateAdminKritikSaranTanggapan(req, res) {
         tanggal_selesai = ?
       WHERE id = ?
     `, [
-      tanggapan_admin !== undefined
-        ? (tanggapan_admin === null ? null : (String(tanggapan_admin).trim() || null))
-        : current.tanggapan_admin,
-      catatan_internal !== undefined
-        ? (catatan_internal === null ? null : (String(catatan_internal).trim() || null))
-        : current.catatan_internal,
+      finalTanggapan,
+      finalCatatan,
       targetStatus,
       req.user?.id || null,
-      tanggalSelesai,
+      tanggalSelesaiInitial,
       id
     ]);
 
+    const emailStatusLabel = finalTanggapan ? 'Selesai' : targetStatus;
+    const emailResult = shouldSendEmail
+      ? await sendKritikSaranReplyEmail({
+          toEmail: current.email,
+          toName: current.nama_pengirim,
+          kategori: current.kategori,
+          jenisMasukan: current.jenis_masukan,
+          isiMasukan: current.isi_masukan,
+          status: emailStatusLabel,
+          tanggapanAdmin: finalTanggapan
+        })
+      : { sent: false, skipped: true, reason: 'OPTED_OUT' };
+
+    // Begitu email balasan berhasil terkirim ke email user, status otomatis menjadi Selesai
+    let finalStatus = targetStatus;
+    if (emailResult?.sent && finalStatus !== 'Selesai') {
+      finalStatus = 'Selesai';
+      await pool.query(`
+        UPDATE kritik_saran
+        SET status = 'Selesai', tanggal_diperbarui = NOW(), tanggal_selesai = COALESCE(tanggal_selesai, NOW())
+        WHERE id = ?
+      `, [id]);
+    }
+
     // Record history
-    const catatanHistory = tanggapan_admin
-      ? `Admin memberikan tanggapan: "${String(tanggapan_admin).slice(0, 100)}..."`
-      : `Catatan internal diperbarui oleh admin`;
+    const emailNote = emailResult?.sent ? ` (Email terkirim ke ${current.email}, status otomatis Selesai)` : '';
+    const catatanHistory = finalTanggapan
+      ? `Admin memberikan tanggapan: "${String(finalTanggapan).slice(0, 100)}..."${emailNote}`
+      : `Catatan internal diperbarui oleh admin${emailNote}`;
 
     await pool.query(`
       INSERT INTO kritik_saran_riwayat 
@@ -685,7 +742,7 @@ export async function updateAdminKritikSaranTanggapan(req, res) {
     `, [
       id,
       statusLama,
-      targetStatus,
+      finalStatus,
       catatanHistory,
       req.user?.id || null,
       req.user?.nama_lengkap || req.user?.username || 'Admin'
@@ -698,18 +755,19 @@ export async function updateAdminKritikSaranTanggapan(req, res) {
       action: 'UPDATE',
       entity: 'kritik_saran',
       entityId: id,
-      deskripsi: `Menyimpan tanggapan/catatan masukan #${id} (${current.nama_pengirim})`,
+      deskripsi: `Menyimpan tanggapan/catatan masukan #${id} (${current.nama_pengirim})${emailNote}`,
       nilaiSebelum: { tanggapan: current.tanggapan_admin, catatan: current.catatan_internal, status: statusLama },
-      nilaiSesudah: { tanggapan: tanggapan_admin, catatan: catatan_internal, status: targetStatus },
+      nilaiSesudah: { tanggapan: finalTanggapan, catatan: finalCatatan, status: finalStatus, emailSent: Boolean(emailResult?.sent) },
       req
     });
 
     res.json({
       success: true,
       message: 'Tanggapan dan catatan internal berhasil disimpan ke database.',
-      tanggapan_admin,
-      catatan_internal,
-      status: targetStatus
+      tanggapan_admin: finalTanggapan,
+      catatan_internal: finalCatatan,
+      status: finalStatus,
+      emailResult
     });
   } catch (error) {
     console.error('Error saving tanggapan:', error);
@@ -869,8 +927,11 @@ export async function updateAdminKritikSaran(req, res) {
       pesan,
       status,
       tanggapan_admin,
-      catatan_internal
+      catatan_internal,
+      send_email,
+      sendEmail
     } = req.body;
+    const shouldSendEmail = send_email === true || sendEmail === true;
 
     const cleanNullableString = (v) => {
       if (v === null || v === undefined) return null;
@@ -898,7 +959,7 @@ export async function updateAdminKritikSaran(req, res) {
     const finalIsi = (isi_masukan ?? pesan) !== undefined
       ? String(isi_masukan ?? pesan).trim()
       : current.isi_masukan;
-    const finalStatus = status !== undefined
+    const rawStatus = status !== undefined
       ? normalizeStatus(status)
       : current.status;
     const finalTanggapan = tanggapan_admin !== undefined
@@ -907,6 +968,8 @@ export async function updateAdminKritikSaran(req, res) {
     const finalCatatan = catatan_internal !== undefined
       ? cleanNullableString(catatan_internal)
       : cleanNullableString(current.catatan_internal);
+    const hasNewReply = Boolean(finalTanggapan && finalTanggapan !== cleanNullableString(current.tanggapan_admin));
+    let finalStatus = (hasNewReply && rawStatus === 'Baru') ? 'Diproses' : rawStatus;
 
     if (!finalNama || finalNama.length < 2) {
       return res.status(400).json({ success: false, message: 'Nama pengirim minimal 2 karakter.' });
@@ -951,12 +1014,36 @@ export async function updateAdminKritikSaran(req, res) {
       ]
     );
 
+    const emailStatusLabel = finalTanggapan ? 'Selesai' : finalStatus;
+    const emailResult = shouldSendEmail
+      ? await sendKritikSaranReplyEmail({
+          toEmail: finalEmail,
+          toName: finalNama,
+          kategori: finalKategori,
+          jenisMasukan: finalJenis,
+          isiMasukan: finalIsi,
+          status: emailStatusLabel,
+          tanggapanAdmin: finalTanggapan
+        })
+      : { sent: false, skipped: true, reason: 'OPTED_OUT' };
+
+    if (emailResult?.sent && finalStatus !== 'Selesai') {
+      finalStatus = 'Selesai';
+      await pool.query(
+        `UPDATE kritik_saran
+         SET status = 'Selesai', tanggal_diperbarui = NOW(), tanggal_selesai = COALESCE(tanggal_selesai, NOW())
+         WHERE id = ?`,
+        [id]
+      );
+    }
+
     const statusChanged = statusLama !== finalStatus;
+    const emailNote = emailResult?.sent ? ` (Email terkirim ke ${finalEmail}, status otomatis Selesai)` : '';
     const catatanRiwayat = finalTanggapan && finalTanggapan !== current.tanggapan_admin
-      ? `Admin memperbarui data & memberikan tanggapan: "${finalTanggapan.slice(0, 100)}"`
+      ? `Admin memperbarui data & memberikan tanggapan: "${finalTanggapan.slice(0, 100)}"${emailNote}`
       : statusChanged
-      ? `Status diubah dari ${statusLama} menjadi ${finalStatus} oleh admin`
-      : `Data masukan diperbarui oleh admin`;
+      ? `Status diubah dari ${statusLama} menjadi ${finalStatus} oleh admin${emailNote}`
+      : `Data masukan diperbarui oleh admin${emailNote}`;
 
     await pool.query(
       `INSERT INTO kritik_saran_riwayat
@@ -1012,7 +1099,8 @@ export async function updateAdminKritikSaran(req, res) {
         status: finalStatus,
         tanggapan_admin: finalTanggapan,
         catatan_internal: finalCatatan
-      }
+      },
+      emailResult
     });
   } catch (error) {
     console.error('Error updating kritik-saran:', error);

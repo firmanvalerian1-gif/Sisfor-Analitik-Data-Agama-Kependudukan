@@ -15,6 +15,8 @@ let sumberDataList = [];
 let provinsiMasterList = [];
 let agamaMasterList = [];
 let backendAvailableYears = null;
+let backendCompleteYears = null;
+let backendDefaultYear = null;
 let nationalSummaryByYear = new Map();
 let isDataLoaded = false;
 
@@ -102,6 +104,25 @@ export const getAvailableYears = () => {
   }
 
   return detailYears;
+};
+
+export const getCompleteYears = () => {
+  if (Array.isArray(backendCompleteYears) && backendCompleteYears.length > 0) {
+    return [...backendCompleteYears].sort((a, b) => b - a);
+  }
+  const populationYears = new Set(pendudukData.map(item => Number(item.tahun)));
+  const worshipYears = new Set(rumahIbadahData.map(item => Number(item['Tahun'] || item.tahun)));
+  const complete = [...populationYears]
+    .filter(year => worshipYears.has(year))
+    .sort((a, b) => b - a);
+  return complete.length > 0 ? complete : getAvailableYears();
+};
+
+export const getDefaultYear = () => {
+  if (Number.isInteger(backendDefaultYear) && backendDefaultYear > 0) {
+    return backendDefaultYear;
+  }
+  return getCompleteYears()[0] ?? getAvailableYears()[0] ?? null;
 };
 
 const religionToSlug = {
@@ -241,11 +262,19 @@ export const initData = async () => {
     provinsiMasterList = Array.isArray(baseSummaryData.provinsi) ? baseSummaryData.provinsi : [];
     agamaMasterList = Array.isArray(baseSummaryData.agama) ? baseSummaryData.agama : [];
 
-    // availableYears dari backend (sudah terfilter: hanya tahun aktif yang punya penduduk DAN rumah ibadah)
+    // availableYears berisi seluruh tahun filter (termasuk 2026);
+    // completeYears berisi tahun dengan data penduduk & rumah ibadah lengkap.
     const years = Array.isArray(baseSummaryData.availableYears)
       ? baseSummaryData.availableYears.map(Number)
       : (baseSummaryData.selectedYear ? [Number(baseSummaryData.selectedYear)] : []);
+    const completeYears = Array.isArray(baseSummaryData.completeYears)
+      ? baseSummaryData.completeYears.map(Number)
+      : years;
     backendAvailableYears = years;
+    backendCompleteYears = completeYears;
+    backendDefaultYear = Number.isInteger(Number(baseSummaryData.defaultYear))
+      ? Number(baseSummaryData.defaultYear)
+      : (completeYears[0] ?? (baseSummaryData.selectedYear ? Number(baseSummaryData.selectedYear) : null));
 
     if (years.length === 0) {
       console.warn('initData: Tidak ada tahun data aktif yang tersedia dari backend.');
@@ -388,7 +417,7 @@ export const getProvincesList = () => {
  * - Fallback ke computedTotal HANYA jika backend summary belum tersedia (misalnya
  *   saat initData() belum selesai atau ada tahun yang gagal di-fetch).
  */
-export const getNationalSummary = (year = getAvailableYears()[0] ?? null) => {
+export const getNationalSummary = (year = getDefaultYear()) => {
   const numericYear = year == null ? NaN : Number(year);
   const hasValidYear = Number.isFinite(numericYear) && numericYear > 0;
   // SUMBER PRIMER: Data agregasi dari backend (sama dengan Admin & Pimpinan)
@@ -479,7 +508,7 @@ export const getNationalSummary = (year = getAvailableYears()[0] ?? null) => {
 /**
  * Get detailed summary for a specific religion, year, and optional province
  */
-export const getReligionSummary = (agamaId, year = getAvailableYears()[0] ?? null, provinsi = 'Semua') => {
+export const getReligionSummary = (agamaId, year = getDefaultYear(), provinsi = 'Semua') => {
   const numericYear = year == null ? NaN : Number(year);
   const hasValidYear = Number.isFinite(numericYear) && numericYear > 0;
   const filterFn = (d, yr) => {
@@ -553,7 +582,7 @@ export const getYearlyTrend = (agamaId = 'all', provinsi = 'Semua') => {
     return d.provinsi === provinsi;
   };
 
-  return getAvailableYears().slice().reverse().map((yr) => {
+  return getCompleteYears().slice().reverse().map((yr) => {
     let pemeluk;
     let rumahIbadah;
     const tipologi = {};
@@ -625,7 +654,7 @@ export const getYearlyTrend = (agamaId = 'all', provinsi = 'Semua') => {
  * Get multi-religion yearly trends for line comparison charts
  */
 export const getMultiReligionTrends = (provinsi = 'Semua') => {
-  return getAvailableYears().slice().reverse().map((yr) => {
+  return getCompleteYears().slice().reverse().map((yr) => {
     const row = { tahun: yr };
     RELIGIONS.forEach((rel) => {
       const records = masterData.filter(
@@ -643,7 +672,7 @@ export const getMultiReligionTrends = (provinsi = 'Semua') => {
 /**
  * Regional concentration (5 groups: Jawa, Sumatera, Sulawesi & Maluku, Bali, NTB & NTT, Kalimantan & Papua)
  */
-export const getRegionalBreakdown = (agamaId = 'all', year = getAvailableYears()[0]) => {
+export const getRegionalBreakdown = (agamaId = 'all', year = getDefaultYear()) => {
   const records = masterData.filter(
     (d) => d.tahun === year && (agamaId === 'all' ? true : d.agama === agamaId)
   );
@@ -679,7 +708,7 @@ export const getRegionalBreakdown = (agamaId = 'all', year = getAvailableYears()
 /**
  * Get provinces table ranking
  */
-export const getProvincesRanking = (year = getAvailableYears()[0], search = '', filterWilayah = 'Semua') => {
+export const getProvincesRanking = (year = getDefaultYear(), search = '', filterWilayah = 'Semua') => {
   const provMap = {};
 
   masterData
@@ -703,11 +732,26 @@ export const getProvincesRanking = (year = getAvailableYears()[0], search = '', 
           buddha_pemeluk: 0,
           konghucu_pemeluk: 0,
           totalRumahIbadah: 0,
-          totalPemeluk: 0
+          totalPemeluk: 0,
+          tipologiByAgama: {
+            islam: {},
+            kristen: {},
+            katolik: {},
+            hindu: {},
+            buddha: {},
+            konghucu: {}
+          }
         };
       }
       if (provMap[d.provinsi][d.agama] !== undefined) {
         provMap[d.provinsi][d.agama] += d.rumahIbadah;
+      }
+      if (d.tipologi && provMap[d.provinsi].tipologiByAgama[d.agama]) {
+        const targetTip = provMap[d.provinsi].tipologiByAgama[d.agama];
+        Object.entries(d.tipologi).forEach(([jenisName, qty]) => {
+          if (!jenisName) return;
+          targetTip[jenisName] = (targetTip[jenisName] || 0) + (Number(qty) || 0);
+        });
       }
       if (provMap[d.provinsi][`${d.agama}_pemeluk`] !== undefined) {
         provMap[d.provinsi][`${d.agama}_pemeluk`] += d.pemeluk;

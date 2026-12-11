@@ -6,7 +6,7 @@ import { requireAuth, requireAdmin, requireAdminOrPimpinan } from '../middleware
 import { logActivity } from '../services/logService.js';
 import { escapeLike, parsePositiveInt, parseOptionalYear, safeErrorMessage, validatePasswordStrength } from '../utils/httpHelpers.js';
 import {
-  getAvailableDashboardYears,
+  getDashboardYearMetadata,
   getDashboardSnapshot,
   getIslamPredictionSeries,
   getRegionalComparison,
@@ -48,6 +48,7 @@ router.get('/pimpinan/summary', requireAdminOrPimpinan, async (req, res) => {
     });
     const selectedYear = snapshot.selectedYear;
     const availableYears = snapshot.availableYears;
+    const defaultYear = snapshot.defaultYear;
 
     const agamaDistribution = snapshot.agamaDistribution;
 
@@ -86,8 +87,10 @@ router.get('/pimpinan/summary', requireAdminOrPimpinan, async (req, res) => {
       success: true,
       data: {
         selectedYear,
+        defaultYear,
         selectedWilayah,
         availableYears,
+        completeYears: snapshot.completeYears,
         hasData: snapshot.hasData,
         summary: snapshot.summary ? {
           ...snapshot.summary,
@@ -243,8 +246,12 @@ router.get('/logs', requireAdminOrPimpinan, async (req, res) => {
     if (action && action !== 'Semua Jenis') {
       if (action === 'AUTENTIKASI') {
         whereClause += " AND l.action IN ('LOGIN', 'LOGOUT')";
+      } else if (action === 'CHANGE_PASSWORD') {
+        whereClause += " AND l.action IN ('CHANGE_PASSWORD', 'RESET_PASSWORD', 'UPDATE_RECOVERY_PIN')";
       } else if (action === 'KEAMANAN') {
-        whereClause += " AND l.action IN ('LOGIN_FAILED', 'ACCOUNT_LOCKED', 'LOGIN_LOCKED')";
+        whereClause += " AND l.action IN ('LOGIN_FAILED', 'ACCOUNT_LOCKED', 'LOGIN_LOCKED', 'RESET_PASSWORD_FAILED', 'RECOVERY_LOCKED')";
+      } else if (action === 'PERBARUI_DATA') {
+        whereClause += " AND l.action IN ('UPDATE', 'UPDATE_STATUS')";
       } else if (action === 'KELOLA_DATA') {
         whereClause += " AND l.action IN ('CREATE', 'UPDATE', 'DELETE', 'IMPORT_CSV', 'UPDATE_STATUS')";
       } else {
@@ -257,8 +264,14 @@ router.get('/logs', requireAdminOrPimpinan, async (req, res) => {
       params.push(String(entity));
     }
     if (pengguna && pengguna !== 'Semua Pengguna') {
-      whereClause += ' AND (COALESCE(u.nama_lengkap, l.username) = ? OR l.username = ?)';
-      params.push(String(pengguna), String(pengguna));
+      const normalizedUserFilter = String(pengguna).trim().toLowerCase();
+      if (normalizedUserFilter === 'admin' || normalizedUserFilter === 'pimpinan') {
+        whereClause += ' AND (LOWER(u.role) = ? OR (l.user_id IS NULL AND LOWER(l.username) = ?))';
+        params.push(normalizedUserFilter, normalizedUserFilter);
+      } else {
+        whereClause += ' AND (COALESCE(u.nama_lengkap, l.username) = ? OR l.username = ?)';
+        params.push(String(pengguna), String(pengguna));
+      }
     }
     if (search) {
       whereClause += ' AND (l.username LIKE ? OR u.nama_lengkap LIKE ? OR l.deskripsi LIKE ? OR l.ip_address LIKE ? OR l.entity LIKE ? OR l.action LIKE ?)';
@@ -302,14 +315,6 @@ router.get('/logs', requireAdminOrPimpinan, async (req, res) => {
       ORDER BY yr DESC
     `);
 
-    const [userRows] = await pool.query(`
-      SELECT DISTINCT COALESCE(u.nama_lengkap, l.username) AS nama_pengguna
-      FROM activity_logs l
-      LEFT JOIN users u ON l.user_id = u.id
-      WHERE COALESCE(u.nama_lengkap, l.username) IS NOT NULL
-      ORDER BY nama_pengguna ASC
-    `);
-
     const dataQuery = `
       SELECT
         l.id,
@@ -348,7 +353,7 @@ router.get('/logs', requireAdminOrPimpinan, async (req, res) => {
         maxDate: logStats?.maxDate || null
       },
       distinctYears: yearRows.map((r) => Number(r.yr)).filter(Boolean),
-      distinctUsers: userRows.map((r) => r.nama_pengguna).filter(Boolean)
+      distinctUsers: ['Admin', 'Pimpinan']
     });
   } catch (err) {
     console.error('Error fetching activity logs:', err);
@@ -440,9 +445,10 @@ router.get('/dashboard-stats', async (req, res) => {
         totalJenisMaster: Number(totalJenisMaster),
         countRumahRows: Number(countRumahRows),
         countPendudukRows: Number(countPendudukRows),
-        latestYear: availableYears[0] ?? null
+        latestYear: snapshot.defaultYear ?? availableYears[0] ?? null
       },
       availableYears,
+      completeYears: snapshot.completeYears,
       recentLogs,
       agamaDistribution: snapshot.agamaDistribution,
       rumahDistribution: snapshot.rumahDistribution,
@@ -472,9 +478,9 @@ router.get('/penduduk', async (req, res) => {
     const params = [];
 
     if (search) {
-      whereClause += ' AND (pr.nama LIKE ? OR p.kode_wilayah LIKE ? OR p.agama LIKE ?)';
+      whereClause += ' AND (pr.nama LIKE ? OR pr.gugus_wilayah LIKE ? OR p.kode_wilayah LIKE ? OR p.agama LIKE ? OR CAST(p.tahun AS CHAR) LIKE ?)';
       const s = `%${escapeLike(search.trim())}%`;
-      params.push(s, s, s);
+      params.push(s, s, s, s, s);
     }
     const parsedTahun = parseOptionalYear(tahun);
     if (!parsedTahun.valid) {
@@ -797,9 +803,9 @@ router.get('/rumah-ibadah', async (req, res) => {
     const params = [];
 
     if (search) {
-      whereClause += ' AND (p.nama LIKE ? OR r.kode_wilayah LIKE ? OR r.agama LIKE ? OR r.jenis LIKE ?)';
+      whereClause += ' AND (p.nama LIKE ? OR p.gugus_wilayah LIKE ? OR r.kode_wilayah LIKE ? OR r.agama LIKE ? OR r.jenis LIKE ? OR CAST(r.tahun AS CHAR) LIKE ?)';
       const s = `%${escapeLike(search.trim())}%`;
-      params.push(s, s, s, s);
+      params.push(s, s, s, s, s, s);
     }
     const parsedTahun = parseOptionalYear(tahun);
     if (!parsedTahun.valid) {
@@ -1956,40 +1962,104 @@ router.get('/reports/summary-by-province', async (req, res) => {
     if (tahun !== undefined && !Number.isInteger(tahun)) {
       return res.status(400).json({ success: false, message: 'Parameter tahun tidak valid.' });
     }
-    const availableYears = await getAvailableDashboardYears(pool);
-    const selectedYear = tahun ?? availableYears[0] ?? null;
+    const { availableYears, defaultYear } = await getDashboardYearMetadata(pool);
+    const selectedYear = tahun ?? defaultYear ?? null;
     if (selectedYear === null) {
       return res.json({ success: true, tahun: null, availableYears: [], data: [] });
     }
 
+    const normalizeReportAgama = (val) => {
+      const lower = String(val || '').trim().toLowerCase();
+      if (lower.includes('islam')) return 'Islam';
+      if (lower.includes('kristen') || lower.includes('protestan')) return 'Kristen';
+      if (lower.includes('katolik')) return 'Katolik';
+      if (lower.includes('hindu')) return 'Hindu';
+      if (lower.includes('buddha') || lower.includes('budha')) return 'Buddha';
+      if (lower.includes('konghucu') || lower.includes('khonghucu')) return 'Konghucu';
+      return null;
+    };
+
+    const [allProvinces] = await pool.query(
+      `SELECT kode_wilayah, nama, gugus_wilayah
+       FROM provinsi
+       ORDER BY CASE WHEN kode_wilayah = '91' THEN '93' ELSE kode_wilayah END ASC`
+    );
+
     const [pendudukStats] = await pool.query(
-      `SELECT p.kode_wilayah, pr.nama as provinsi, pr.gugus_wilayah, SUM(p.jumlah) as total_penduduk
+      `SELECT p.kode_wilayah, pr.nama as provinsi, pr.gugus_wilayah, p.agama, SUM(p.jumlah) as total_penduduk
        FROM penduduk p
        JOIN provinsi pr ON p.kode_wilayah = pr.kode_wilayah
        WHERE p.tahun = ?
-       GROUP BY p.kode_wilayah, pr.nama, pr.gugus_wilayah
+       GROUP BY p.kode_wilayah, pr.nama, pr.gugus_wilayah, p.agama
        ORDER BY CASE WHEN p.kode_wilayah = '91' THEN '93' ELSE p.kode_wilayah END ASC`,
       [selectedYear]
     );
 
     const [rumahStats] = await pool.query(
-      `SELECT r.kode_wilayah, SUM(r.jumlah) as total_rumah_ibadah
+      `SELECT r.kode_wilayah, pr.nama as provinsi, pr.gugus_wilayah, r.agama, SUM(r.jumlah) as total_rumah_ibadah
        FROM rumah_ibadah r
+       JOIN provinsi pr ON r.kode_wilayah = pr.kode_wilayah
        WHERE r.tahun = ?
-       GROUP BY r.kode_wilayah`,
+       GROUP BY r.kode_wilayah, pr.nama, pr.gugus_wilayah, r.agama`,
       [selectedYear]
     );
 
-    const rumahMap = new Map(rumahStats.map(r => [r.kode_wilayah, Number(r.total_rumah_ibadah)]));
+    const provMetaMap = new Map(allProvinces.map((p) => [p.kode_wilayah, p]));
+    const rumahTotals = new Map();
+    const rumahByAgamaMap = new Map();
+    for (const r of rumahStats) {
+      const val = Number(r.total_rumah_ibadah) || 0;
+      rumahTotals.set(r.kode_wilayah, (rumahTotals.get(r.kode_wilayah) || 0) + val);
+      if (!rumahByAgamaMap.has(r.kode_wilayah)) {
+        rumahByAgamaMap.set(r.kode_wilayah, {
+          Islam: 0, Kristen: 0, Katolik: 0, Hindu: 0, Buddha: 0, Konghucu: 0
+        });
+      }
+      const ag = normalizeReportAgama(r.agama);
+      if (ag) {
+        rumahByAgamaMap.get(r.kode_wilayah)[ag] += val;
+      }
+    }
 
-    const combined = pendudukStats.map(p => ({
-      kode_wilayah: p.kode_wilayah,
-      provinsi: p.provinsi,
-      gugus_wilayah: p.gugus_wilayah,
-      tahun: selectedYear,
-      total_penduduk: Number(p.total_penduduk),
-      total_rumah_ibadah: rumahMap.get(p.kode_wilayah) || 0
-    }));
+    const provMap = new Map();
+    const ensureProvEntry = (kode, nama, gugus) => {
+      if (!provMap.has(kode)) {
+        provMap.set(kode, {
+          kode_wilayah: kode,
+          provinsi: nama,
+          gugus_wilayah: gugus,
+          tahun: selectedYear,
+          total_penduduk: 0,
+          total_rumah_ibadah: rumahTotals.get(kode) || 0,
+          agamaPenduduk: { Islam: 0, Kristen: 0, Katolik: 0, Hindu: 0, Buddha: 0, Konghucu: 0 },
+          agamaRumah: rumahByAgamaMap.get(kode) || {
+            Islam: 0, Kristen: 0, Katolik: 0, Hindu: 0, Buddha: 0, Konghucu: 0
+          }
+        });
+      }
+      return provMap.get(kode);
+    };
+
+    for (const p of pendudukStats) {
+      const entry = ensureProvEntry(p.kode_wilayah, p.provinsi, p.gugus_wilayah);
+      const val = Number(p.total_penduduk) || 0;
+      entry.total_penduduk += val;
+      const ag = normalizeReportAgama(p.agama);
+      if (ag) {
+        entry.agamaPenduduk[ag] += val;
+      }
+    }
+
+    for (const r of rumahStats) {
+      const meta = provMetaMap.get(r.kode_wilayah);
+      ensureProvEntry(
+        r.kode_wilayah,
+        r.provinsi || meta?.nama || r.kode_wilayah,
+        r.gugus_wilayah || meta?.gugus_wilayah || '-'
+      );
+    }
+
+    const combined = [...provMap.values()];
 
     res.json({ success: true, tahun: selectedYear, availableYears, data: combined });
   } catch (err) {
@@ -2005,8 +2075,8 @@ router.get('/reports/summary-by-religion', async (req, res) => {
     if (tahun !== undefined && !Number.isInteger(tahun)) {
       return res.status(400).json({ success: false, message: 'Parameter tahun tidak valid.' });
     }
-    const availableYears = await getAvailableDashboardYears(pool);
-    const selectedYear = tahun ?? availableYears[0] ?? null;
+    const { availableYears, defaultYear } = await getDashboardYearMetadata(pool);
+    const selectedYear = tahun ?? defaultYear ?? null;
     if (selectedYear === null) {
       return res.json({ success: true, tahun: null, availableYears: [], data: [] });
     }
@@ -2030,13 +2100,27 @@ router.get('/reports/summary-by-religion', async (req, res) => {
     );
 
     const rMap = new Map(rumahByAgama.map(r => [r.agama, Number(r.total_rumah_ibadah)]));
+    const seen = new Set();
+    const combined = pendudukByAgama.map(p => {
+      seen.add(p.agama);
+      return {
+        agama: p.agama === 'Kristen Katolik' ? 'Katolik' : p.agama,
+        tahun: selectedYear,
+        total_penduduk: Number(p.total_penduduk),
+        total_rumah_ibadah: rMap.get(p.agama) || 0
+      };
+    });
 
-    const combined = pendudukByAgama.map(p => ({
-      agama: p.agama === 'Kristen Katolik' ? 'Katolik' : p.agama,
-      tahun: selectedYear,
-      total_penduduk: Number(p.total_penduduk),
-      total_rumah_ibadah: rMap.get(p.agama) || 0
-    }));
+    for (const r of rumahByAgama) {
+      if (!seen.has(r.agama)) {
+        combined.push({
+          agama: r.agama === 'Kristen Katolik' ? 'Katolik' : r.agama,
+          tahun: selectedYear,
+          total_penduduk: 0,
+          total_rumah_ibadah: Number(r.total_rumah_ibadah)
+        });
+      }
+    }
 
     res.json({ success: true, tahun: selectedYear, availableYears, data: combined });
   } catch (err) {

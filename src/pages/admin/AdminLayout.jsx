@@ -68,11 +68,11 @@ export default function AdminLayout({ user, onLogout }) {
   const renderActiveView = () => {
     switch (activeTab) {
       case 'dashboard':
-        return <AdminDashboardView setActiveTab={setActiveTab} user={viewUser} />;
+        return <AdminDashboardView setActiveTab={setActiveTab} user={viewUser} prefs={prefs} />;
       case 'penduduk':
-        return <AdminPendudukView />;
+        return <AdminPendudukView defaultLimit={prefs.perHalaman} />;
       case 'rumah-ibadah':
-        return <AdminRumahIbadahView />;
+        return <AdminRumahIbadahView defaultLimit={prefs.perHalaman} />;
       case 'import':
         return <AdminImportCsvView />;
       case 'master':
@@ -84,7 +84,7 @@ export default function AdminLayout({ user, onLogout }) {
       case 'kritik-saran':
         return <AdminKritikSaranView />;
       case 'logs':
-        return <AdminLogsView />;
+        return <AdminLogsView defaultLimit={prefs.perHalaman} />;
       case 'pengaturan-akun':
         return (
           <PimpinanPengaturanAkunView
@@ -95,7 +95,7 @@ export default function AdminLayout({ user, onLogout }) {
           />
         );
       default:
-        return <AdminDashboardView setActiveTab={setActiveTab} user={viewUser} />;
+        return <AdminDashboardView setActiveTab={setActiveTab} user={viewUser} prefs={prefs} />;
     }
   };
 

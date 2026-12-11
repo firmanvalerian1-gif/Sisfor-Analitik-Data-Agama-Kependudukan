@@ -1,6 +1,7 @@
 // src/pages/admin/PimpinanDashboardView.jsx
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/adminService';
+import { subscribeDataUpdate } from '../../services/dataService';
 import {
   LayoutDashboard,
   BarChart2, TrendingUp, Clock, CheckCircle,
@@ -49,7 +50,12 @@ export default function PimpinanDashboardView({ user, onLogout }) {
       .then((res) => {
         if (cancelled || !res.success || !res.data) return;
         setProfileInfo(res.data);
-        setPrefs(res.data.preferensi || { bahasa: 'id', tema: 'terang', perHalaman: 10 });
+        const rawPrefs = res.data.preferensi || {};
+        setPrefs({
+          tema: rawPrefs.tema || 'terang',
+          perHalaman: rawPrefs.perHalaman || 10,
+          bahasa: 'id'
+        });
       })
       .catch((err) => console.error('Gagal memuat preferensi akun:', err));
     return () => {
@@ -59,13 +65,22 @@ export default function PimpinanDashboardView({ user, onLogout }) {
 
   const [selectedYear, setSelectedYear] = useState(null); // null = will be set from API
   const [selectedWilayah, setSelectedWilayah] = useState('Nasional');
+  const [dataSyncTick, setDataSyncTick] = useState(0);
 
-  // Initialize default year from API once on mount
+  // Auto-refresh Pimpinan data when Admin saves/updates/deletes/imports data in another tab
+  useEffect(() => {
+    const unsubscribe = subscribeDataUpdate(() => {
+      setDataSyncTick((t) => t + 1);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Initialize default year from shared laporan-statistik cache once on mount
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const res = await adminService.getPimpinanSummary({ wilayah: 'Nasional' });
+        const res = await adminService.getPimpinanLaporanStatistik({ wilayah: 'Nasional' });
         if (cancelled || !res.success || !res.data) return;
         if (res.data.availableYears && res.data.availableYears.length > 0) {
           setSelectedYear((prev) => prev || String(res.data.selectedYear || res.data.availableYears[0]));
@@ -240,6 +255,7 @@ export default function PimpinanDashboardView({ user, onLogout }) {
             selectedWilayah={selectedWilayah}
             onWilayahChange={setSelectedWilayah}
             onOpenAccountSettings={() => setActiveView('pengaturan-akun')}
+            syncTick={dataSyncTick}
           />
         ) : activeView === 'visualisasi-data' ? (
           <PimpinanVisualisasiDataView
@@ -249,6 +265,7 @@ export default function PimpinanDashboardView({ user, onLogout }) {
             selectedWilayah={selectedWilayah}
             onWilayahChange={setSelectedWilayah}
             onOpenAccountSettings={() => setActiveView('pengaturan-akun')}
+            syncTick={dataSyncTick}
           />
         ) : activeView === 'analisis-prediksi' ? (
           <PimpinanAnalisisPrediksiView
@@ -258,6 +275,7 @@ export default function PimpinanDashboardView({ user, onLogout }) {
             selectedWilayah={selectedWilayah}
             onWilayahChange={setSelectedWilayah}
             onOpenAccountSettings={() => setActiveView('pengaturan-akun')}
+            syncTick={dataSyncTick}
           />
         ) : activeView === 'log-aktivitas' ? (
           <PimpinanLogAktivitasView
@@ -268,6 +286,7 @@ export default function PimpinanDashboardView({ user, onLogout }) {
             selectedWilayah={selectedWilayah}
             onWilayahChange={setSelectedWilayah}
             onOpenAccountSettings={() => setActiveView('pengaturan-akun')}
+            syncTick={dataSyncTick}
           />
         ) : activeView === 'pengaturan-akun' ? (
           <PimpinanPengaturanAkunView
@@ -279,11 +298,14 @@ export default function PimpinanDashboardView({ user, onLogout }) {
         ) : (
           <PimpinanDashboardHomeView
             user={viewUser}
+            prefs={prefs}
             selectedYear={selectedYear}
             onYearChange={setSelectedYear}
             selectedWilayah={selectedWilayah}
             onWilayahChange={setSelectedWilayah}
-            onOpenAccountSettings={() => setActiveView('pengaturan-akun')}
+            onNavigate={handleSelectView}
+            onOpenAccountSettings={() => handleSelectView('pengaturan-akun')}
+            syncTick={dataSyncTick}
           />
         )}
       </main>

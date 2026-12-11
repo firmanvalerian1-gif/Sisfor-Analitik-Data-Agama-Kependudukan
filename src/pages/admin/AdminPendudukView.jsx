@@ -1,6 +1,7 @@
 // src/pages/admin/AdminPendudukView.jsx
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { adminService } from '../../services/adminService';
+import { subscribeDataUpdate } from '../../services/dataService';
 import {
   Search, Plus, Edit2, Trash2, ChevronLeft, ChevronRight,
   X, AlertCircle, CheckCircle2, RotateCcw, Users, MapPin, Award,
@@ -8,12 +9,25 @@ import {
 } from 'lucide-react';
 import {
   AdminAnimatedNumber,
-  AdminInteractiveKpiCard
+  AdminInteractiveKpiCard,
+  AdminTrendAreaChart
 } from './AdminDashboardView';
 import { AGAMA_COLORS } from '../../data/agamaColors';
 import AdminCrudToast from '../../components/AdminCrudToast';
 
 const CANONICAL_RELIGIONS = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'];
+const RECENT_PENDUDUK_STORAGE_KEY = 'kemenag_penduduk_recent_ops';
+
+function loadStoredRecentOps() {
+  try {
+    const raw = sessionStorage.getItem(RECENT_PENDUDUK_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 function formatCompactMillions(num) {
   const n = Number(num) || 0;
@@ -37,11 +51,18 @@ function formatCompactMillionsFull(num) {
   return n.toLocaleString('id-ID');
 }
 
-export default function AdminPendudukView() {
+export default function AdminPendudukView({ defaultLimit = 15 }) {
   const [data, setData] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(15);
+  const [limit, setLimit] = useState(() => Number(defaultLimit) || 15);
+  const [prevDefaultLimit, setPrevDefaultLimit] = useState(defaultLimit);
+  if (defaultLimit !== prevDefaultLimit) {
+    setPrevDefaultLimit(defaultLimit);
+    if (Number(defaultLimit) >= 5) {
+      setLimit(Number(defaultLimit));
+    }
+  }
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -54,9 +75,11 @@ export default function AdminPendudukView() {
 
   // Analytics snapshot synced with MySQL (matches Admin Dashboard, Pimpinan & Front End)
   const [analyticsStats, setAnalyticsStats] = useState(null);
-  const [availableYears, setAvailableYears] = useState([2025, 2024, 2023, 2022, 2021]);
+  const [availableYears, setAvailableYears] = useState([2026, 2025, 2024, 2023, 2022, 2021]);
+  const [defaultYear, setDefaultYear] = useState(2025);
   const [agamaDistribution, setAgamaDistribution] = useState([]);
   const [trendSeries, setTrendSeries] = useState([]);
+  const [regionalData, setRegionalData] = useState([]);
   const [allMapProvinces, setAllMapProvinces] = useState([]);
   const [analyticsLoading, setAnalyticsLoading] = useState(true);
   const [analyticsRefreshTick, setAnalyticsRefreshTick] = useState(0);
@@ -67,9 +90,9 @@ export default function AdminPendudukView() {
   const [showCrudModal, setShowCrudModal] = useState(false);
 
   // Interactive chart states
+  const [pendudukChartMode, setPendudukChartMode] = useState('tren'); // 'tren' | 'wilayah'
   const [hoveredAgama, setHoveredAgama] = useState(null);
   const [pinnedAgama, setPinnedAgama] = useState(null);
-  const [hoveredTrendYear, setHoveredTrendYear] = useState(null);
   const [hoveredTopProv, setHoveredTopProv] = useState(null);
   const [highlightFullMode, setHighlightFullMode] = useState(false);
   const [highlightReplayTick, setHighlightReplayTick] = useState(0);
@@ -79,21 +102,7 @@ export default function AdminPendudukView() {
   // Dropdown reference data
   const [provinces, setProvinces] = useState([]);
   const [agamas, setAgamas] = useState([]);
-  const [years, setYears] = useState([2021, 2022, 2023, 2024, 2025]);
-
-  // Selectable years for Add/Edit (including 2025 and future years)
-  const formYearOptions = useMemo(() => {
-    const currentYear = new Date().getFullYear();
-    const maxSelectYear = Math.max(2035, currentYear + 5);
-    const set = new Set([
-      ...years.map(Number),
-      2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035
-    ]);
-    for (let y = 2025; y <= maxSelectYear; y++) {
-      set.add(y);
-    }
-    return Array.from(set).filter(y => !isNaN(y) && y >= 2000).sort((a, b) => a - b);
-  }, [years]);
+  const [years, setYears] = useState([2021, 2022, 2023, 2024, 2025, 2026]);
 
   // Modals state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -102,7 +111,6 @@ export default function AdminPendudukView() {
 
   // Form fields
   const [formTahun, setFormTahun] = useState('2025');
-  const [isManualTahun, setIsManualTahun] = useState(false);
   const [formKodeWilayah, setFormKodeWilayah] = useState('');
   const [formAgama, setFormAgama] = useState('');
   const [formJumlah, setFormJumlah] = useState('');
@@ -117,9 +125,55 @@ export default function AdminPendudukView() {
   // Notification Banner / Toast
   const [notice, setNotice] = useState(null);
 
+  // Recent added/updated penduduk records (shown directly on Data Penduduk page)
+  const [recentDbRows, setRecentDbRows] = useState([]);
+  const [recentLoading, setRecentLoading] = useState(true);
+  const [recentSessionItems, setRecentSessionItems] = useState(loadStoredRecentOps);
+  const [highlightedId, setHighlightedId] = useState(null);
+  const recentSectionRef = useRef(null);
+  const highlightTimerRef = useRef(null);
+
   const showNotice = (type, message, title) => {
     setNotice({ type, message, title });
     setTimeout(() => setNotice(null), 4500);
+  };
+
+  const recordRecentOp = (savedRow, { tag, delta } = {}) => {
+    if (!savedRow || !savedRow.id) return;
+    const matchedProv = provinces.find(
+      p => String(p.kode_wilayah) === String(savedRow.kode_wilayah)
+    );
+    const enriched = {
+      ...savedRow,
+      provinsi: savedRow.provinsi || matchedProv?.nama || `Wilayah ${savedRow.kode_wilayah}`,
+      gugus_wilayah: savedRow.gugus_wilayah || matchedProv?.gugus_wilayah || '-',
+      _recentTag: tag || 'Baru Ditambahkan',
+      _recentDelta: delta ?? null,
+      _recentAt: new Date().toISOString()
+    };
+
+    setRecentSessionItems(prev => {
+      const filtered = prev.filter(item => Number(item.id) !== Number(enriched.id));
+      const next = [enriched, ...filtered].slice(0, 8);
+      try {
+        sessionStorage.setItem(RECENT_PENDUDUK_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
+
+    setHighlightedId(Number(enriched.id));
+    if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+    highlightTimerRef.current = setTimeout(() => {
+      setHighlightedId(null);
+    }, 8000);
+
+    if (!showCrudModal) {
+      requestAnimationFrame(() => {
+        recentSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
   };
 
   // Load master reference options once
@@ -165,10 +219,16 @@ export default function AdminPendudukView() {
 
         if (dashRes?.success) {
           setAnalyticsStats(dashRes.stats || null);
+          if (Number.isInteger(Number(dashRes.stats?.latestYear))) {
+            setDefaultYear(Number(dashRes.stats.latestYear));
+          }
           if (Array.isArray(dashRes.availableYears) && dashRes.availableYears.length > 0) {
             setAvailableYears(dashRes.availableYears);
+            const numericYears = dashRes.availableYears.map(Number).filter(n => !isNaN(n));
+            setYears(prev => Array.from(new Set([...prev, ...numericYears])).sort((a, b) => a - b));
           }
           setAgamaDistribution(dashRes.agamaDistribution || []);
+          setRegionalData(dashRes.regionalComparison || []);
         }
 
         if (lapRes?.success && lapRes.data) {
@@ -187,6 +247,71 @@ export default function AdminPendudukView() {
     loadAnalytics();
     return () => { active = false; };
   }, [selectedTahun, selectedKodeWilayah, analyticsRefreshTick]);
+
+  // Keep analytics synced with MySQL changes from other views or tabs (placed after loadDataRef/pageRef)
+
+  // Fetch newest rows directly from MySQL (ORDER BY id DESC) for "Data Penduduk Terbaru"
+  useEffect(() => {
+    let active = true;
+    async function loadRecentDb() {
+      setRecentLoading(true);
+      try {
+        const res = await adminService.getPenduduk({
+          page: 1,
+          limit: 8,
+          sortBy: 'id',
+          sortOrder: 'DESC'
+        });
+        if (active && res.success) {
+          setRecentDbRows(Array.isArray(res.data) ? res.data : []);
+        }
+      } catch (err) {
+        console.error('Failed to fetch recent penduduk rows:', err);
+      } finally {
+        if (active) setRecentLoading(false);
+      }
+    }
+    loadRecentDb();
+    return () => { active = false; };
+  }, [analyticsRefreshTick]);
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+    };
+  }, []);
+
+  const displayedRecentRows = useMemo(() => {
+    const merged = [];
+    const seenIds = new Set();
+    const resolveProv = (row) => {
+      if (row.provinsi) return row;
+      const found = provinces.find(p => String(p.kode_wilayah) === String(row.kode_wilayah));
+      return {
+        ...row,
+        provinsi: found?.nama || `Wilayah ${row.kode_wilayah}`,
+        gugus_wilayah: found?.gugus_wilayah || row.gugus_wilayah || '-'
+      };
+    };
+
+    recentSessionItems.forEach(item => {
+      const idNum = Number(item.id);
+      if (!seenIds.has(idNum)) {
+        seenIds.add(idNum);
+        merged.push(resolveProv(item));
+      }
+    });
+
+    recentDbRows.forEach(item => {
+      const idNum = Number(item.id);
+      if (!seenIds.has(idNum)) {
+        seenIds.add(idNum);
+        merged.push(resolveProv({ ...item, _recentTag: null }));
+      }
+    });
+
+    return merged.slice(0, 10);
+  }, [recentSessionItems, recentDbRows, provinces]);
 
   // Fetch paginated data
   const loadData = async (targetPage = page, searchOverride = appliedSearch) => {
@@ -224,6 +349,32 @@ export default function AdminPendudukView() {
     return () => { active = false; };
   }, [selectedTahun, selectedKodeWilayah, selectedAgama, appliedSearch, limit]);
 
+  const loadDataRef = useRef(loadData);
+  const pageRef = useRef(page);
+
+  useEffect(() => {
+    loadDataRef.current = loadData;
+    pageRef.current = page;
+  });
+
+  useEffect(() => {
+    const unsubscribe = subscribeDataUpdate(() => {
+      setAnalyticsRefreshTick(t => t + 1);
+      loadDataRef.current(pageRef.current);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Debounced live search sync inside Cari & Kelola modal
+  useEffect(() => {
+    const trimmed = search.trim();
+    if (trimmed === appliedSearch) return undefined;
+    const timer = setTimeout(() => {
+      setAppliedSearch(trimmed);
+    }, 280);
+    return () => clearTimeout(timer);
+  }, [search, appliedSearch]);
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     const trimmed = search.trim();
@@ -246,9 +397,8 @@ export default function AdminPendudukView() {
   const handleOpenCreate = () => {
     setModalMode('create');
     setEditItem(null);
-    const defaultTahun = years.includes(2025) ? '2025' : (String(years[years.length - 1]) || '2025');
+    const defaultTahun = selectedTahun || String(defaultYear || years[years.length - 1] || '2025');
     setFormTahun(defaultTahun);
-    setIsManualTahun(false);
     setFormKodeWilayah(selectedKodeWilayah || provinces[0]?.kode_wilayah || '11');
     setFormAgama(selectedAgama || agamas[0]?.nama || 'Islam');
     setFormJumlah('');
@@ -261,12 +411,10 @@ export default function AdminPendudukView() {
   const handleOpenEdit = (item) => {
     setModalMode('edit');
     setEditItem(item);
-    const itemYear = String(item.tahun);
-    setFormTahun(itemYear);
-    setIsManualTahun(!formYearOptions.includes(Number(itemYear)));
-    setFormKodeWilayah(item.kode_wilayah);
-    setFormAgama(item.agama);
-    setFormJumlah(String(item.jumlah));
+    setFormTahun(String(item.tahun));
+    setFormKodeWilayah(String(item.kode_wilayah || ''));
+    setFormAgama(item.agama || '');
+    setFormJumlah(String(item.jumlah ?? ''));
     setFormError('');
     setIsModalOpen(true);
   };
@@ -278,6 +426,12 @@ export default function AdminPendudukView() {
 
     if (!formTahun || !formKodeWilayah || !formAgama || formJumlah === '') {
       setFormError('Semua kolom wajib diisi.');
+      return;
+    }
+
+    const yr = Number(formTahun);
+    if (!Number.isInteger(yr) || yr < 1990 || yr > 2050) {
+      setFormError('Tahun harus berupa angka bulat antara 1990 sampai 2050.');
       return;
     }
 
@@ -309,6 +463,10 @@ export default function AdminPendudukView() {
           );
           setYears(prev => Array.from(new Set([...prev, payload.tahun])).sort((a, b) => a - b));
           setIsModalOpen(false);
+          recordRecentOp(res.data, {
+            tag: res.merged ? '+Akumulasi' : res.replaced ? 'Diperbarui' : 'Baru Ditambahkan',
+            delta: res.merged ? payload.jumlah : null
+          });
           loadData(1);
           setAnalyticsRefreshTick(t => t + 1);
         }
@@ -322,6 +480,7 @@ export default function AdminPendudukView() {
           );
           setYears(prev => Array.from(new Set([...prev, payload.tahun])).sort((a, b) => a - b));
           setIsModalOpen(false);
+          recordRecentOp(res.data, { tag: 'Diedit' });
           loadData(page);
           setAnalyticsRefreshTick(t => t + 1);
         }
@@ -340,7 +499,18 @@ export default function AdminPendudukView() {
     try {
       const res = await adminService.deletePenduduk(deleteItem.id);
       if (res.success) {
+        const deletedId = Number(deleteItem.id);
         showNotice('success', `Data penduduk ID #${deleteItem.id} berhasil dihapus.`);
+        setRecentSessionItems(prev => {
+          const next = prev.filter(item => Number(item.id) !== deletedId);
+          try {
+            sessionStorage.setItem(RECENT_PENDUDUK_STORAGE_KEY, JSON.stringify(next));
+          } catch {
+            // Ignore storage quota errors
+          }
+          return next;
+        });
+        if (highlightedId === deletedId) setHighlightedId(null);
         setDeleteItem(null);
         const nextPage = data.length === 1 && page > 1 ? page - 1 : page;
         loadData(nextPage);
@@ -354,7 +524,7 @@ export default function AdminPendudukView() {
   };
 
   // Derived analytics computations (100% sourced from MySQL responses)
-  const effectiveYear = Number(selectedTahun) || analyticsStats?.selectedYear || availableYears[0] || 2025;
+  const effectiveYear = Number(selectedTahun) || analyticsStats?.selectedYear || defaultYear || 2025;
   const orderedProvinces = useMemo(() => {
     return [...provinces].sort((a, b) => {
       const ka = a.kode_wilayah === '91' ? '93' : String(a.kode_wilayah || '');
@@ -414,46 +584,6 @@ export default function AdminPendudukView() {
     return sorted[0] || { agama: 'Islam', jumlah: 0, pct: 0 };
   }, [normalizedReligions]);
 
-  const sortedAllProvinces = useMemo(() => {
-    const nationalSum = allMapProvinces.reduce((s, p) => s + Number(p.totalPenduduk || 0), 0);
-    return [...allMapProvinces]
-      .sort((a, b) => Number(b.totalPenduduk || 0) - Number(a.totalPenduduk || 0))
-      .map((p, idx) => ({
-        ...p,
-        rank: idx + 1,
-        totalPenduduk: Number(p.totalPenduduk || 0),
-        sharePct: nationalSum > 0 ? (Number(p.totalPenduduk || 0) / nationalSum) * 100 : 0
-      }));
-  }, [allMapProvinces]);
-
-  const top5Provinces = useMemo(() => sortedAllProvinces.slice(0, 5), [sortedAllProvinces]);
-
-  const trendChartMeta = useMemo(() => {
-    const rows = (trendSeries || []).map(item => ({
-      tahun: Number(item.tahun),
-      total: Number(item.total || 0)
-    }));
-    const maxVal = rows.reduce((m, r) => Math.max(m, r.total), 0);
-    const yMax = !selectedKodeWilayah
-      ? Math.max(300_000_000, Math.ceil((maxVal * 1.05) / 50_000_000) * 50_000_000)
-      : (maxVal > 0 ? Math.ceil((maxVal * 1.15) / (maxVal >= 10_000_000 ? 10_000_000 : 1_000_000)) * (maxVal >= 10_000_000 ? 10_000_000 : 1_000_000) : 10_000_000);
-    const stepCount = 6;
-    const ticks = Array.from({ length: stepCount + 1 }, (_, i) => Math.round((yMax / stepCount) * (stepCount - i)));
-    return { rows, yMax, ticks };
-  }, [trendSeries, selectedKodeWilayah]);
-
-  const formatYAxisTick = (val) => {
-    if (val === 0) return '0';
-    if (val >= 1_000_000) {
-      const m = val / 1_000_000;
-      return `${Number.isInteger(m) ? m : m.toFixed(1).replace('.', ',')} Jt`;
-    }
-    if (val >= 1_000) {
-      return `${Math.round(val / 1_000)} Rb`;
-    }
-    return String(val);
-  };
-
   const activeAgamaName = hoveredAgama || pinnedAgama;
   const activeAgamaObj = useMemo(
     () => normalizedReligions.items.find(i => i.agama === activeAgamaName) || null,
@@ -463,6 +593,44 @@ export default function AdminPendudukView() {
   const togglePinnedAgama = (agamaName) => {
     setPinnedAgama(prev => (prev === agamaName ? null : agamaName));
   };
+
+  const sortedAllProvinces = useMemo(() => {
+    const getVal = (p) => {
+      if (activeAgamaName && p.agamaPenduduk) {
+        return Number(p.agamaPenduduk[activeAgamaName] || 0);
+      }
+      return Number(p.totalPenduduk || 0);
+    };
+    const nationalSum = allMapProvinces.reduce((s, p) => s + getVal(p), 0);
+    return [...allMapProvinces]
+      .sort((a, b) => getVal(b) - getVal(a))
+      .map((p, idx) => {
+        const val = getVal(p);
+        return {
+          ...p,
+          rank: idx + 1,
+          totalPenduduk: val,
+          sharePct: nationalSum > 0 ? (val / nationalSum) * 100 : 0
+        };
+      });
+  }, [allMapProvinces, activeAgamaName]);
+
+  const top5Provinces = useMemo(() => sortedAllProvinces.slice(0, 5), [sortedAllProvinces]);
+
+  const pendudukRegionRows = useMemo(() => {
+    const sorted = [...(regionalData || [])].sort((a, b) => Number(b.penduduk || 0) - Number(a.penduduk || 0));
+    const maxVal = sorted.reduce((m, r) => Math.max(m, Number(r.penduduk || 0)), 0);
+    const totalSum = sorted.reduce((s, r) => s + Number(r.penduduk || 0), 0);
+    return sorted.map((r) => {
+      const val = Number(r.penduduk || 0);
+      return {
+        wilayah: r.wilayah,
+        penduduk: val,
+        pctOfMax: maxVal > 0 ? Math.min(100, Math.max(val > 0 ? 2 : 0, (val / maxVal) * 100)) : 0,
+        sharePct: totalSum > 0 ? (val / totalSum) * 100 : 0
+      };
+    });
+  }, [regionalData]);
 
   return (
     <div className="admin-view-content admin-exec-dashboard admin-penduduk-page">
@@ -489,9 +657,14 @@ export default function AdminPendudukView() {
               onChange={(e) => setSelectedTahun(e.target.value)}
               aria-label="Pilih Tahun"
             >
-              <option value="">{availableYears[0] || 2025}</option>
               {availableYears
-                .filter(y => y !== (availableYears[0] || 2025))
+                .filter(y => y > defaultYear)
+                .map(y => (
+                  <option key={y} value={String(y)}>{y}</option>
+                ))}
+              <option value="">{defaultYear}</option>
+              {availableYears
+                .filter(y => y < defaultYear)
                 .map(y => (
                   <option key={y} value={String(y)}>{y}</option>
                 ))}
@@ -522,6 +695,15 @@ export default function AdminPendudukView() {
           >
             <Search size={15} color="#064E3B" />
             <span>Cari</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenCreate}
+            className="btn-admin-primary btn-icon-text"
+            title="Tambah data penduduk baru ke database MySQL"
+          >
+            <Plus size={16} /> Tambah Data Penduduk
           </button>
         </div>
       </section>
@@ -609,7 +791,7 @@ export default function AdminPendudukView() {
             />
           )}
           isGrowth
-          subText={`${Number(total || 0).toLocaleString('id-ID')} baris aktif • Kelola Data →`}
+          subText={`${Number(analyticsStats?.countPendudukRows ?? total ?? 0).toLocaleString('id-ID')} baris aktif di MySQL • Kelola Data →`}
           actionLabel="Kelola"
           tooltip="Klik untuk membuka tabel kelola data penduduk MySQL"
           onClick={() => setShowCrudModal(true)}
@@ -737,89 +919,88 @@ export default function AdminPendudukView() {
           <div className="admin-exec-card-header">
             <div className="admin-exec-card-title">
               <TrendingUp size={18} color="#064E3B" />
-              <span>Perkembangan Penduduk per Tahun</span>
+              <span>
+                {pendudukChartMode === 'wilayah'
+                  ? `Penduduk per Wilayah (${effectiveYear})`
+                  : activeAgamaName
+                    ? `Tren Penduduk ${activeAgamaName}`
+                    : 'Perkembangan Penduduk per Tahun'}
+              </span>
             </div>
-            <div className="admin-penduduk-chart-legend">
-              <span className="admin-penduduk-legend-dot" />
-              <span>Total Penduduk ({wilayahDisplayName})</span>
+            <div className="admin-dash-header-actions">
+              <div className="admin-map-metric-toggle">
+                <button
+                  type="button"
+                  className={pendudukChartMode === 'tren' ? 'active' : ''}
+                  onClick={() => setPendudukChartMode('tren')}
+                >
+                  Tren
+                </button>
+                <button
+                  type="button"
+                  className={pendudukChartMode === 'wilayah' ? 'active' : ''}
+                  onClick={() => setPendudukChartMode('wilayah')}
+                >
+                  Wilayah
+                </button>
+              </div>
             </div>
           </div>
 
           <div className="admin-exec-card-body">
-            <div className="admin-penduduk-vbar-wrap">
-              <div className="admin-penduduk-vbar-yaxis">
-                {trendChartMeta.ticks.map((t, idx) => (
-                  <span key={idx}>{formatYAxisTick(t)}</span>
-                ))}
-              </div>
-
-              <div className="admin-penduduk-vbar-plot">
-                <div className="admin-penduduk-vbar-gridlines" aria-hidden="true">
-                  {trendChartMeta.ticks.map((_, idx) => (
-                    <div key={idx} className="admin-penduduk-vbar-gridline" />
-                  ))}
+            {pendudukChartMode === 'wilayah' ? (
+              pendudukRegionRows.length === 0 ? (
+                <div className="admin-penduduk-empty-chart">
+                  {analyticsLoading ? 'Memuat data wilayah...' : 'Belum ada data wilayah.'}
                 </div>
-
-                <div
-                  key={`vbar-${selectedKodeWilayah || 'all'}-${analyticsRefreshTick}`}
-                  className="admin-penduduk-vbar-columns"
-                >
-                  {trendChartMeta.rows.length === 0 ? (
-                    <div className="admin-penduduk-empty-chart">
-                      {analyticsLoading ? 'Memuat tren penduduk...' : 'Belum ada data tahunan.'}
-                    </div>
-                  ) : (
-                    trendChartMeta.rows.map((row, idx) => {
-                      const heightPct = trendChartMeta.yMax > 0
-                        ? Math.min(100, Math.max(4, (row.total / trendChartMeta.yMax) * 100))
-                        : 0;
-                      const isSelectedYear = Number(effectiveYear) === row.tahun;
-                      const isHoveredYear = hoveredTrendYear === row.tahun;
-                      const prevRow = idx > 0 ? trendChartMeta.rows[idx - 1] : null;
-                      const yoyPct = prevRow && prevRow.total > 0
-                        ? ((row.total - prevRow.total) / prevRow.total) * 100
-                        : null;
-                      return (
-                        <button
-                          key={row.tahun}
-                          type="button"
-                          style={{ '--vbar-idx': idx }}
-                          onClick={() => setSelectedTahun(String(row.tahun))}
-                          onMouseEnter={() => setHoveredTrendYear(row.tahun)}
-                          onMouseLeave={() => setHoveredTrendYear(null)}
-                          className={`admin-penduduk-vbar-col-btn ${isSelectedYear ? 'active' : ''}`}
-                          title={`Tahun ${row.tahun}: ${row.total.toLocaleString('id-ID')} jiwa (Klik untuk filter tahun)`}
+              ) : (
+                <div className="admin-rumah-hbar-wrap">
+                  <div className="admin-rumah-hbar-grid">
+                    {[0, 20, 40, 60, 80, 100].map((tick) => (
+                      <div
+                        key={tick}
+                        className="admin-penduduk-hbar-gridline"
+                        style={{ left: `${tick}%` }}
+                      />
+                    ))}
+                    <div className="admin-penduduk-hbar-rows">
+                      {pendudukRegionRows.map((row, idx) => (
+                        <div
+                          key={row.wilayah}
+                          className="admin-rumah-hbar-row"
+                          style={{ '--hbar-idx': idx }}
+                          title={`${row.wilayah}: ${row.penduduk.toLocaleString('id-ID')} jiwa (${row.sharePct.toFixed(1).replace('.', ',')}%)`}
                         >
-                          {isHoveredYear && (
-                            <span className="admin-penduduk-vbar-tooltip" role="status">
-                              <strong>{row.total.toLocaleString('id-ID')}</strong>
-                              {yoyPct !== null && (
-                                <em className={yoyPct >= 0 ? 'up' : 'down'}>
-                                  {yoyPct >= 0 ? '+' : ''}
-                                  {yoyPct.toFixed(2).replace('.', ',')}% YoY
-                                </em>
-                              )}
-                            </span>
-                          )}
-                          <span className="admin-penduduk-vbar-val">
-                            {formatCompactMillions(row.total)}
+                          <span className="admin-rumah-hbar-label" title={row.wilayah}>
+                            {row.wilayah}
                           </span>
-                          <div className="admin-penduduk-vbar-bar-track">
+                          <div className="admin-penduduk-hbar-track">
                             <div
-                              className="admin-penduduk-vbar-bar"
-                              style={{ height: `${heightPct}%` }}
-                            >
-                              <div className="admin-penduduk-vbar-cap" />
-                            </div>
+                              className="admin-penduduk-hbar-fill"
+                              style={{ width: `${row.pctOfMax}%`, background: '#064E3B' }}
+                            />
+                            <span className="admin-penduduk-hbar-pct">
+                              {formatCompactMillions(row.penduduk)} ({row.sharePct.toFixed(1).replace('.', ',')}%)
+                            </span>
                           </div>
-                          <span className="admin-penduduk-vbar-year">{row.tahun}</span>
-                        </button>
-                      );
-                    })
-                  )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
+              )
+            ) : (
+              <AdminTrendAreaChart
+                data={trendSeries}
+                valueKey={activeAgamaName || 'total'}
+                unitLabel="jiwa"
+                lineColor={activeAgamaName ? (AGAMA_COLORS[activeAgamaName] || '#064E3B') : '#064E3B'}
+                areaColor={activeAgamaName ? (AGAMA_COLORS[activeAgamaName] || '#10B981') : '#10B981'}
+                activeYear={effectiveYear}
+                onPointClick={(yr) => setSelectedTahun(String(yr))}
+                emptyText={analyticsLoading ? 'Memuat tren penduduk...' : 'Belum ada data tahunan.'}
+              />
+            )}
           </div>
         </div>
       </section>
@@ -1150,6 +1331,144 @@ export default function AdminPendudukView() {
         })()}
       </section>
 
+      {/* Row 4: Data Penduduk Terbaru (Langsung terlihat setelah Admin menambah/mengubah data) */}
+      <section ref={recentSectionRef} className="admin-exec-card admin-penduduk-recent-card">
+        <div className="admin-exec-card-header">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <Database size={17} color="#064e3b" />
+            <h3 className="admin-exec-card-title" style={{ margin: 0 }}>
+              Data Penduduk Terbaru
+            </h3>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => setShowCrudModal(true)}
+              className="admin-card-link"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+            >
+              Kelola Semua <ArrowRight size={14} />
+            </button>
+          </div>
+        </div>
+
+        <div className="admin-exec-card-body" style={{ padding: 0 }}>
+          <div className="table-responsive">
+            <table className="admin-data-table admin-penduduk-recent-table">
+              <thead>
+                <tr>
+                  <th style={{ width: '74px' }}>ID</th>
+                  <th style={{ width: '80px' }}>Tahun</th>
+                  <th style={{ width: '74px' }}>Kode</th>
+                  <th>Provinsi</th>
+                  <th>Agama</th>
+                  <th style={{ textAlign: 'right' }}>Jumlah Penduduk</th>
+                  <th style={{ width: '175px' }}>Status</th>
+                  <th style={{ width: '106px', textAlign: 'center' }}>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentLoading && displayedRecentRows.length === 0 ? (
+                  <tr>
+                    <td colSpan="8" className="td-empty" style={{ padding: '28px 16px' }}>
+                      <p style={{ margin: 0 }}>Memuat rekaman data terbaru...</p>
+                    </td>
+                  </tr>
+                ) : displayedRecentRows.length === 0 ? (
+                  <tr>
+                    <td colSpan="8" className="td-empty" style={{ padding: '28px 16px' }}>
+                      <p style={{ margin: 0 }}>Belum ada rekaman data penduduk di MySQL.</p>
+                    </td>
+                  </tr>
+                ) : (
+                  displayedRecentRows.map((row) => {
+                    const isHighlighted = Number(highlightedId) === Number(row.id);
+                    const hasSessionTag = Boolean(row._recentTag);
+                    return (
+                      <tr
+                        key={`recent-${row.id}`}
+                        className={`admin-penduduk-recent-row${isHighlighted ? ' is-highlighted' : ''}${hasSessionTag ? ' is-session-op' : ''}`}
+                      >
+                        <td><span className="id-badge">#{row.id}</span></td>
+                        <td><strong>{row.tahun}</strong></td>
+                        <td><code>{row.kode_wilayah}</code></td>
+                        <td className="font-semibold">
+                          <div>{row.provinsi}</div>
+                          {row.gugus_wilayah && row.gugus_wilayah !== '-' && (
+                            <span className="admin-penduduk-recent-sub">{row.gugus_wilayah}</span>
+                          )}
+                        </td>
+                        <td>
+                          <span className="agama-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                            <span
+                              style={{
+                                width: '8px',
+                                height: '8px',
+                                borderRadius: '999px',
+                                backgroundColor: AGAMA_COLORS[row.agama] || '#064e3b',
+                                flexShrink: 0
+                              }}
+                            />
+                            {row.agama}
+                          </span>
+                        </td>
+                        <td style={{ textAlign: 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                          {Number(row.jumlah).toLocaleString('id-ID')}
+                        </td>
+                        <td>
+                          {row._recentTag ? (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                              <span
+                                className={`admin-recent-badge ${
+                                  row._recentTag === '+Akumulasi'
+                                    ? 'is-merge'
+                                    : row._recentTag === 'Diperbarui' || row._recentTag === 'Diedit'
+                                      ? 'is-edit'
+                                      : 'is-new'
+                                }`}
+                              >
+                                {row._recentTag}
+                              </span>
+                              {row._recentDelta != null && (
+                                <span className="admin-recent-delta">
+                                  (+{Number(row._recentDelta).toLocaleString('id-ID')})
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="admin-recent-badge is-db">Tersimpan</span>
+                          )}
+                        </td>
+                        <td>
+                          <div className="actions-cell">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEdit(row)}
+                              className="btn-action-icon edit"
+                              title="Ubah Data"
+                            >
+                              <Edit2 size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteItem(row)}
+                              className="btn-action-icon delete"
+                              title="Hapus Data"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       {/* Analytics Detail Modal 1: Rincian Penduduk Berdasarkan Agama */}
       {showAgamaDetailModal && (
         <div className="admin-modal-overlay" onClick={() => setShowAgamaDetailModal(false)}>
@@ -1160,33 +1479,35 @@ export default function AdminPendudukView() {
                 <X size={18} />
               </button>
             </div>
-            <div className="modal-body-padding">
-              <p className="text-muted" style={{ fontSize: '0.85rem', marginBottom: '12px' }}>
+            <div className="modal-body-padding" style={{ maxHeight: '62vh', overflowY: 'auto' }}>
+              <p className="text-muted" style={{ fontSize: '0.85rem', marginBottom: '4px', flexShrink: 0 }}>
                 Wilayah: <strong>{wilayahDisplayName}</strong> &middot; Total:{' '}
                 <strong>{normalizedReligions.totalPop.toLocaleString('id-ID')}</strong> jiwa
               </p>
-              <table className="admin-penduduk-top5-table">
-                <thead>
-                  <tr>
-                    <th>No</th>
-                    <th>Agama</th>
-                    <th className="text-right">Jumlah Penduduk</th>
-                    <th className="text-right">Persentase</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {normalizedReligions.modalItems.map((item, idx) => (
-                    <tr key={item.agama}>
-                      <td className="font-mono">{idx + 1}</td>
-                      <td className="font-semibold">{item.agama}</td>
-                      <td className="text-right font-mono">{item.jumlah.toLocaleString('id-ID')}</td>
-                      <td className="text-right font-mono font-semibold">
-                        {item.pct.toFixed(2).replace('.', ',')}%
-                      </td>
+              <div style={{ maxHeight: '280px', overflowY: 'auto', overflowX: 'auto' }}>
+                <table className="admin-penduduk-top5-table">
+                  <thead style={{ position: 'sticky', top: 0, zIndex: 1 }}>
+                    <tr>
+                      <th>No</th>
+                      <th>Agama</th>
+                      <th className="text-right">Jumlah Penduduk</th>
+                      <th className="text-right">Persentase</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {normalizedReligions.modalItems.map((item, idx) => (
+                      <tr key={item.agama}>
+                        <td className="font-mono">{idx + 1}</td>
+                        <td className="font-semibold">{item.agama}</td>
+                        <td className="text-right font-mono">{item.jumlah.toLocaleString('id-ID')}</td>
+                        <td className="text-right font-mono font-semibold">
+                          {item.pct.toFixed(2).replace('.', ',')}%
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
             <div className="admin-modal-footer">
               <button
@@ -1263,13 +1584,13 @@ export default function AdminPendudukView() {
           <div className="admin-modal-container admin-penduduk-modal-xl" onClick={e => e.stopPropagation()}>
             <div className="admin-modal-header">
               <div>
-                <h3 style={{ margin: 0 }}>Cari &amp; Kelola Data Penduduk (MySQL)</h3>
+                <h3 style={{ margin: 0 }}>Cari &amp; Kelola Data Penduduk</h3>
                 <span style={{ fontSize: '0.78rem', color: '#64748b' }}>
                   Perubahan di sini otomatis memperbarui grafik Admin, Pimpinan, dan Web Publik.
                 </span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <button onClick={handleOpenCreate} className="btn-admin-primary btn-icon-text">
+                <button type="button" onClick={handleOpenCreate} className="btn-admin-primary btn-icon-text">
                   <Plus size={15} /> Tambah Data
                 </button>
                 <button type="button" onClick={() => setShowCrudModal(false)} className="modal-close-btn">
@@ -1278,7 +1599,7 @@ export default function AdminPendudukView() {
               </div>
             </div>
 
-            <div className="modal-body-padding" style={{ maxHeight: '75vh', overflowY: 'auto' }}>
+            <div className="modal-body-padding">
               {/* Filter & Search Bar */}
               <div className="admin-filter-bar" style={{ marginBottom: '14px' }}>
                 <form onSubmit={handleSearchSubmit} className="search-box-admin">
@@ -1288,7 +1609,22 @@ export default function AdminPendudukView() {
                     placeholder="Cari provinsi, kode, atau agama..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
+                    style={{ paddingRight: search ? '30px' : '12px' }}
                   />
+                  {search && (
+                    <button
+                      type="button"
+                      className="search-clear-admin"
+                      onClick={() => {
+                        setSearch('');
+                        setAppliedSearch('');
+                      }}
+                      title="Hapus kata kunci"
+                      aria-label="Hapus kata kunci"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
                   <button type="submit" className="btn-search-admin">Cari</button>
                 </form>
 
@@ -1386,6 +1722,7 @@ export default function AdminPendudukView() {
                             <td>
                               <div className="actions-cell">
                                 <button
+                                  type="button"
                                   onClick={() => handleOpenEdit(row)}
                                   className="btn-action-icon edit"
                                   title="Ubah Data"
@@ -1393,6 +1730,7 @@ export default function AdminPendudukView() {
                                   <Edit2 size={15} />
                                 </button>
                                 <button
+                                  type="button"
                                   onClick={() => setDeleteItem(row)}
                                   className="btn-action-icon delete"
                                   title="Hapus Data"
@@ -1422,7 +1760,10 @@ export default function AdminPendudukView() {
                         onChange={(e) => setLimit(Number(e.target.value))}
                         className="select-limit"
                       >
+                        <option value="5">5</option>
+                        <option value="10">10</option>
                         <option value="15">15</option>
+                        <option value="20">20</option>
                         <option value="25">25</option>
                         <option value="50">50</option>
                       </select>
@@ -1430,6 +1771,7 @@ export default function AdminPendudukView() {
 
                     <div className="page-buttons">
                       <button
+                        type="button"
                         disabled={page <= 1 || isLoading}
                         onClick={() => loadData(page - 1)}
                         className="btn-page"
@@ -1440,6 +1782,7 @@ export default function AdminPendudukView() {
                         Halaman <strong>{page}</strong> dari <strong>{totalPages || 1}</strong>
                       </span>
                       <button
+                        type="button"
                         disabled={page >= totalPages || isLoading}
                         onClick={() => loadData(page + 1)}
                         className="btn-page"
@@ -1457,7 +1800,7 @@ export default function AdminPendudukView() {
 
       {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="admin-modal-overlay" onClick={() => setIsModalOpen(false)}>
+        <div className="admin-modal-overlay is-nested" onClick={() => setIsModalOpen(false)}>
           <div className="admin-modal-container" onClick={(e) => e.stopPropagation()}>
             <div className="admin-modal-header">
               <h3>{modalMode === 'create' ? 'Tambah Data Penduduk' : `Ubah Data Penduduk ID #${editItem?.id}`}</h3>
@@ -1475,59 +1818,19 @@ export default function AdminPendudukView() {
 
             <form onSubmit={handleFormSubmit} className="admin-modal-form">
               <div className="form-group-admin">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                  <label style={{ margin: 0 }}>Tahun Periode *</label>
-                  <button
-                    type="button"
-                    onClick={() => setIsManualTahun(!isManualTahun)}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: '#064E3B',
-                      fontSize: '0.78rem',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      padding: '2px 4px',
-                      textDecoration: 'underline'
-                    }}
-                  >
-                    {isManualTahun ? '← Pilih dari Daftar Tahun' : '✎ Ketik Tahun Manual'}
-                  </button>
-                </div>
-                {isManualTahun ? (
-                  <input
-                    type="number"
-                    min="2000"
-                    max="2050"
-                    placeholder="Contoh: 2025, 2026, 2027..."
-                    value={formTahun}
-                    onChange={(e) => setFormTahun(e.target.value)}
-                    disabled={formSubmitting}
-                    required
-                  />
-                ) : (
-                  <select
-                    value={formTahun}
-                    onChange={(e) => {
-                      if (e.target.value === '__custom__') {
-                        setIsManualTahun(true);
-                        setFormTahun('');
-                      } else {
-                        setFormTahun(e.target.value);
-                      }
-                    }}
-                    disabled={formSubmitting}
-                    required
-                  >
-                    <option value="" disabled>-- Pilih Tahun Periode --</option>
-                    {formYearOptions.map(y => (
-                      <option key={y} value={y}>{y}</option>
-                    ))}
-                    <option value="__custom__">+ Ketik Tahun Lainnya...</option>
-                  </select>
-                )}
+                <label>Tahun Periode *</label>
+                <input
+                  type="number"
+                  min="1990"
+                  max="2050"
+                  placeholder="Contoh: 2025, 2026..."
+                  value={formTahun}
+                  onChange={(e) => setFormTahun(e.target.value)}
+                  disabled={formSubmitting}
+                  required
+                />
                 <span style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '4px', display: 'block' }}>
-                  Tersedia opsi tahun 2025 dan seterusnya untuk penambahan data baru.
+                  Data tersimpan ke MySQL dan otomatis diperbarui di Web Publik (khusus tahun baru, pastikan data Rumah Ibadah tahun tersebut juga tersedia).
                 </span>
               </div>
 
@@ -1622,7 +1925,7 @@ export default function AdminPendudukView() {
 
       {/* Delete Confirmation Modal */}
       {deleteItem && (
-        <div className="admin-modal-overlay" onClick={() => setDeleteItem(null)}>
+        <div className="admin-modal-overlay is-nested" onClick={() => setDeleteItem(null)}>
           <div className="admin-modal-container modal-sm" onClick={(e) => e.stopPropagation()}>
             <div className="admin-modal-header header-danger">
               <div className="modal-title-flex">

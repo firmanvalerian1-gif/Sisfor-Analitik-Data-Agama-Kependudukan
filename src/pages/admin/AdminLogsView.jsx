@@ -1,6 +1,7 @@
 // src/pages/admin/AdminLogsView.jsx
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { adminService } from '../../services/adminService';
+import { subscribeDataUpdate } from '../../services/dataService';
 import { 
   Activity, Search, ChevronLeft, ChevronRight, Eye, 
   X, RotateCcw
@@ -17,11 +18,18 @@ function formatLogJson(value) {
   }
 }
 
-export default function AdminLogsView() {
+export default function AdminLogsView({ defaultLimit = 20 }) {
   const [logs, setLogs] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(20);
+  const [limit, setLimit] = useState(() => Number(defaultLimit) || 20);
+  const [prevDefaultLimit, setPrevDefaultLimit] = useState(defaultLimit);
+  if (defaultLimit !== prevDefaultLimit) {
+    setPrevDefaultLimit(defaultLimit);
+    if (Number(defaultLimit) >= 5) {
+      setLimit(Number(defaultLimit));
+    }
+  }
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -72,6 +80,21 @@ export default function AdminLogsView() {
     };
   }, [selectedAction, selectedEntity, appliedSearch, limit, loadLogs]);
 
+  const loadLogsRef = useRef(loadLogs);
+  const pageRef = useRef(page);
+
+  useEffect(() => {
+    loadLogsRef.current = loadLogs;
+    pageRef.current = page;
+  });
+
+  useEffect(() => {
+    const unsubscribe = subscribeDataUpdate(() => {
+      loadLogsRef.current(pageRef.current);
+    });
+    return () => unsubscribe();
+  }, []);
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     const trimmed = search.trim();
@@ -105,14 +128,20 @@ export default function AdminLogsView() {
   const getActionBadgeClass = (action) => {
     switch (action) {
       case 'CREATE': return 'badge-create';
-      case 'UPDATE': return 'badge-update';
+      case 'UPDATE':
+      case 'UPDATE_STATUS': return 'badge-update';
       case 'DELETE': return 'badge-delete';
       case 'LOGIN': return 'badge-login';
       case 'LOGOUT': return 'badge-neutral';
       case 'LOGIN_FAILED':
+      case 'LOGIN_LOCKED':
+      case 'RESET_PASSWORD_FAILED':
+      case 'RECOVERY_LOCKED':
       case 'ACCOUNT_LOCKED': return 'badge-danger';
       case 'IMPORT_CSV': return 'badge-import';
-      case 'CHANGE_PASSWORD': return 'badge-purple';
+      case 'CHANGE_PASSWORD':
+      case 'RESET_PASSWORD':
+      case 'UPDATE_RECOVERY_PIN': return 'badge-purple';
       default: return 'badge-neutral';
     }
   };
@@ -156,13 +185,19 @@ export default function AdminLogsView() {
             <option value="">Semua Aksi</option>
             <option value="LOGIN">LOGIN</option>
             <option value="LOGIN_FAILED">LOGIN_FAILED</option>
+            <option value="LOGIN_LOCKED">LOGIN_LOCKED</option>
             <option value="ACCOUNT_LOCKED">ACCOUNT_LOCKED</option>
             <option value="LOGOUT">LOGOUT</option>
             <option value="CREATE">CREATE (Tambah)</option>
             <option value="UPDATE">UPDATE (Ubah)</option>
+            <option value="UPDATE_STATUS">UPDATE_STATUS (Status Masukan)</option>
             <option value="DELETE">DELETE (Hapus)</option>
             <option value="IMPORT_CSV">IMPORT_CSV</option>
             <option value="CHANGE_PASSWORD">CHANGE_PASSWORD</option>
+            <option value="RESET_PASSWORD">RESET_PASSWORD</option>
+            <option value="RESET_PASSWORD_FAILED">RESET_PASSWORD_FAILED</option>
+            <option value="UPDATE_RECOVERY_PIN">UPDATE_RECOVERY_PIN</option>
+            <option value="RECOVERY_LOCKED">RECOVERY_LOCKED</option>
           </select>
 
           <select
@@ -201,14 +236,14 @@ export default function AdminLogsView() {
           <table className="admin-data-table">
             <thead>
               <tr>
-                <th style={{ width: '60px' }}>ID</th>
-                <th style={{ width: '160px' }}>Waktu Audit</th>
-                <th>Pengguna</th>
-                <th style={{ width: '110px' }}>Aksi</th>
-                <th style={{ width: '120px' }}>Entitas</th>
-                <th>Deskripsi Aktivitas</th>
-                <th style={{ width: '110px' }}>IP Address</th>
-                <th style={{ width: '90px', textAlign: 'center' }}>Perubahan</th>
+                <th style={{ width: '68px', textAlign: 'center' }}>ID</th>
+                <th style={{ width: '165px' }}>Waktu Audit</th>
+                <th style={{ width: '115px' }}>Pengguna</th>
+                <th style={{ width: '130px', textAlign: 'center' }}>Aksi</th>
+                <th style={{ width: '125px' }}>Entitas</th>
+                <th style={{ minWidth: '240px' }}>Deskripsi Aktivitas</th>
+                <th style={{ width: '120px', textAlign: 'center' }}>IP Address</th>
+                <th style={{ width: '100px', textAlign: 'center' }}>Perubahan</th>
               </tr>
             </thead>
             <tbody>
@@ -231,22 +266,26 @@ export default function AdminLogsView() {
 
                   return (
                     <tr key={log.id}>
-                      <td><span className="id-badge">#{log.id}</span></td>
-                      <td>
+                      <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                        <span className="id-badge">#{log.id}</span>
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap' }}>
                         <span className="text-date-small">
                           {formatDateTime(log.created_at)}
                         </span>
                       </td>
-                      <td><strong>{log.username}</strong></td>
-                      <td>
+                      <td style={{ whiteSpace: 'nowrap' }}><strong>{log.username}</strong></td>
+                      <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
                         <span className={`badge-action ${getActionBadgeClass(log.action)}`}>
                           {log.action}
                         </span>
                       </td>
-                      <td><code>{log.entity}</code></td>
+                      <td style={{ whiteSpace: 'nowrap' }}><code>{log.entity}</code></td>
                       <td>{log.deskripsi}</td>
-                      <td><span className="ip-badge">{log.ip_address || '-'}</span></td>
-                      <td style={{ textAlign: 'center' }}>
+                      <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                        <span className="ip-badge">{log.ip_address || '-'}</span>
+                      </td>
+                      <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
                         {hasDiff ? (
                           <button
                             onClick={() => setDetailLog(log)}
@@ -281,6 +320,8 @@ export default function AdminLogsView() {
                 onChange={(e) => setLimit(Number(e.target.value))}
                 className="select-limit"
               >
+                <option value="5">5</option>
+                <option value="10">10</option>
                 <option value="20">20</option>
                 <option value="50">50</option>
                 <option value="100">100</option>

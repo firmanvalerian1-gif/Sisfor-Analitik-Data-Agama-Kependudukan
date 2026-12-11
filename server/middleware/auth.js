@@ -10,21 +10,48 @@ if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
 export const JWT_SECRET =
   process.env.JWT_SECRET || 'kemenag_dashboard_admin_jwt_secret_key_2026_super_secure';
 
+export const LEGACY_AUTH_COOKIE = 'auth_token';
+
+export function getAuthCookieName(role) {
+  return role === 'pimpinan' ? 'auth_token_pimpinan' : 'auth_token_admin';
+}
+
+export function getRequestedAuthRole(req) {
+  const raw = String(req?.headers?.['x-auth-role'] || req?.query?._authRole || '')
+    .trim()
+    .toLowerCase();
+  return raw === 'admin' || raw === 'pimpinan' ? raw : null;
+}
+
+export function resolveAuthToken(req) {
+  // 1. Check Authorization Bearer header
+  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+    return { token: req.headers.authorization.split(' ')[1], requestedRole: null };
+  }
+
+  const cookies = req.cookies || {};
+  const requestedRole = getRequestedAuthRole(req);
+
+  if (requestedRole) {
+    return {
+      token: cookies[getAuthCookieName(requestedRole)] || null,
+      requestedRole
+    };
+  }
+
+  // Fallback for direct requests without X-Auth-Role header
+  return {
+    token: cookies.auth_token_admin || cookies.auth_token_pimpinan || cookies[LEGACY_AUTH_COOKIE] || null,
+    requestedRole: null
+  };
+}
+
 /**
- * Middleware to verify JWT from httpOnly cookie or Authorization header
+ * Middleware to verify JWT from role-scoped httpOnly cookie or Authorization header
  */
 export async function requireAuth(req, res, next) {
   try {
-    let token = null;
-
-    // 1. Check httpOnly cookie
-    if (req.cookies && req.cookies.auth_token) {
-      token = req.cookies.auth_token;
-    } 
-    // 2. Check Authorization Bearer header
-    else if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
-      token = req.headers.authorization.split(' ')[1];
-    }
+    const { token, requestedRole } = resolveAuthToken(req);
 
     if (!token) {
       return res.status(401).json({
@@ -65,6 +92,13 @@ export async function requireAuth(req, res, next) {
     }
 
     const user = rows[0];
+
+    if (requestedRole && user.role !== requestedRole) {
+      return res.status(401).json({
+        success: false,
+        message: `Sesi aktif untuk peran ${requestedRole} tidak ditemukan. Silakan login kembali.`
+      });
+    }
 
     // Check if account is locked
     if (user.locked_until && new Date(user.locked_until) > new Date()) {

@@ -9,6 +9,7 @@ import {
   getYearlyTrend,
   getProvincesList,
   getAvailableYears,
+  getDefaultYear,
   formatNumber,
   formatCompact,
   exportToCsv
@@ -43,7 +44,7 @@ const ReligionDetailPage = ({
   initialYear,
   navigate
 }) => {
-  const defaultYear = getAvailableYears()[0] ?? null;
+  const defaultYear = getDefaultYear();
   const parsedInitialYear = Number(initialYear);
   const resolvedInitialYear = Number.isFinite(parsedInitialYear) && parsedInitialYear > 0
     ? parsedInitialYear
@@ -250,7 +251,7 @@ const ReligionDetailPage = ({
               >
                 {availableYears.map((yr) => (
                   <option key={yr} value={yr}>
-                    {yr} {yr === availableYears[0] ? '(Tahun Terbaru)' : (yr === 2021 ? '(Baseline)' : '')}
+                    {yr} {yr === defaultYear ? '(Tahun Terbaru)' : (yr === 2021 ? '(Baseline)' : '')}
                   </option>
                 ))}
               </select>

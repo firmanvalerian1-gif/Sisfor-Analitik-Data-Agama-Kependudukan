@@ -32,7 +32,7 @@ import { AdminAnimatedNumber } from './admin/AdminDashboardView';
 import {
   getNationalSummary,
   getProvincesRanking,
-  getAvailableYears,
+  getDefaultYear,
   getYearlyTrend,
   formatNumber,
   formatCompact,
@@ -311,8 +311,7 @@ const HomePage = ({ navigate, isEntranceReady = true }) => {
     }
   };
 
-  const availableYears = getAvailableYears();
-  const latestYear = availableYears[0] ?? null;
+  const latestYear = getDefaultYear();
   const nationalSummary = useMemo(
     () => latestYear === null ? null : getNationalSummary(latestYear),
     [latestYear]
@@ -728,8 +727,8 @@ const HomePage = ({ navigate, isEntranceReady = true }) => {
               }}
               title="Lihat detail persebaran rumah ibadah di Dashboard"
             >
-              <div className="stat-unit-icon-box bg-dark-emerald text-white">
-                <Building2 size={21} />
+              <div className="stat-unit-icon-box" style={{ background: 'transparent', color: '#0f172a' }}>
+                <Building2 size={22} />
               </div>
               <div className="stat-unit-body">
                 <div className="stat-unit-label">Total Rumah Ibadah</div>

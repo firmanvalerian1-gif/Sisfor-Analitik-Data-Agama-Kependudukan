@@ -1,6 +1,6 @@
 // src/components/PieChartKemenag.jsx
 import { useState, useMemo, useRef, useEffect } from 'react';
-import { formatNumber, getAvailableYears, getMasterData } from '../services/dataService';
+import { formatNumber, getDefaultYear, getMasterData } from '../services/dataService';
 
 const RELIGION_COLORS = {
   islam: '#ef4444',
@@ -25,7 +25,7 @@ const prefersReducedMotion = () =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const PieChartKemenag = ({ year = getAvailableYears()[0] }) => {
+const PieChartKemenag = ({ year = getDefaultYear() }) => {
   const [hoveredIdx, setHoveredIdx] = useState(null);
   const [pinnedIdx, setPinnedIdx] = useState(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });

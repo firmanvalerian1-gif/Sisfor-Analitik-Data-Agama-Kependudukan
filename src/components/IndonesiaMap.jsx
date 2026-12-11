@@ -31,6 +31,8 @@ const IndonesiaMap = ({
   selectedAgama = 'all',
   onSelectProvince = null,
   year = null,
+  availableYears = [],
+  onYearChange = null,
   metric = null,
   onMetricChange = null
 }) => {
@@ -83,6 +85,8 @@ const IndonesiaMap = ({
         totalPemeluk: 0,
         agamaRumahIbadah: 0,
         agamaPemeluk: 0,
+        rumahBreakdown: { islam: 0, kristen: 0, katolik: 0, hindu: 0, buddha: 0, konghucu: 0 },
+        pendudukBreakdown: { islam: 0, kristen: 0, katolik: 0, hindu: 0, buddha: 0, konghucu: 0 },
         hasData: false
       };
     });
@@ -107,6 +111,13 @@ const IndonesiaMap = ({
         if (!code || !mapByCode[code]) return;
         mapByCode[code].totalRumahIbadah += Number(d.rumahIbadah);
         mapByCode[code].hasData = true;
+
+        if (mapByCode[code].rumahBreakdown[d.agama] !== undefined) {
+          mapByCode[code].rumahBreakdown[d.agama] += Number(d.rumahIbadah || 0);
+        }
+        if (mapByCode[code].pendudukBreakdown[d.agama] !== undefined) {
+          mapByCode[code].pendudukBreakdown[d.agama] += Number(d.pemeluk || 0);
+        }
 
         if (selectedAgama === 'all') {
           mapByCode[code].agamaRumahIbadah += Number(d.rumahIbadah);
@@ -260,8 +271,33 @@ const IndonesiaMap = ({
           </p>
         </div>
 
-        {/* Right Controls: Province Dropdown, Metric Toggle Pill & Region Filter Buttons */}
+        {/* Right Controls: Year Dropdown, Province Dropdown, Metric Toggle Pill & Region Filter Buttons */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          {/* Year Select */}
+          {Array.isArray(availableYears) && availableYears.length > 0 && onYearChange && (
+            <select
+              value={year ?? ''}
+              onChange={(e) => onYearChange(Number(e.target.value))}
+              aria-label="Pilih Tahun pada Peta"
+              style={{
+                padding: '6px 11px',
+                borderRadius: '8px',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                color: '#073b2a',
+                background: '#ffffff',
+                border: '1px solid #cbd5e1',
+                cursor: 'pointer'
+              }}
+            >
+              {availableYears.map((yr) => (
+                <option key={yr} value={yr}>
+                  Tahun: {yr}
+                </option>
+              ))}
+            </select>
+          )}
+
           {/* Province Select (Ordered Aceh to Papua) */}
           <select
             value={selectedProvName}
@@ -392,7 +428,7 @@ const IndonesiaMap = ({
             const displayRumahIbadah = selectedAgama === 'all' ? stats.totalRumahIbadah : stats.agamaRumahIbadah;
 
             return (
-              <div key={`${prov.id}-${activeMetric}-${isMatchWilayah ? '1' : '0'}-${isSelectedProv ? 'S' : 'N'}`}>
+              <div key={`${prov.id}-${activeMetric}-${isMatchWilayah ? '1' : '0'}`}>
                 {/* Permanent Province Name Label */}
                 <CircleMarker
                   center={[prov.lat, prov.lon]}
@@ -419,18 +455,11 @@ const IndonesiaMap = ({
                     fillOpacity: style.fillOpacity,
                     weight: isSelectedProv ? 3 : style.weight
                   }}
-                  eventHandlers={{
-                    click: () => {
-                      if (onSelectProvince) {
-                        onSelectProvince(prov.name);
-                      }
-                    }
-                  }}
                 >
                   {/* Hover Tooltip */}
                   <Tooltip direction="top" offset={[0, -10]} opacity={1}>
-                    <div style={{ padding: '2px 4px', minWidth: '170px' }}>
-                      <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#0f172a', marginBottom: '2px' }}>
+                    <div style={{ padding: '4px 6px', minWidth: '215px' }}>
+                      <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#0f172a', marginBottom: '2px' }}>
                         Provinsi {prov.name}
                       </div>
                       <div style={{ fontSize: '0.68rem', color: '#64748b', marginBottom: '5px' }}>
@@ -457,12 +486,46 @@ const IndonesiaMap = ({
                           </div>
                         </>
                       )}
+
+                      {stats.hasData && (
+                        <div style={{ borderTop: '1px solid #e2e8f0', marginTop: '6px', paddingTop: '5px' }}>
+                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.7rem' }}>
+                            <tbody>
+                              {[
+                                { slug: 'islam', label: activeMetric === 'penduduk' ? 'Islam' : 'Masjid', color: '#065f46' },
+                                { slug: 'kristen', label: activeMetric === 'penduduk' ? 'Kristen' : 'Gereja Kristen', color: '#2563eb' },
+                                { slug: 'katolik', label: activeMetric === 'penduduk' ? 'Katolik' : 'Gereja Katolik', color: '#f59e0b' },
+                                { slug: 'hindu', label: activeMetric === 'penduduk' ? 'Hindu' : 'Pura', color: '#ea580c' },
+                                { slug: 'buddha', label: activeMetric === 'penduduk' ? 'Buddha' : 'Vihara', color: '#8b5cf6' },
+                                { slug: 'konghucu', label: activeMetric === 'penduduk' ? 'Konghucu' : 'Kelenteng', color: '#06b6d4' }
+                              ].map((row) => {
+                                const val = Number(
+                                  activeMetric === 'penduduk'
+                                    ? stats.pendudukBreakdown?.[row.slug] ?? 0
+                                    : stats.rumahBreakdown?.[row.slug] ?? 0
+                                );
+                                return (
+                                  <tr key={row.slug}>
+                                    <td style={{ padding: '1.5px 0', color: '#334155' }}>
+                                      <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', background: row.color, marginRight: '5px', verticalAlign: 'middle' }} />
+                                      {row.label}
+                                    </td>
+                                    <td style={{ padding: '1.5px 0 1.5px 10px', textAlign: 'right', fontWeight: val === 0 ? 500 : 700, color: val === 0 ? '#94a3b8' : '#0f172a', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                                      {formatNumber(val)} {activeMetric === 'penduduk' ? 'jiwa' : 'unit'}
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
                     </div>
                   </Tooltip>
 
                   {/* Click Popup Card */}
                   <Popup>
-                    <div style={{ minWidth: '220px', padding: '6px' }}>
+                    <div style={{ minWidth: '245px', padding: '6px' }}>
                       <div style={{ borderBottom: '1px solid #e2e8f0', paddingBottom: '8px', marginBottom: '10px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                           <strong style={{ fontSize: '0.98rem', color: '#073b2a' }}>
@@ -477,7 +540,7 @@ const IndonesiaMap = ({
                         </div>
                       </div>
 
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.78rem', marginBottom: '12px' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.78rem', marginBottom: '10px' }}>
                         <div
                           style={{
                             display: 'flex',
@@ -525,6 +588,46 @@ const IndonesiaMap = ({
                           </div>
                         )}
                       </div>
+
+                      {stats.hasData && (
+                        <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '7px', marginBottom: '10px' }}>
+                          <div style={{ fontSize: '0.66rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#475569', marginBottom: '4px' }}>
+                            {activeMetric === 'penduduk'
+                              ? `Rincian Pemeluk Agama (${year})`
+                              : `Rincian Rumah Ibadah (${year})`}
+                          </div>
+                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.73rem' }}>
+                            <tbody>
+                              {[
+                                { slug: 'islam', label: activeMetric === 'penduduk' ? 'Islam' : 'Masjid (Islam)', color: '#065f46' },
+                                { slug: 'kristen', label: activeMetric === 'penduduk' ? 'Kristen' : 'Gereja Kristen', color: '#2563eb' },
+                                { slug: 'katolik', label: activeMetric === 'penduduk' ? 'Katolik' : 'Gereja Katolik', color: '#f59e0b' },
+                                { slug: 'hindu', label: activeMetric === 'penduduk' ? 'Hindu' : 'Pura (Hindu)', color: '#ea580c' },
+                                { slug: 'buddha', label: activeMetric === 'penduduk' ? 'Buddha' : 'Vihara (Buddha)', color: '#8b5cf6' },
+                                { slug: 'konghucu', label: activeMetric === 'penduduk' ? 'Konghucu' : 'Kelenteng (Konghucu)', color: '#06b6d4' }
+                              ].map((row, rIdx, arr) => {
+                                const val = Number(
+                                  activeMetric === 'penduduk'
+                                    ? stats.pendudukBreakdown?.[row.slug] ?? 0
+                                    : stats.rumahBreakdown?.[row.slug] ?? 0
+                                );
+                                const isZero = val === 0;
+                                return (
+                                  <tr key={row.slug}>
+                                    <td style={{ padding: '3px 2px', borderBottom: rIdx < arr.length - 1 ? '1px solid #f1f5f9' : 'none', color: '#334155' }}>
+                                      <span style={{ display: 'inline-block', width: '7px', height: '7px', borderRadius: '50%', background: row.color, marginRight: '6px', verticalAlign: 'middle' }} />
+                                      {row.label}
+                                    </td>
+                                    <td style={{ padding: '3px 2px', borderBottom: rIdx < arr.length - 1 ? '1px solid #f1f5f9' : 'none', textAlign: 'right', fontWeight: isZero ? 500 : 700, color: isZero ? '#94a3b8' : '#0f172a', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                                      {formatNumber(val)} {activeMetric === 'penduduk' ? 'jiwa' : 'unit'}
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
 
                       <button
                         onClick={() => onSelectProvince && onSelectProvince(prov.name)}

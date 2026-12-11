@@ -1,10 +1,86 @@
 // src/services/adminService.js
-import { broadcastDataUpdate } from './dataService';
+import { broadcastDataUpdate, subscribeDataUpdate } from './dataService';
 
 const API_ROOT = import.meta.env.VITE_API_URL || '';
 const BASE_URL = `${API_ROOT}/api`;
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+const TAB_AUTH_ROLE_KEY = 'kemenag_tab_auth_role';
+const PIMPINAN_CACHE_TTL_MS = 60_000;
+const pimpinanCache = new Map();
+const pimpinanInFlight = new Map();
+
+function clearPimpinanCache() {
+  pimpinanCache.clear();
+  pimpinanInFlight.clear();
+}
+
+if (typeof window !== 'undefined') {
+  subscribeDataUpdate(() => {
+    clearPimpinanCache();
+  });
+}
+
+function fetchPimpinanCached(cacheKey, fetcher) {
+  const cached = pimpinanCache.get(cacheKey);
+  if (cached && Date.now() - cached.ts < PIMPINAN_CACHE_TTL_MS) {
+    return Promise.resolve(cached.value);
+  }
+  const existing = pimpinanInFlight.get(cacheKey);
+  if (existing) {
+    return existing;
+  }
+  const reqPromise = fetcher()
+    .then((res) => {
+      if (res?.success) {
+        pimpinanCache.set(cacheKey, { ts: Date.now(), value: res });
+      }
+      return res;
+    })
+    .finally(() => {
+      pimpinanInFlight.delete(cacheKey);
+    });
+  pimpinanInFlight.set(cacheKey, reqPromise);
+  return reqPromise;
+}
+
+export function getUrlAuthRole() {
+  if (typeof window === 'undefined') return null;
+  const hash = window.location.hash || '';
+  const hashQuery = hash.includes('?') ? hash.split('?')[1] : '';
+  const search = hashQuery || (window.location.search ? window.location.search.replace(/^\?/, '') : '');
+  const role = new URLSearchParams(search).get('role');
+  return role === 'admin' || role === 'pimpinan' ? role : null;
+}
+
+export function getTabAuthRole() {
+  const urlRole = getUrlAuthRole();
+  if (urlRole) return urlRole;
+  try {
+    const stored =
+      typeof window !== 'undefined' && window.sessionStorage
+        ? window.sessionStorage.getItem(TAB_AUTH_ROLE_KEY)
+        : null;
+    if (stored === 'admin' || stored === 'pimpinan') return stored;
+  } catch {
+    // Ignore sessionStorage errors
+  }
+  return 'admin';
+}
+
+export function setTabAuthRole(role) {
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      if (role === 'admin' || role === 'pimpinan') {
+        window.sessionStorage.setItem(TAB_AUTH_ROLE_KEY, role);
+      } else {
+        window.sessionStorage.removeItem(TAB_AUTH_ROLE_KEY);
+      }
+    }
+  } catch {
+    // Ignore sessionStorage errors
+  }
+}
 
 function buildQuery(params = {}) {
   const clean = {};
@@ -18,11 +94,13 @@ function buildQuery(params = {}) {
 
 async function fetchJson(endpoint, options = {}) {
   const { headers: customHeaders, ...restOptions } = options;
+  const tabRole = getTabAuthRole();
   const response = await fetch(`${BASE_URL}${endpoint}`, {
     credentials: 'include', // Important for httpOnly cookies!
     ...restOptions,
     headers: {
       'Content-Type': 'application/json',
+      'X-Auth-Role': tabRole,
       ...customHeaders
     }
   });
@@ -42,6 +120,7 @@ async function fetchJson(endpoint, options = {}) {
 
   const method = String(options.method || 'GET').toUpperCase();
   if (MUTATING_METHODS.has(method) && !endpoint.startsWith('/auth/')) {
+    clearPimpinanCache();
     broadcastDataUpdate(endpoint);
   }
 
@@ -51,14 +130,23 @@ async function fetchJson(endpoint, options = {}) {
 export const adminService = {
   // Auth
   async login(username, password) {
-    return fetchJson('/auth/login', {
+    const res = await fetchJson('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ username, password })
     });
+    if (res?.success && res?.user?.role) {
+      setTabAuthRole(res.user.role);
+    }
+    return res;
   },
 
   async logout() {
-    return fetchJson('/auth/logout', { method: 'POST' });
+    clearPimpinanCache();
+    try {
+      return await fetchJson('/auth/logout', { method: 'POST' });
+    } finally {
+      setTabAuthRole(null);
+    }
   },
 
   async getMe() {
@@ -69,6 +157,20 @@ export const adminService = {
     return fetchJson('/auth/change-password', {
       method: 'POST',
       body: JSON.stringify({ currentPassword, newPassword, confirmPassword })
+    });
+  },
+
+  async forgotPassword({ username, role, recoveryPin, newPassword, confirmPassword }) {
+    return fetchJson('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ username, role, recoveryPin, newPassword, confirmPassword })
+    });
+  },
+
+  async updateRecoveryPin({ currentPassword, recoveryPin, confirmRecoveryPin }) {
+    return fetchJson('/auth/recovery-pin', {
+      method: 'PUT',
+      body: JSON.stringify({ currentPassword, recoveryPin, confirmRecoveryPin })
     });
   },
 
@@ -99,13 +201,52 @@ export const adminService = {
 
   // Pimpinan Executive Dashboard
   async getPimpinanSummary(params = {}) {
-    const query = buildQuery(params);
-    return fetchJson(`/admin/pimpinan/summary${query ? `?${query}` : ''}`);
+    const clean = {};
+    if (params.tahun !== undefined && params.tahun !== null && params.tahun !== '') {
+      clean.tahun = String(params.tahun);
+    }
+    const wil = String(params.wilayah || '').trim();
+    if (wil && wil !== 'Nasional' && wil !== 'Seluruh Indonesia' && wil !== 'Semua Provinsi') {
+      clean.wilayah = wil;
+    }
+    const query = buildQuery(clean);
+    const endpoint = `/admin/pimpinan/summary${query ? `?${query}` : ''}`;
+    return fetchPimpinanCached(`summary:${endpoint}`, () => fetchJson(endpoint));
   },
 
   async getPimpinanLaporanStatistik(params = {}) {
-    const query = buildQuery(params);
-    return fetchJson(`/admin/pimpinan/laporan-statistik${query ? `?${query}` : ''}`);
+    const clean = {};
+    if (params.tahun !== undefined && params.tahun !== null && params.tahun !== '') {
+      clean.tahun = String(params.tahun);
+    }
+    const wil = String(params.wilayah || '').trim();
+    if (wil && wil !== 'Nasional' && wil !== 'Seluruh Indonesia' && wil !== 'Semua Provinsi') {
+      clean.wilayah = wil;
+    }
+    const mTahun =
+      params.mapTahun !== undefined && params.mapTahun !== null && params.mapTahun !== ''
+        ? String(params.mapTahun)
+        : '';
+    if (mTahun && mTahun !== clean.tahun) {
+      clean.mapTahun = mTahun;
+    }
+    const mProv = String(params.mapProvinsi || '').trim();
+    if (mProv && mProv !== 'Semua Provinsi' && mProv !== 'Nasional') {
+      clean.mapProvinsi = mProv;
+    }
+
+    const query = buildQuery(clean);
+    const endpoint = `/admin/pimpinan/laporan-statistik${query ? `?${query}` : ''}`;
+    const res = await fetchPimpinanCached(`laporan:${endpoint}`, () => fetchJson(endpoint));
+
+    // Also populate canonical year-specific key when default year was resolved
+    if (!clean.tahun && res?.success && res?.data?.selectedYear) {
+      const resolvedClean = { ...clean, tahun: String(res.data.selectedYear) };
+      const resolvedQuery = buildQuery(resolvedClean);
+      const resolvedEndpoint = `/admin/pimpinan/laporan-statistik${resolvedQuery ? `?${resolvedQuery}` : ''}`;
+      pimpinanCache.set(`laporan:${resolvedEndpoint}`, { ts: Date.now(), value: res });
+    }
+    return res;
   },
 
   // Penduduk CRUD
@@ -165,11 +306,17 @@ export const adminService = {
     const res = await fetch(`${BASE_URL}/admin/import/preview`, {
       method: 'POST',
       credentials: 'include',
+      headers: {
+        'X-Auth-Role': getTabAuthRole()
+      },
       body: formData
     });
 
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
+      if (res.status === 401 && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('kemenag:auth-expired'));
+      }
       const error = new Error(data.message || 'Gagal memproses pratinjau CSV');
       error.status = res.status;
       error.code = data.code;
@@ -179,11 +326,16 @@ export const adminService = {
     return data;
   },
 
-  async commitCsv(targetType, rows, rollbackOnError = false) {
+  async commitCsv(targetType, rows, rollbackOnError = false, fileName = '') {
     return fetchJson('/admin/import/commit', {
       method: 'POST',
-      body: JSON.stringify({ targetType, rows, rollbackOnError })
+      body: JSON.stringify({ targetType, rows, rollbackOnError, fileName })
     });
+  },
+
+  async getImportHistory(targetType = '') {
+    const query = buildQuery({ targetType });
+    return fetchJson(`/admin/import/history${query ? `?${query}` : ''}`);
   },
 
   // Master Data
@@ -309,7 +461,7 @@ export const adminService = {
   },
 
   getKritikSaranExportUrl(params = {}) {
-    const query = buildQuery(params);
+    const query = buildQuery({ ...params, _authRole: getTabAuthRole() });
     return `${BASE_URL}/admin/kritik-saran/export${query ? `?${query}` : ''}`;
   }
 };

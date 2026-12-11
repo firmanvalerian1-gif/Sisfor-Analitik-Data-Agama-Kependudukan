@@ -3,6 +3,8 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { adminService } from '../../services/adminService';
 import { AdminAnimatedNumber } from './AdminDashboardView';
 import { downloadCsvContent } from '../../services/dataService';
+import { generatePimpinanVisualisasiPdf } from '../../utils/adminReportPdf';
+import garudaRiImg from '../../assets/garuda-hd-clean.png';
 import {
   Users,
   Building2,
@@ -125,7 +127,8 @@ export default function PimpinanVisualisasiDataView({
   onYearChange,
   selectedWilayah: parentWilayah,
   onWilayahChange,
-  onOpenAccountSettings
+  onOpenAccountSettings,
+  syncTick = 0
 }) {
   const [selectedYear, setSelectedYear] = useState(parentYear || '2025');
   const [selectedWilayah, setSelectedWilayah] = useState(parentWilayah || 'Nasional');
@@ -156,6 +159,7 @@ export default function PimpinanVisualisasiDataView({
   const [heatmapTipPos, setHeatmapTipPos] = useState({ x: 0, y: 0 });
   const [detailModalType, setDetailModalType] = useState(null); // 'agama' | 'rumah' | null
   const [showExportMenu, setShowExportMenu] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
   const worshipMapZoom = usePimpinanMapZoom();
   const heatmapZoom = usePimpinanMapZoom();
 
@@ -199,7 +203,7 @@ export default function PimpinanVisualisasiDataView({
     return () => {
       active = false;
     };
-  }, [selectedYear, selectedWilayah]);
+  }, [selectedYear, selectedWilayah, syncTick]);
 
   useEffect(() => {
     if (!showExportMenu) return undefined;
@@ -231,7 +235,7 @@ export default function PimpinanVisualisasiDataView({
 
   const availableYears = visData?.availableYears?.length
     ? visData.availableYears
-    : [2025, 2024, 2023, 2022, 2021];
+    : [2026, 2025, 2024, 2023, 2022, 2021];
 
   const summary = visData?.summary || null;
   const agamaList = useMemo(() => {
@@ -292,7 +296,7 @@ export default function PimpinanVisualisasiDataView({
     summary?.totalPenduduk && summary?.totalRumahIbadah && Number(summary.totalRumahIbadah) > 0
       ? Math.round(Number(summary.totalPenduduk) / Number(summary.totalRumahIbadah))
       : null;
-  const topAgama = agamaList[0] || { agama: 'Islam', percentage: 88.2, total: 0 };
+  const topAgama = agamaList[0] || null;
   const focusedAgama = hoveredAgama || pinnedAgama;
   const activeCenterAgama = focusedAgama || topAgama;
   const activeWorship = hoveredWorship || pinnedWorship;
@@ -367,9 +371,35 @@ export default function PimpinanVisualisasiDataView({
     downloadCsvContent(`Visualisasi_Data_Kemenag_${selectedYear}.csv`, csvContent);
   };
 
-  const handlePrintPdf = () => {
+  const handlePrintPdf = async () => {
     setShowExportMenu(false);
-    window.print();
+    if (isExportingPdf || !visData) return;
+    setIsExportingPdf(true);
+    try {
+      const wilayahLabel =
+        selectedWilayah === 'Nasional'
+          ? 'Seluruh Indonesia'
+          : PROVINCES_GEO.find((p) => String(p.id) === String(selectedWilayah))?.name || selectedWilayah;
+
+      await generatePimpinanVisualisasiPdf({
+        selectedYear: visData?.selectedYear || selectedYear,
+        wilayahLabel,
+        summary,
+        korelasi: visData?.korelasi ?? null,
+        agamaList,
+        worshipStats,
+        regionalData,
+        allMapProvinces,
+        selectedHeatmapAgama,
+        selectedJenisRumah,
+        logoSrc: garudaRiImg
+      });
+    } catch (err) {
+      console.error('Export PDF Visualisasi error:', err);
+      setLoadError(err?.message || 'Gagal mengunduh PDF Visualisasi.');
+    } finally {
+      setIsExportingPdf(false);
+    }
   };
 
   return (
@@ -622,7 +652,7 @@ export default function PimpinanVisualisasiDataView({
           <div className="pimpinan-stat-info" style={{ position: 'relative', zIndex: 2 }}>
             <span className="pimpinan-stat-label">Agama Terbesar</span>
             <span className="pimpinan-stat-value">
-              {isLoading ? '...' : (
+              {isLoading ? '...' : topAgama ? (
                 <>
                   {topAgama.agama} (
                   <AdminAnimatedNumber
@@ -634,7 +664,7 @@ export default function PimpinanVisualisasiDataView({
                   />
                   )
                 </>
-              )}
+              ) : '-'}
             </span>
           </div>
           <svg className="pimpinan-card-watermark-svg" viewBox="0 0 72 56" fill="none" aria-hidden="true">
@@ -709,7 +739,7 @@ export default function PimpinanVisualisasiDataView({
                   })}
                 </svg>
                 <div
-                  key={activeCenterAgama.agama}
+                  key={activeCenterAgama?.agama || 'empty'}
                   className="pimpinan-vis-donut-center pimp-donut-center-anim"
                 >
                   <span
@@ -720,9 +750,11 @@ export default function PimpinanVisualisasiDataView({
                         : undefined
                     }}
                   >
-                    {formatDecId(Number(activeCenterAgama.percentage || 0) * donutSweep, 1)}%
+                    {activeCenterAgama
+                      ? `${formatDecId(Number(activeCenterAgama.percentage || 0) * donutSweep, 1)}%`
+                      : '-'}
                   </span>
-                  <span className="vis-center-sub">{activeCenterAgama.agama}</span>
+                  <span className="vis-center-sub">{activeCenterAgama?.agama || '-'}</span>
                 </div>
               </div>
 
@@ -935,10 +967,10 @@ export default function PimpinanVisualisasiDataView({
       </section>
 
       {/* ========================================================
-          ROW 3: 3 ANALYTICAL PANELS
-          (Perbandingan Antarwilayah | Hubungan Penduduk & Rumah Ibadah | Heatmap)
+          ROW 3A: 2 WIDE ANALYTICAL PANELS
+          (Perbandingan Antarwilayah | Hubungan Penduduk & Rumah Ibadah)
           ======================================================== */}
-      <section className="pimpinan-vis-three-cols">
+      <section className="pimpinan-home-two-cols pimpinan-home-two-cols-equal">
         {/* Panel 1: Perbandingan Antarwilayah */}
         <div className="pimpinan-panel-card pimp-vis-bar-card">
           <div className="pimpinan-panel-header">
@@ -980,7 +1012,7 @@ export default function PimpinanVisualisasiDataView({
               </div>
             </div>
 
-            <RegionalBarChart data={regionalData} metric={regionalMetricFilter} height={235} />
+            <RegionalBarChart data={regionalData} metric={regionalMetricFilter} height={240} />
           </div>
         </div>
 
@@ -997,8 +1029,12 @@ export default function PimpinanVisualisasiDataView({
             <ScatterPlotChart points={scatterRaw} korelasi={visData?.korelasi ?? null} />
           </div>
         </div>
+      </section>
 
-        {/* Panel 3: Heatmap Persebaran Agama (TANPA animasi sesuai permintaan user) */}
+      {/* ========================================================
+          ROW 3B: HEATMAP PERSEBARAN AGAMA (FULL WIDTH)
+          ======================================================== */}
+      <section style={{ marginBottom: '18px' }}>
         <div className="pimpinan-panel-card pimp-static-map-panel">
           <div className="pimpinan-panel-header">
             <div className="pimpinan-panel-title">
@@ -1037,7 +1073,7 @@ export default function PimpinanVisualisasiDataView({
               selectedAgama={selectedHeatmapAgama}
               selectedProvinsi={selectedWilayah !== 'Nasional' ? selectedWilayah : ''}
               year={selectedYear}
-              height={205}
+              height={280}
               modalTitle={`Heatmap Persebaran Agama (${selectedHeatmapAgama}) di Indonesia — Tahun ${selectedYear}`}
             />
           </div>
@@ -1055,10 +1091,16 @@ export default function PimpinanVisualisasiDataView({
           <div className="pimpinan-vis-insight-text">
             <h4>Insight Utama</h4>
             <p>
-              Mayoritas penduduk {selectedWilayah === 'Nasional' ? 'Indonesia' : 'wilayah terpilih'} beragama{' '}
-              <strong>{topAgama.agama}</strong> dengan{' '}
-              <strong>persentase {formatDecId(topAgama.percentage, 1)}%</strong>, dan tren menunjukkan stabilitas
-              komposisi agama dalam 5 tahun terakhir.
+              {topAgama ? (
+                <>
+                  Mayoritas penduduk {selectedWilayah === 'Nasional' ? 'Indonesia' : 'wilayah terpilih'} beragama{' '}
+                  <strong>{topAgama.agama}</strong> dengan{' '}
+                  <strong>persentase {formatDecId(topAgama.percentage, 1)}%</strong>, dan tren menunjukkan stabilitas
+                  komposisi agama dalam 5 tahun terakhir.
+                </>
+              ) : (
+                'Belum ada data distribusi agama untuk tahun dan wilayah terpilih.'
+              )}
             </p>
           </div>
         </div>
@@ -1067,10 +1109,11 @@ export default function PimpinanVisualisasiDataView({
           <button
             type="button"
             className="pimpinan-btn-export-vis pimp-vis-export-btn"
+            disabled={isExportingPdf}
             onClick={() => setShowExportMenu((prev) => !prev)}
           >
             <Download size={16} />
-            <span>Unduh Laporan Visualisasi</span>
+            <span>{isExportingPdf ? 'Mengunduh PDF...' : 'Unduh Laporan Visualisasi'}</span>
             <ChevronDown size={15} />
           </button>
 
@@ -1079,8 +1122,8 @@ export default function PimpinanVisualisasiDataView({
               <button type="button" onClick={handleExportCsv}>
                 Ekspor Data Lengkap (.CSV)
               </button>
-              <button type="button" onClick={handlePrintPdf}>
-                Cetak / Simpan PDF Visualisasi
+              <button type="button" onClick={handlePrintPdf} disabled={isExportingPdf}>
+                {isExportingPdf ? 'Menyusun PDF...' : 'Cetak / Simpan PDF Visualisasi'}
               </button>
             </div>
           )}

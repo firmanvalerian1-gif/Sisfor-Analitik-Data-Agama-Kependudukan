@@ -1,6 +1,7 @@
 // src/pages/admin/AdminReportsView.jsx
 import { useState, useEffect, useRef } from 'react';
 import { adminService } from '../../services/adminService';
+import { subscribeDataUpdate } from '../../services/dataService';
 import { Download, Printer, BarChart3, MapPin, Building2, Users, Check, X } from 'lucide-react';
 import { PimpinanLeafletMap } from './PimpinanCharts';
 import { AGAMA_COLORS } from '../../data/agamaColors';
@@ -11,7 +12,7 @@ import AdminCrudToast from '../../components/AdminCrudToast';
 export default function AdminReportsView() {
   const [reportType, setReportType] = useState('province'); // 'province' or 'religion'
   const [selectedTahun, setSelectedTahun] = useState('2025');
-  const [years, setYears] = useState([2025, 2024, 2023, 2022, 2021]);
+  const [years, setYears] = useState([2026, 2025, 2024, 2023, 2022, 2021]);
   const [reportData, setReportData] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedProvinsiName, setSelectedProvinsiName] = useState('');
@@ -69,6 +70,19 @@ export default function AdminReportsView() {
     })();
     return () => { active = false; };
   }, [reportType, selectedTahun]);
+
+  const loadReportRef = useRef(loadReport);
+
+  useEffect(() => {
+    loadReportRef.current = loadReport;
+  });
+
+  useEffect(() => {
+    const unsubscribe = subscribeDataUpdate(() => {
+      loadReportRef.current();
+    });
+    return () => unsubscribe();
+  }, []);
 
   // Export CSV
   const handleExportCSV = () => {
@@ -346,9 +360,15 @@ export default function AdminReportsView() {
             <tbody>
               {isLoading ? (
                 <tr>
-                  <td colSpan="6" className="td-empty">
+                  <td colSpan={reportType === 'province' ? 6 : 5} className="td-empty">
                     <div className="spinner-green" />
                     <p>Menyusun laporan agregat...</p>
+                  </td>
+                </tr>
+              ) : reportData.length === 0 ? (
+                <tr>
+                  <td colSpan={reportType === 'province' ? 6 : 5} className="td-empty">
+                    <p>Belum ada data laporan statistik untuk tahun {selectedTahun}.</p>
                   </td>
                 </tr>
               ) : reportType === 'province' ? (

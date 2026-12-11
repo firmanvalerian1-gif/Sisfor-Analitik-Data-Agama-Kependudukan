@@ -5,6 +5,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { adminService } from '../../services/adminService';
 import { AdminAnimatedNumber } from './AdminDashboardView';
+import { downloadCsvContent } from '../../services/dataService';
 import {
   Users,
   Building2,
@@ -16,7 +17,14 @@ import {
   Scale,
   TrendingUp,
   X,
-  AlertCircle
+  AlertCircle,
+  Landmark,
+  LayoutGrid,
+  List,
+  Download,
+  Clock,
+  Settings,
+  Lightbulb
 } from 'lucide-react';
 import indonesiaSvgPaths from '../../data/indonesiaSvgPaths.json';
 import { PROVINCES_GEO } from '../../data/provinceGeo';
@@ -24,6 +32,8 @@ import {
   RegionalBarChart,
   ScatterPlotChart,
   PimpinanLeafletMap,
+  PimpinanReligionTrendChart,
+  PimpinanPredictionTrendChart,
   usePimpinanMapZoom,
   formatDecId
 } from './PimpinanCharts';
@@ -62,18 +72,57 @@ function growthText(value) {
   return `${arrow} ${sign}${formatDecId(Math.abs(n), 2)}% dari tahun lalu`;
 }
 
+function classifyActivityTone(desc) {
+  const text = String(desc || '').toLowerCase();
+  if (
+    text.includes('gagal') ||
+    text.includes('blokir') ||
+    text.includes('hapus') ||
+    text.includes('error')
+  ) {
+    return 'danger';
+  }
+  if (text.includes('keluar') || text.includes('logout')) {
+    return 'neutral';
+  }
+  return 'success';
+}
+
+function formatLogTime(isoStr) {
+  if (!isoStr) return '—';
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return String(isoStr);
+  return d.toLocaleString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
 export default function PimpinanDashboardHomeView({
   user,
+  prefs,
   selectedYear: parentYear,
   onYearChange,
   selectedWilayah: parentWilayah,
   onWilayahChange,
-  onOpenAccountSettings
+  onNavigate,
+  onOpenAccountSettings,
+  syncTick = 0
 }) {
   const [selectedYear, setSelectedYear] = useState(parentYear ? String(parentYear) : '');
   const [selectedWilayah, setSelectedWilayah] = useState(parentWilayah || 'Nasional');
   const [mapHighlight, setMapHighlight] = useState('');
   const [metricFilter, setMetricFilter] = useState('both'); // 'both' | 'penduduk' | 'rumah'
+  const [heatmapAgama, setHeatmapAgama] = useState('Semua');
+  const [forecastHorizon, setForecastHorizon] = useState(5);
+  const [focusPredYear, setFocusPredYear] = useState(2026);
+  const [hoveredWorship, setHoveredWorship] = useState(null);
+  const [pinnedWorship, setPinnedWorship] = useState(null);
+  const [recentLogs, setRecentLogs] = useState([]);
+  const [activeLogId, setActiveLogId] = useState(null);
 
   const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -129,7 +178,30 @@ export default function PimpinanDashboardHomeView({
     return () => {
       cancelled = true;
     };
-  }, [selectedYear, selectedWilayah]);
+  }, [selectedYear, selectedWilayah, syncTick]);
+
+  useEffect(() => {
+    let cancelled = false;
+    adminService
+      .getLogs({ page: 1, limit: 6 })
+      .then((res) => {
+        if (!cancelled && res?.success && Array.isArray(res.data)) {
+          setRecentLogs(res.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [syncTick]);
+
+  const navigateToView = (viewKey) => {
+    if (onNavigate) {
+      onNavigate(viewKey);
+    } else if (viewKey === 'pengaturan-akun' && onOpenAccountSettings) {
+      onOpenAccountSettings();
+    }
+  };
 
   const handleYear = (yr) => {
     setSelectedYear(yr);
@@ -200,6 +272,83 @@ export default function PimpinanDashboardHomeView({
     selectedWilayah === 'Nasional'
       ? null
       : PROVINCES_GEO.find((p) => String(p.id) === String(selectedWilayah))?.name || null;
+
+  const worshipStats = useMemo(() => {
+    const list = data?.worshipHouseStats || [];
+    return list.reduce(
+      (acc, item) => {
+        const pct = Number(item.percentage) || 0;
+        acc.items.push({ ...item, pct, prevPct: acc.running });
+        acc.running += pct;
+        return acc;
+      },
+      { items: [], running: 0 }
+    ).items;
+  }, [data]);
+  const activeWorship = hoveredWorship || pinnedWorship;
+
+  const trendSeries = data?.religionTrendSeries || [];
+  const provinceTableData = data?.provinceTableData || [];
+  const historicalSeries = useMemo(() => data?.historicalSeries || [], [data]);
+  const forecastSeriesAll = useMemo(() => data?.forecastSeries || [], [data]);
+  const forecastSeries = useMemo(
+    () => forecastSeriesAll.slice(0, forecastHorizon),
+    [forecastSeriesAll, forecastHorizon]
+  );
+
+  const activePredPoint = useMemo(() => {
+    return (
+      forecastSeries.find((p) => Number(p.tahun) === Number(focusPredYear)) ||
+      forecastSeries[0] ||
+      historicalSeries[historicalSeries.length - 1] ||
+      null
+    );
+  }, [forecastSeries, historicalSeries, focusPredYear]);
+
+  const predGrowthMetrics = useMemo(() => {
+    if (historicalSeries.length < 2 || !forecastSeries.length) {
+      return { avgPendGrowth: 0, avgRumahGrowth: 0 };
+    }
+    const firstHist = historicalSeries[0];
+    const lastHist = historicalSeries[historicalSeries.length - 1];
+    const yearsSpan = Math.max(1, lastHist.tahun - firstHist.tahun);
+    const histPendGrowth =
+      firstHist.penduduk > 0
+        ? (((lastHist.penduduk - firstHist.penduduk) / firstHist.penduduk) * 100) / yearsSpan
+        : 0;
+    const nextRumahGrowth = activePredPoint?.rumahGrowth ?? 0;
+    return {
+      avgPendGrowth: Number(histPendGrowth.toFixed(2)),
+      avgRumahGrowth: Number(Number(nextRumahGrowth).toFixed(2))
+    };
+  }, [historicalSeries, forecastSeries, activePredPoint]);
+
+  const handleDownloadProvSummary = () => {
+    if (!provinceTableData.length) return;
+    const yrLabel = data?.selectedYear || selectedYear || '';
+    const headers = [
+      'No',
+      'Kode Wilayah',
+      'Provinsi',
+      'Gugus Wilayah',
+      'Tahun',
+      'Total Penduduk (Jiwa)',
+      'Jumlah Rumah Ibadah (Unit)',
+      'Rasio (Jiwa/Rumah Ibadah)'
+    ];
+    const rows = provinceTableData.map((row) => [
+      row.no,
+      `"${row.kode_wilayah}"`,
+      `"${row.provinsi}"`,
+      `"${row.gugus_wilayah || ''}"`,
+      yrLabel,
+      row.totalPenduduk,
+      row.totalRumahIbadah,
+      `"${row.rasioFormatted}"`
+    ]);
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    downloadCsvContent(`Laporan_Statistik_Provinsi_${yrLabel}.csv`, csvContent);
+  };
 
   const pendudukGrowth = growthText(summary?.pendudukGrowth);
   const rumahGrowth = growthText(summary?.rumahGrowth);
@@ -674,9 +823,526 @@ export default function PimpinanDashboardHomeView({
               <TrendingUp size={17} color="#FFFFFF" />
               <span>Hubungan Penduduk dan Rumah Ibadah</span>
             </div>
+            <button
+              type="button"
+              className="pimpinan-header-link-btn"
+              onClick={() => navigateToView('visualisasi-data')}
+            >
+              <span>Visualisasi Data</span>
+              <ArrowRight size={13} />
+            </button>
           </div>
           <div className="pimpinan-panel-body" style={{ paddingTop: 12 }}>
             <ScatterPlotChart points={data?.scatterPoints || []} korelasi={data?.korelasi ?? null} />
+          </div>
+        </div>
+      </section>
+
+      {/* ===================== ROW 4: LAPORAN STATISTIK (TREN AGAMA) & VISUALISASI DATA (KOMPOSISI RUMAH IBADAH) ===================== */}
+      <section className="pimpinan-home-two-cols pimpinan-home-two-cols-equal">
+        {/* Laporan Statistik: Tren Jumlah Penduduk Berdasarkan Agama */}
+        <div className="pimpinan-panel-card">
+          <div className="pimpinan-panel-header">
+            <div className="pimpinan-panel-title">
+              <BarChart2 size={17} color="#FFFFFF" />
+              <span>Tren Penduduk Berdasarkan Agama</span>
+            </div>
+            <button
+              type="button"
+              className="pimpinan-header-link-btn"
+              onClick={() => navigateToView('laporan-statistik')}
+            >
+              <span>Laporan Statistik</span>
+              <ArrowRight size={13} />
+            </button>
+          </div>
+          <div className="pimpinan-panel-body">
+            <PimpinanReligionTrendChart
+              trendSeries={trendSeries}
+              selectedWilayah={selectedWilayah}
+              selectedYear={data?.selectedYear || selectedYear}
+            />
+          </div>
+        </div>
+
+        {/* Visualisasi Data: Komposisi Rumah Ibadah */}
+        <div className="pimpinan-panel-card">
+          <div className="pimpinan-panel-header">
+            <div className="pimpinan-panel-title">
+              <Landmark size={17} color="#FFFFFF" />
+              <span>Statistik &amp; Komposisi Rumah Ibadah</span>
+            </div>
+            <button
+              type="button"
+              className="pimpinan-header-link-btn"
+              onClick={() => navigateToView('visualisasi-data')}
+            >
+              <span>Lihat Detail</span>
+              <ArrowRight size={13} />
+            </button>
+          </div>
+          <div className="pimpinan-panel-body">
+            <div className="pimpinan-worship-donut-layout">
+              <div className="pimpinan-worship-donut-box">
+                <svg width="152" height="152" viewBox="0 0 42 42" style={{ overflow: 'visible' }}>
+                  <circle
+                    cx="21"
+                    cy="21"
+                    r="19.6"
+                    fill="transparent"
+                    stroke="rgba(6, 78, 59, 0.14)"
+                    strokeWidth="0.4"
+                    strokeDasharray="1.8 1.8"
+                    className="pimp-donut-orbit"
+                  />
+                  <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#E2E8F0" strokeWidth="5.8" />
+                  {worshipStats.map((seg) => {
+                    const drawnPct = Math.max(0, Math.min(seg.pct, donutSweep * 100 - seg.prevPct));
+                    const isFocused = activeWorship?.jenis === seg.jenis;
+                    const isDimmed = Boolean(activeWorship) && !isFocused;
+                    return (
+                      <circle
+                        key={seg.jenis}
+                        cx="21"
+                        cy="21"
+                        r="15.915"
+                        fill="transparent"
+                        stroke={seg.color}
+                        strokeWidth={isFocused ? '7.2' : '5.8'}
+                        strokeDasharray={`${drawnPct} ${Math.max(0, 100 - drawnPct)}`}
+                        strokeDashoffset={100 - seg.prevPct + 25}
+                        className={`pimp-lap-worship-slice ${isDimmed ? 'is-dimmed' : ''}`}
+                        onMouseEnter={() => setHoveredWorship(seg)}
+                        onMouseLeave={() => setHoveredWorship(null)}
+                        onClick={() =>
+                          setPinnedWorship((prev) => (prev?.jenis === seg.jenis ? null : seg))
+                        }
+                      />
+                    );
+                  })}
+                </svg>
+                <div
+                  key={activeWorship?.jenis || 'total'}
+                  className="pimpinan-worship-donut-center pimp-donut-center-anim"
+                >
+                  {activeWorship ? (
+                    <>
+                      <span
+                        className="worship-center-val"
+                        style={{ color: activeWorship.color, fontSize: '1.05rem' }}
+                      >
+                        {formatDecId(activeWorship.percentage, 1)}%
+                      </span>
+                      <span className="worship-center-unit" style={{ fontWeight: 700, color: '#0F172A' }}>
+                        {activeWorship.jenis}
+                      </span>
+                      <span style={{ fontSize: '0.64rem', color: '#64748B' }}>
+                        {Number(activeWorship.total || 0).toLocaleString('id-ID')} Unit
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="worship-center-val">
+                        {Math.round(Number(summary?.totalRumahIbadah || 0) * donutSweep).toLocaleString('id-ID')}
+                      </span>
+                      <span className="worship-center-unit">Unit</span>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="pimpinan-worship-legend-list">
+                {worshipStats.map((item) => {
+                  const isFocused = activeWorship?.jenis === item.jenis;
+                  const isDimmed = Boolean(activeWorship) && !isFocused;
+                  return (
+                    <div
+                      key={item.jenis}
+                      style={{ '--leg-color': item.color }}
+                      className={`pimpinan-worship-legend-row pimp-lap-worship-row ${isFocused ? 'is-focused' : ''} ${isDimmed ? 'is-dimmed' : ''}`}
+                      onMouseEnter={() => setHoveredWorship(item)}
+                      onMouseLeave={() => setHoveredWorship(null)}
+                      onClick={() =>
+                        setPinnedWorship((prev) => (prev?.jenis === item.jenis ? null : item))
+                      }
+                      title={
+                        item.jenis === 'Gereja'
+                          ? `Gereja Protestan: ${Number(item.protestanTotal || 0).toLocaleString('id-ID')} | Gereja Katolik: ${Number(item.katolikTotal || 0).toLocaleString('id-ID')}`
+                          : `${item.jenis}: ${Number(item.total || 0).toLocaleString('id-ID')} Unit`
+                      }
+                    >
+                      <div className="worship-legend-left">
+                        <span
+                          className="worship-legend-dot"
+                          style={{ backgroundColor: item.color }}
+                        />
+                        <span className="worship-legend-name">{item.jenis}</span>
+                      </div>
+                      <span className="worship-legend-val">
+                        {Number(item.total || 0).toLocaleString('id-ID')} ({formatDecId(item.percentage, 1)}%)
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================== ROW 5: HEATMAP PERSEBARAN AGAMA & RINGKASAN STATISTIK PER PROVINSI ===================== */}
+      <section className="pimpinan-home-two-cols pimpinan-home-two-cols-equal">
+        {/* Visualisasi Data: Heatmap Persebaran Agama */}
+        <div className="pimpinan-panel-card pimpinan-map-panel-card">
+          <div className="pimpinan-panel-header">
+            <div className="pimpinan-panel-title">
+              <LayoutGrid size={17} color="#FFFFFF" />
+              <span>Heatmap Persebaran Agama</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div className="pimpinan-vis-pill-select">
+                <span>Agama:</span>
+                <select
+                  value={heatmapAgama}
+                  onChange={(e) => setHeatmapAgama(e.target.value)}
+                  aria-label="Filter Agama Heatmap Dashboard"
+                >
+                  <option value="Semua">Semua</option>
+                  <option value="Islam">Islam</option>
+                  <option value="Kristen">Kristen</option>
+                  <option value="Katolik">Katolik</option>
+                  <option value="Hindu">Hindu</option>
+                  <option value="Buddha">Buddha</option>
+                  <option value="Konghucu">Konghucu</option>
+                </select>
+              </div>
+              <button
+                type="button"
+                className="pimpinan-header-link-btn"
+                onClick={() => navigateToView('visualisasi-data')}
+              >
+                <span>Detail</span>
+                <ArrowRight size={13} />
+              </button>
+            </div>
+          </div>
+          <div className="pimpinan-panel-body">
+            <div className="pimpinan-heatmap-scale-bar">
+              <span>Rendah</span>
+              <div className="heatmap-gradient-strip" />
+              <span>Tinggi</span>
+            </div>
+            <PimpinanLeafletMap
+              provincesData={allProvinces}
+              mode="heatmap"
+              selectedAgama={heatmapAgama}
+              selectedProvinsi={selectedWilayah !== 'Nasional' ? selectedWilayah : ''}
+              year={data?.selectedYear || selectedYear}
+              height={225}
+              modalTitle={`Heatmap Persebaran Agama (${heatmapAgama}) di Indonesia — Tahun ${data?.selectedYear || selectedYear}`}
+            />
+          </div>
+        </div>
+
+        {/* Laporan Statistik: Ringkasan Statistik per Provinsi */}
+        <div className="pimpinan-panel-card">
+          <div className="pimpinan-panel-header">
+            <div className="pimpinan-panel-title">
+              <List size={17} color="#FFFFFF" />
+              <span>Ringkasan Statistik per Provinsi</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <button
+                type="button"
+                className="pimpinan-btn-download-white"
+                onClick={handleDownloadProvSummary}
+                disabled={!provinceTableData.length}
+                title="Unduh CSV Laporan Provinsi"
+              >
+                <Download size={13} />
+                <span>Unduh CSV</span>
+              </button>
+              <button
+                type="button"
+                className="pimpinan-header-link-btn"
+                onClick={() => navigateToView('laporan-statistik')}
+              >
+                <span>Lihat Semua</span>
+                <ArrowRight size={13} />
+              </button>
+            </div>
+          </div>
+          <div className="pimpinan-panel-body" style={{ padding: 0 }}>
+            <div className="pimpinan-prov-table-wrap">
+              <table className="pimpinan-prov-summary-table">
+                <thead>
+                  <tr>
+                    <th style={{ width: '42px', textAlign: 'center' }}>No</th>
+                    <th>Provinsi</th>
+                    <th style={{ textAlign: 'right' }}>Penduduk</th>
+                    <th style={{ textAlign: 'right' }}>Rumah Ibadah</th>
+                    <th style={{ textAlign: 'center' }}>Rasio</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {isLoading ? (
+                    <tr>
+                      <td colSpan={5} style={{ textAlign: 'center', padding: '24px', color: '#64748B' }}>
+                        Memuat ringkasan provinsi...
+                      </td>
+                    </tr>
+                  ) : provinceTableData.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} style={{ textAlign: 'center', padding: '24px', color: '#94A3B8' }}>
+                        Tidak ada data provinsi untuk filter terpilih.
+                      </td>
+                    </tr>
+                  ) : (
+                    provinceTableData.slice(0, 5).map((row) => (
+                      <tr key={row.kode_wilayah}>
+                        <td style={{ textAlign: 'center', fontWeight: 600 }}>{row.no}</td>
+                        <td style={{ fontWeight: 700, color: '#0F172A' }}>{row.provinsi}</td>
+                        <td style={{ textAlign: 'right', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                          {Number(row.totalPenduduk || 0).toLocaleString('id-ID')}
+                        </td>
+                        <td style={{ textAlign: 'right', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                          {Number(row.totalRumahIbadah || 0).toLocaleString('id-ID')}
+                        </td>
+                        <td style={{ textAlign: 'center', fontWeight: 700, color: '#064E3B', fontVariantNumeric: 'tabular-nums' }}>
+                          {row.rasioFormatted}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================== ROW 6: ANALISIS & PREDIKSI TREN (2021–2030) ===================== */}
+      <section className="pimpinan-pred-main-panel" style={{ marginBottom: '18px' }}>
+        <div className="pimpinan-panel-card">
+          <div className="pimpinan-panel-header">
+            <div className="pimpinan-panel-title">
+              <TrendingUp size={17} color="#FFFFFF" />
+              <span>Analisis &amp; Prediksi Tren Penduduk dan Rumah Ibadah</span>
+            </div>
+            <div className="pimpinan-pred-header-controls">
+              <div className="pimpinan-vis-pill-select">
+                <select
+                  value={forecastHorizon}
+                  onChange={(e) => setForecastHorizon(Number(e.target.value))}
+                  aria-label="Pilih Horizon Prediksi Dashboard"
+                >
+                  <option value={5}>Prediksi 5 Tahun ke Depan</option>
+                  <option value={3}>Prediksi 3 Tahun ke Depan</option>
+                </select>
+              </div>
+              <button
+                type="button"
+                className="pimpinan-header-link-btn"
+                onClick={() => navigateToView('analisis-prediksi')}
+              >
+                <span>Lihat Detail</span>
+                <ArrowRight size={13} />
+              </button>
+            </div>
+          </div>
+
+          <div className="pimpinan-panel-body" style={{ padding: '16px 22px 18px' }}>
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '12px',
+                marginBottom: '14px',
+                padding: '10px 14px',
+                borderRadius: '10px',
+                background: '#F8FAFC',
+                border: '1px solid #E2E8F0',
+                alignItems: 'center',
+                justifyContent: 'space-between'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', color: '#334155' }}>
+                <Lightbulb size={16} color="#064E3B" />
+                <span>
+                  Pertumbuhan historis penduduk{' '}
+                  <strong style={{ color: '#064E3B' }}>
+                    {predGrowthMetrics.avgPendGrowth >= 0 ? '+' : ''}
+                    {formatDecId(predGrowthMetrics.avgPendGrowth, 2)}%/thn
+                  </strong>{' '}
+                  &amp; rumah ibadah{' '}
+                  <strong style={{ color: '#047857' }}>
+                    {predGrowthMetrics.avgRumahGrowth >= 0 ? '+' : ''}
+                    {formatDecId(predGrowthMetrics.avgRumahGrowth, 2)}%/thn
+                  </strong>
+                </span>
+              </div>
+              {activePredPoint && (
+                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#064E3B' }}>
+                  Target {activePredPoint.tahun}: {Number(activePredPoint.penduduk || 0).toLocaleString('id-ID')} Jiwa •{' '}
+                  {Number(activePredPoint.rumahIbadah || 0).toLocaleString('id-ID')} Unit (1 : {activePredPoint.rasio || '-'})
+                </div>
+              )}
+            </div>
+
+            <PimpinanPredictionTrendChart
+              historicalSeries={historicalSeries}
+              forecastSeries={forecastSeries}
+              selectedWilayah={selectedWilayah}
+              forecastHorizon={forecastHorizon}
+              focusPredYear={focusPredYear}
+              onFocusYearChange={setFocusPredYear}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* ===================== ROW 7: PENGATURAN AKUN & AKTIVITAS TERAKHIR (SESUAI POLA ADMIN DASHBOARD) ===================== */}
+      <section className="pimpinan-home-two-cols pimpinan-home-two-cols-equal">
+        {/* Pengaturan Akun */}
+        <div className="pimpinan-panel-card">
+          <div className="pimpinan-panel-header">
+            <div className="pimpinan-panel-title">
+              <Settings size={17} color="#FFFFFF" />
+              <span>Pengaturan Akun</span>
+            </div>
+            <button
+              type="button"
+              className="pimpinan-header-link-btn"
+              onClick={() => navigateToView('pengaturan-akun')}
+            >
+              <span>Kelola Akun</span>
+              <ArrowRight size={13} />
+            </button>
+          </div>
+
+          <div className="pimpinan-panel-body" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div className="admin-dash-account-header">
+              <div className="admin-dash-avatar">
+                {(user?.nama_lengkap || user?.username || 'P').charAt(0).toUpperCase()}
+              </div>
+              <div className="admin-dash-account-info">
+                <div className="admin-dash-account-name">
+                  {user?.nama_lengkap || user?.username || 'Pimpinan'}
+                </div>
+                <div className="admin-dash-account-meta">
+                  Peran: {user?.role === 'pimpinan' ? 'Pimpinan' : 'Administrator'}
+                </div>
+              </div>
+            </div>
+
+            <table className="admin-exec-report-table admin-dash-compact-table">
+              <tbody>
+                <tr>
+                  <td className="admin-dash-row-label">Tema Tampilan</td>
+                  <td className="admin-dash-row-count">{prefs?.tema === 'gelap' ? 'Mode Gelap' : 'Mode Terang'}</td>
+                </tr>
+                <tr>
+                  <td className="admin-dash-row-label">Bahasa Antarmuka</td>
+                  <td className="admin-dash-row-count">{prefs?.bahasa === 'en' ? 'English' : 'Indonesia'}</td>
+                </tr>
+                <tr>
+                  <td className="admin-dash-row-label">Baris per Halaman</td>
+                  <td className="admin-dash-row-count">{prefs?.perHalaman || 10} baris</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div className="admin-dash-footer-action">
+              <button
+                type="button"
+                className="admin-btn-unduh-pill"
+                onClick={() => navigateToView('pengaturan-akun')}
+              >
+                <Settings size={13} />
+                <span>Buka Pengaturan Akun</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Log Aktivitas: Aktivitas Terakhir */}
+        <div className="pimpinan-panel-card">
+          <div className="pimpinan-panel-header">
+            <div className="pimpinan-panel-title">
+              <Clock size={17} color="#FFFFFF" />
+              <span>Log Aktivitas Terakhir</span>
+              <span
+                className="admin-live-pill"
+                style={{ background: 'rgba(255,255,255,0.16)', color: '#ECFDF5', borderColor: 'rgba(255,255,255,0.28)' }}
+                title="Pemantauan log aktivitas aktif"
+              >
+                <span className="admin-live-dot" style={{ background: '#34D399' }} />
+                Live
+              </span>
+            </div>
+            <button
+              type="button"
+              className="pimpinan-header-link-btn"
+              onClick={() => navigateToView('log-aktivitas')}
+            >
+              <span>Lihat Semua</span>
+              <ArrowRight size={13} />
+            </button>
+          </div>
+
+          <div className="pimpinan-panel-body">
+            {recentLogs.length === 0 ? (
+              <p className="empty-text">Belum ada aktivitas tercatat.</p>
+            ) : (
+              <div className="admin-activity-timeline">
+                {recentLogs.slice(0, 6).map((log, idx) => {
+                  const tone = classifyActivityTone(log.deskripsi);
+                  const isSelected = activeLogId === log.id;
+                  return (
+                    <div
+                      key={log.id}
+                      role="button"
+                      tabIndex={0}
+                      data-tone={tone}
+                      className={`admin-timeline-item${isSelected ? ' is-selected' : ''}`}
+                      style={{ '--admin-item-idx': idx }}
+                      onClick={() => setActiveLogId((prev) => (prev === log.id ? null : log.id))}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setActiveLogId((prev) => (prev === log.id ? null : log.id));
+                        }
+                      }}
+                    >
+                      <span className="admin-timeline-dot" />
+                      <div className="admin-timeline-content">
+                        <div className="admin-timeline-title-row">
+                          <span className="admin-timeline-title">{log.deskripsi}</span>
+                          {idx === 0 && <span className="admin-timeline-latest-tag">Terbaru</span>}
+                        </div>
+                        <div className="admin-timeline-meta">
+                          <span>{formatLogTime(log.created_at)}</span>
+                          <span>•</span>
+                          <span className="admin-timeline-actor">Oleh {log.username}</span>
+                          {isSelected && (
+                            <button
+                              type="button"
+                              className="admin-timeline-jump"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigateToView('log-aktivitas');
+                              }}
+                            >
+                              Buka Log →
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       </section>

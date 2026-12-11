@@ -23,6 +23,9 @@ export async function runMigration() {
         pref_per_halaman INT NOT NULL DEFAULT 10,
         failed_attempts INT NOT NULL DEFAULT 0,
         locked_until DATETIME NULL,
+        recovery_code_hash VARCHAR(255) NULL,
+        recovery_failed_attempts INT NOT NULL DEFAULT 0,
+        recovery_locked_until DATETIME NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

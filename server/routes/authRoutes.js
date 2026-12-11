@@ -3,7 +3,13 @@ import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import pool from '../db.js';
-import { requireAuth, JWT_SECRET } from '../middleware/auth.js';
+import {
+  requireAuth,
+  JWT_SECRET,
+  LEGACY_AUTH_COOKIE,
+  getAuthCookieName,
+  getRequestedAuthRole
+} from '../middleware/auth.js';
 import { logActivity } from '../services/logService.js';
 import { validatePasswordStrength } from '../utils/httpHelpers.js';
 
@@ -175,8 +181,9 @@ router.post('/login', async (req, res) => {
 
     const token = jwt.sign(tokenPayload, JWT_SECRET, { expiresIn: '2h' });
 
-    // Set cookie httpOnly
-    res.cookie('auth_token', token, getCookieOptions(req, true));
+    // Set role-scoped httpOnly cookie so Admin and Pimpinan sessions never overwrite each other
+    res.clearCookie(LEGACY_AUTH_COOKIE, getCookieOptions(req, false));
+    res.cookie(getAuthCookieName(user.role), token, getCookieOptions(req, true));
 
     // Log successful login
     await logActivity({
@@ -212,7 +219,12 @@ router.post('/login', async (req, res) => {
  */
 router.post('/logout', async (req, res) => {
   try {
-    let token = req.cookies?.auth_token;
+    const requestedRole = getRequestedAuthRole(req);
+    const cookies = req.cookies || {};
+    const targetCookieName = requestedRole ? getAuthCookieName(requestedRole) : null;
+    const token = targetCookieName
+      ? cookies[targetCookieName]
+      : (cookies.auth_token_admin || cookies.auth_token_pimpinan || cookies[LEGACY_AUTH_COOKIE]);
     let username = 'Pengguna';
     let userId = null;
 
@@ -221,12 +233,19 @@ router.post('/logout', async (req, res) => {
         const decoded = jwt.verify(token, JWT_SECRET);
         username = decoded.username;
         userId = decoded.id;
-      } catch (e) {
+      } catch {
         // Token might be expired, which is fine on logout
       }
     }
 
-    res.clearCookie('auth_token', getCookieOptions(req, false));
+    if (targetCookieName) {
+      res.clearCookie(targetCookieName, getCookieOptions(req, false));
+      res.clearCookie(LEGACY_AUTH_COOKIE, getCookieOptions(req, false));
+    } else {
+      res.clearCookie('auth_token_admin', getCookieOptions(req, false));
+      res.clearCookie('auth_token_pimpinan', getCookieOptions(req, false));
+      res.clearCookie(LEGACY_AUTH_COOKIE, getCookieOptions(req, false));
+    }
 
     if (userId) {
       await logActivity({
@@ -293,7 +312,10 @@ const PROFILE_COLUMNS = [
   { name: 'instansi', ddl: 'VARCHAR(150) NULL' },
   { name: 'pref_bahasa', ddl: "VARCHAR(5) NOT NULL DEFAULT 'id'" },
   { name: 'pref_tema', ddl: "VARCHAR(10) NOT NULL DEFAULT 'terang'" },
-  { name: 'pref_per_halaman', ddl: 'INT NOT NULL DEFAULT 10' }
+  { name: 'pref_per_halaman', ddl: 'INT NOT NULL DEFAULT 10' },
+  { name: 'recovery_code_hash', ddl: 'VARCHAR(255) NULL' },
+  { name: 'recovery_failed_attempts', ddl: 'INT NOT NULL DEFAULT 0' },
+  { name: 'recovery_locked_until', ddl: 'DATETIME NULL' }
 ];
 
 const ALLOWED_BAHASA = ['id', 'en'];
@@ -347,6 +369,34 @@ function ensureProfileColumns() {
              instansi = COALESCE(NULLIF(TRIM(instansi), ''), 'Kementerian Agama RI')
          WHERE role = 'admin' AND (email IS NULL OR TRIM(email) = '' OR instansi IS NULL OR TRIM(instansi) = '')`
       );
+
+      // Inisialisasi PIN Pemulihan awal (terenkripsi bcrypt) untuk akun admin & pimpinan jika belum diatur
+      const defaultAdminPin = process.env.ADMIN_RECOVERY_PIN || (process.env.NODE_ENV !== 'production' ? 'ADM#2026' : '');
+      const defaultPimpinanPin = process.env.PIMPINAN_RECOVERY_PIN || (process.env.NODE_ENV !== 'production' ? 'PMP#2026' : '');
+      if (defaultAdminPin) {
+        const [adminsNeedPin] = await pool.query(
+          "SELECT id FROM users WHERE role = 'admin' AND (recovery_code_hash IS NULL OR TRIM(recovery_code_hash) = '')"
+        );
+        if (adminsNeedPin.length > 0) {
+          const adminPinHash = await bcrypt.hash(defaultAdminPin, 10);
+          await pool.query(
+            "UPDATE users SET recovery_code_hash = ? WHERE role = 'admin' AND (recovery_code_hash IS NULL OR TRIM(recovery_code_hash) = '')",
+            [adminPinHash]
+          );
+        }
+      }
+      if (defaultPimpinanPin) {
+        const [pimpinanNeedPin] = await pool.query(
+          "SELECT id FROM users WHERE role = 'pimpinan' AND (recovery_code_hash IS NULL OR TRIM(recovery_code_hash) = '')"
+        );
+        if (pimpinanNeedPin.length > 0) {
+          const pimpinanPinHash = await bcrypt.hash(defaultPimpinanPin, 10);
+          await pool.query(
+            "UPDATE users SET recovery_code_hash = ? WHERE role = 'pimpinan' AND (recovery_code_hash IS NULL OR TRIM(recovery_code_hash) = '')",
+            [pimpinanPinHash]
+          );
+        }
+      }
     })().catch((err) => {
       profileColumnsReady = null; // coba lagi pada request berikutnya
       throw err;
@@ -359,7 +409,9 @@ async function fetchProfile(userId) {
   await ensureProfileColumns();
   const [rows] = await pool.query(
     `SELECT id, username, nama_lengkap, role, email, instansi,
-            pref_bahasa, pref_tema, pref_per_halaman, created_at
+            pref_bahasa, pref_tema, pref_per_halaman,
+            CASE WHEN recovery_code_hash IS NOT NULL AND TRIM(recovery_code_hash) <> '' THEN 1 ELSE 0 END AS has_recovery_pin,
+            created_at
      FROM users WHERE id = ?`,
     [userId]
   );
@@ -378,6 +430,7 @@ async function fetchProfile(userId) {
     role: u.role,
     email: u.email || '',
     instansi: u.instansi || '',
+    has_recovery_pin: Boolean(u.has_recovery_pin),
     last_login: lastLogin?.terakhir || null,
     created_at: u.created_at,
     preferensi: {
@@ -456,7 +509,7 @@ router.put('/profile', requireAuth, async (req, res) => {
       JWT_SECRET,
       { expiresIn: '2h' }
     );
-    res.cookie('auth_token', refreshedToken, getCookieOptions(req, true));
+    res.cookie(getAuthCookieName(req.user.role), refreshedToken, getCookieOptions(req, true));
 
     await logActivity({
       userId: req.user.id,
@@ -613,6 +666,295 @@ router.post('/change-password', requireAuth, async (req, res) => {
     return res.status(500).json({
       success: false,
       message: 'Gagal memperbarui kata sandi.'
+    });
+  }
+});
+
+/**
+ * POST /api/auth/forgot-password
+ * Reset kata sandi tanpa email menggunakan Username + Peran + PIN Pemulihan (bcrypt hash di MySQL)
+ */
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const { username, role, recoveryPin, newPassword, confirmPassword } = req.body;
+    const trimmedUsername = String(username || '').trim();
+    const requestedRole = String(role || '').trim().toLowerCase();
+    const trimmedPin = String(recoveryPin || '').trim();
+
+    if (!trimmedUsername || !trimmedPin || !newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'Username, PIN Pemulihan, dan kata sandi baru wajib diisi.'
+      });
+    }
+
+    if (requestedRole !== 'admin' && requestedRole !== 'pimpinan') {
+      return res.status(400).json({
+        success: false,
+        message: 'Peran akun harus Admin atau Pimpinan.'
+      });
+    }
+
+    const pwCheck = validatePasswordStrength(newPassword);
+    if (!pwCheck.valid) {
+      return res.status(400).json({
+        success: false,
+        message: pwCheck.message
+      });
+    }
+
+    if (confirmPassword !== undefined && newPassword !== confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'Konfirmasi kata sandi tidak cocok dengan kata sandi baru.'
+      });
+    }
+
+    await ensureProfileColumns();
+    const [rows] = await pool.query(
+      `SELECT id, username, password, role, recovery_code_hash,
+              recovery_failed_attempts, recovery_locked_until
+       FROM users
+       WHERE username = ?
+       LIMIT 1`,
+      [trimmedUsername]
+    );
+
+    if (rows.length === 0) {
+      await bcrypt.compare(trimmedPin, DUMMY_PASSWORD_HASH);
+      await logActivity({
+        username: trimmedUsername,
+        action: 'RESET_PASSWORD_FAILED',
+        entity: 'auth',
+        deskripsi: `Percobaan reset kata sandi gagal: Username "${trimmedUsername}" (${requestedRole}) tidak terdaftar.`,
+        req
+      });
+      return res.status(400).json({
+        success: false,
+        message: 'Username, peran akun, atau PIN Pemulihan tidak cocok.'
+      });
+    }
+
+    const user = rows[0];
+    const userRole = String(user.role || '').trim().toLowerCase();
+
+    if (userRole !== requestedRole) {
+      await bcrypt.compare(trimmedPin, DUMMY_PASSWORD_HASH);
+      await logActivity({
+        userId: user.id,
+        username: user.username,
+        action: 'RESET_PASSWORD_FAILED',
+        entity: 'auth',
+        deskripsi: `Percobaan reset kata sandi ditolak: "${user.username}" tidak sesuai dengan peran "${requestedRole}".`,
+        req
+      });
+      return res.status(400).json({
+        success: false,
+        message: 'Username, peran akun, atau PIN Pemulihan tidak cocok.'
+      });
+    }
+
+    if (user.recovery_locked_until && new Date(user.recovery_locked_until) > new Date()) {
+      const remainingMinutes = Math.max(
+        1,
+        Math.ceil((new Date(user.recovery_locked_until).getTime() - Date.now()) / (60 * 1000))
+      );
+      await logActivity({
+        userId: user.id,
+        username: user.username,
+        action: 'RECOVERY_LOCKED',
+        entity: 'auth',
+        deskripsi: `Reset kata sandi diblokir sementara untuk "${user.username}" (${remainingMinutes} menit tersisa).`,
+        req
+      });
+      return res.status(403).json({
+        success: false,
+        code: 'RECOVERY_LOCKED',
+        message: `Fitur reset terkunci sementara karena 5 kali PIN Pemulihan salah. Coba lagi dalam ${remainingMinutes} menit.`
+      });
+    }
+
+    const storedPinHash = String(user.recovery_code_hash || '');
+    if (!storedPinHash) {
+      await bcrypt.compare(trimmedPin, DUMMY_PASSWORD_HASH);
+      return res.status(400).json({
+        success: false,
+        message: 'Akun ini belum memiliki PIN Pemulihan. Hubungi Administrator atau atur di Pengaturan Akun.'
+      });
+    }
+
+    const isPinValid = storedPinHash.startsWith('$2')
+      ? await bcrypt.compare(trimmedPin, storedPinHash)
+      : trimmedPin === storedPinHash;
+
+    if (!isPinValid) {
+      const nextAttempts = Number(user.recovery_failed_attempts || 0) + 1;
+      if (nextAttempts >= 5) {
+        const lockUntil = new Date(Date.now() + 15 * 60 * 1000);
+        await pool.query(
+          'UPDATE users SET recovery_failed_attempts = ?, recovery_locked_until = ? WHERE id = ?',
+          [nextAttempts, lockUntil, user.id]
+        );
+        await logActivity({
+          userId: user.id,
+          username: user.username,
+          action: 'RECOVERY_LOCKED',
+          entity: 'auth',
+          deskripsi: `Reset kata sandi akun "${user.username}" dikunci 15 menit karena 5 kali PIN Pemulihan salah.`,
+          req
+        });
+        return res.status(403).json({
+          success: false,
+          code: 'RECOVERY_LOCKED',
+          message: 'PIN Pemulihan salah 5 kali berturut-turut. Fitur reset dikunci sementara selama 15 menit.'
+        });
+      }
+
+      await pool.query(
+        'UPDATE users SET recovery_failed_attempts = ? WHERE id = ?',
+        [nextAttempts, user.id]
+      );
+      await logActivity({
+        userId: user.id,
+        username: user.username,
+        action: 'RESET_PASSWORD_FAILED',
+        entity: 'auth',
+        deskripsi: `Percobaan reset kata sandi gagal untuk "${user.username}" (PIN salah ${nextAttempts}/5).`,
+        req
+      });
+      return res.status(400).json({
+        success: false,
+        message: `PIN Pemulihan tidak cocok. Sisa percobaan: ${5 - nextAttempts} kali.`
+      });
+    }
+
+    const storedPw = String(user.password || '');
+    const isSameAsCurrent = storedPw.startsWith('$2')
+      ? await bcrypt.compare(newPassword, storedPw)
+      : newPassword === storedPw;
+
+    if (isSameAsCurrent) {
+      return res.status(400).json({
+        success: false,
+        message: 'Kata sandi baru harus berbeda dari kata sandi sebelumnya.'
+      });
+    }
+
+    const hashedNew = await bcrypt.hash(newPassword, 10);
+    await pool.query(
+      `UPDATE users
+       SET password = ?,
+           failed_attempts = 0,
+           locked_until = NULL,
+           recovery_failed_attempts = 0,
+           recovery_locked_until = NULL,
+           updated_at = NOW()
+       WHERE id = ?`,
+      [hashedNew, user.id]
+    );
+
+    await logActivity({
+      userId: user.id,
+      username: user.username,
+      action: 'RESET_PASSWORD',
+      entity: 'users',
+      entityId: user.id,
+      deskripsi: `Pengguna "${user.username}" (${userRole}) berhasil mereset kata sandi melalui PIN Pemulihan.`,
+      req
+    });
+
+    return res.json({
+      success: true,
+      message: `Kata sandi akun "${user.username}" berhasil diperbarui. Silakan masuk dengan kata sandi baru Anda.`
+    });
+  } catch (error) {
+    console.error('Forgot password error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Gagal memproses reset kata sandi.'
+    });
+  }
+});
+
+/**
+ * PUT /api/auth/recovery-pin
+ * Mengatur atau memperbarui PIN Pemulihan akun yang sedang login (Admin / Pimpinan)
+ */
+router.put('/recovery-pin', requireAuth, async (req, res) => {
+  try {
+    const { currentPassword, recoveryPin, confirmRecoveryPin } = req.body;
+    const pin = String(recoveryPin || '').trim();
+
+    if (!currentPassword || !pin) {
+      return res.status(400).json({
+        success: false,
+        message: 'Kata sandi saat ini dan PIN Pemulihan baru wajib diisi.'
+      });
+    }
+
+    if (pin.length < 6 || pin.length > 32 || /\s/.test(pin)) {
+      return res.status(400).json({
+        success: false,
+        message: 'PIN Pemulihan minimal 6 hingga 32 karakter dan tidak boleh mengandung spasi.'
+      });
+    }
+
+    if (confirmRecoveryPin !== undefined && pin !== String(confirmRecoveryPin).trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Konfirmasi PIN Pemulihan tidak cocok.'
+      });
+    }
+
+    await ensureProfileColumns();
+    const [rows] = await pool.query('SELECT password FROM users WHERE id = ?', [req.user.id]);
+    if (rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Pengguna tidak ditemukan.' });
+    }
+
+    const storedPw = String(rows[0].password || '');
+    const isPwMatch = storedPw.startsWith('$2')
+      ? await bcrypt.compare(currentPassword, storedPw)
+      : currentPassword === storedPw;
+
+    if (!isPwMatch) {
+      return res.status(400).json({
+        success: false,
+        message: 'Kata sandi saat ini salah.'
+      });
+    }
+
+    const pinHash = await bcrypt.hash(pin, 10);
+    await pool.query(
+      `UPDATE users
+       SET recovery_code_hash = ?,
+           recovery_failed_attempts = 0,
+           recovery_locked_until = NULL,
+           updated_at = NOW()
+       WHERE id = ?`,
+      [pinHash, req.user.id]
+    );
+
+    await logActivity({
+      userId: req.user.id,
+      username: req.user.username,
+      action: 'UPDATE_RECOVERY_PIN',
+      entity: 'users',
+      entityId: req.user.id,
+      deskripsi: `Pengguna "${req.user.username}" memperbarui PIN Pemulihan akun (Lupa Password).`,
+      req
+    });
+
+    return res.json({
+      success: true,
+      hasRecoveryPin: true,
+      message: 'PIN Pemulihan berhasil disimpan terenkripsi ke database MySQL.'
+    });
+  } catch (error) {
+    console.error('Update recovery PIN error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Gagal memperbarui PIN Pemulihan.'
     });
   }
 });

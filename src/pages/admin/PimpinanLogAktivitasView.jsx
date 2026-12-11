@@ -1,8 +1,10 @@
 // src/pages/admin/PimpinanLogAktivitasView.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { adminService } from '../../services/adminService';
 import { AdminAnimatedNumber } from './AdminDashboardView';
 import { downloadCsvContent } from '../../services/dataService';
+import { generatePimpinanLogsPdf } from '../../utils/adminReportPdf';
+import garudaRiImg from '../../assets/garuda-hd-clean.png';
 import {
   Users,
   User,
@@ -40,19 +42,6 @@ function formatLogDateTime(dateStr) {
   }
 }
 
-function formatShortDate(dateStr) {
-  if (!dateStr) return '';
-  try {
-    const d = new Date(dateStr);
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const year = d.getFullYear();
-    return `${day}/${month}/${year}`;
-  } catch {
-    return '';
-  }
-}
-
 function getMenuFromEntity(entity, action) {
   const ent = String(entity || '').toLowerCase();
   const act = String(action || '').toUpperCase();
@@ -72,8 +61,11 @@ function getReadableActivity(log) {
   const act = String(log.action || '').toUpperCase();
   if (act === 'LOGIN') return 'Masuk ke Sistem (Login)';
   if (act === 'LOGOUT') return 'Keluar dari Sistem (Logout)';
+  if (act === 'CHANGE_PASSWORD') return 'Mengubah Kata Sandi Akun';
+  if (act === 'RESET_PASSWORD') return 'Mereset Kata Sandi melalui PIN Pemulihan';
+  if (act === 'UPDATE_RECOVERY_PIN') return 'Memperbarui PIN Pemulihan Akun';
   if (act === 'CREATE') return `Menambah Data ${log.entity || ''}`;
-  if (act === 'UPDATE') return `Memperbarui Data ${log.entity || ''}`;
+  if (act === 'UPDATE' || act === 'UPDATE_STATUS') return `Memperbarui Data ${log.entity || ''}`;
   if (act === 'DELETE') return `Menghapus Data ${log.entity || ''}`;
   if (act === 'IMPORT_CSV') return `Mengimpor Data CSV ${log.entity || ''}`;
   return log.action || '-';
@@ -81,7 +73,13 @@ function getReadableActivity(log) {
 
 function isFailedAction(action) {
   const act = String(action || '').toUpperCase();
-  return act === 'LOGIN_FAILED' || act === 'ACCOUNT_LOCKED' || act === 'LOGIN_LOCKED';
+  return (
+    act === 'LOGIN_FAILED' ||
+    act === 'ACCOUNT_LOCKED' ||
+    act === 'LOGIN_LOCKED' ||
+    act === 'RESET_PASSWORD_FAILED' ||
+    act === 'RECOVERY_LOCKED'
+  );
 }
 
 export default function PimpinanLogAktivitasView({
@@ -89,14 +87,15 @@ export default function PimpinanLogAktivitasView({
   user,
   selectedWilayah: parentWilayah,
   onWilayahChange,
-  onOpenAccountSettings
+  onOpenAccountSettings,
+  syncTick = 0
 }) {
   const [selectedYear, setSelectedYear] = useState('ALL');
   const [selectedWilayah, setSelectedWilayah] = useState(parentWilayah || 'Nasional');
   const [distinctYears, setDistinctYears] = useState([]);
 
   // Table Filters
-  const [dateRangePreset, setDateRangePreset] = useState('ALL');
+  const [dateRangePreset, setDateRangePreset] = useState('30D');
   const [filterPengguna, setFilterPengguna] = useState('Semua Pengguna');
   const [filterJenis, setFilterJenis] = useState('Semua Jenis');
   const [searchQuery, setSearchQuery] = useState('');
@@ -113,10 +112,30 @@ export default function PimpinanLogAktivitasView({
     minDate: null,
     maxDate: null
   });
-  const [distinctUsers, setDistinctUsers] = useState([]);
   const [kpiHoverTicks, setKpiHoverTicks] = useState([0, 0, 0, 0]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
+  const [showExportMenu, setShowExportMenu] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const exportMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!showExportMenu) return undefined;
+    const handleClickOutside = (e) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target)) {
+        setShowExportMenu(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setShowExportMenu(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showExportMenu]);
 
   const bumpKpiTick = (idx) => {
     setKpiHoverTicks((prev) => prev.map((v, i) => (i === idx ? v + 1 : v)));
@@ -177,9 +196,6 @@ export default function PimpinanLogAktivitasView({
         if (Array.isArray(res.distinctYears) && res.distinctYears.length > 0) {
           setDistinctYears(res.distinctYears);
         }
-        if (Array.isArray(res.distinctUsers) && res.distinctUsers.length > 0) {
-          setDistinctUsers(res.distinctUsers);
-        }
       } else {
         setLoadError('Gagal memuat data log aktivitas dari server.');
       }
@@ -200,24 +216,29 @@ export default function PimpinanLogAktivitasView({
     return () => {
       active = false;
     };
-  }, [page, selectedYear, selectedWilayah, dateRangePreset, filterPengguna, filterJenis, searchQuery, ROWS_PER_PAGE]);
+  }, [page, selectedYear, selectedWilayah, dateRangePreset, filterPengguna, filterJenis, searchQuery, ROWS_PER_PAGE, syncTick]);
+
+  const fetchFilteredExportRows = async () => {
+    const { startDate, endDate } = computeDateBounds(dateRangePreset);
+    const res = await adminService.getLogs({
+      page: 1,
+      limit: 10000,
+      tahun: selectedYear !== 'ALL' ? selectedYear : undefined,
+      wilayah: selectedWilayah !== 'Nasional' ? selectedWilayah : undefined,
+      pengguna: filterPengguna !== 'Semua Pengguna' ? filterPengguna : undefined,
+      action: filterJenis !== 'Semua Jenis' ? filterJenis : undefined,
+      search: searchQuery.trim() || undefined,
+      startDate,
+      endDate
+    });
+    return res.data || logs;
+  };
 
   // Export CSV
   const handleExportCsv = async () => {
+    setShowExportMenu(false);
     try {
-      const { startDate, endDate } = computeDateBounds(dateRangePreset);
-      const res = await adminService.getLogs({
-        page: 1,
-        limit: 10000,
-        tahun: selectedYear !== 'ALL' ? selectedYear : undefined,
-        wilayah: selectedWilayah !== 'Nasional' ? selectedWilayah : undefined,
-        pengguna: filterPengguna !== 'Semua Pengguna' ? filterPengguna : undefined,
-        action: filterJenis !== 'Semua Jenis' ? filterJenis : undefined,
-        search: searchQuery.trim() || undefined,
-        startDate,
-        endDate
-      });
-      const exportRows = res.data || logs;
+      const exportRows = await fetchFilteredExportRows();
       if (!exportRows.length) return;
 
       const headers = ['ID', 'Waktu', 'Pengguna', 'Aktivitas', 'Menu', 'IP Address', 'Status'];
@@ -239,10 +260,52 @@ export default function PimpinanLogAktivitasView({
     }
   };
 
-  const rangeLabelAll =
-    stats.minDate && stats.maxDate
-      ? `${formatShortDate(stats.minDate)} – ${formatShortDate(stats.maxDate)}`
-      : 'Semua Rentang Waktu';
+  // Export PDF
+  const handleExportPdf = async () => {
+    if (isExportingPdf) return;
+    setShowExportMenu(false);
+    setIsExportingPdf(true);
+    try {
+      const exportRows = await fetchFilteredExportRows();
+      if (!exportRows.length) return;
+
+      const mappedRows = exportRows.map((row) => ({
+        waktu: formatLogDateTime(row.created_at),
+        pengguna: row.nama_pengguna || row.username || '-',
+        aktivitas: getReadableActivity(row),
+        menu: getMenuFromEntity(row.entity, row.action),
+        ipAddress: row.ip_address || '-',
+        status: isFailedAction(row.action) ? 'Gagal' : 'Berhasil'
+      }));
+
+      const rangeLabel = dateRangePreset === 'TODAY'
+        ? 'Hari Ini'
+        : dateRangePreset === '7D'
+        ? '7 Hari Terakhir'
+        : dateRangePreset === '30D'
+        ? '30 Hari Terakhir'
+        : 'Semua Waktu';
+      const filterSummary = [
+        rangeLabel,
+        selectedYear === 'ALL' ? 'Semua Tahun' : `Tahun ${selectedYear}`,
+        selectedWilayah || 'Nasional',
+        filterPengguna,
+        filterJenis
+      ].join(' • ');
+
+      await generatePimpinanLogsPdf({
+        logsRows: mappedRows,
+        stats,
+        filterSummary,
+        logoSrc: garudaRiImg
+      });
+    } catch (e) {
+      console.error('Export PDF logs error:', e);
+      setLoadError(e.message || 'Gagal mengekspor PDF log aktivitas.');
+    } finally {
+      setIsExportingPdf(false);
+    }
+  };
 
   // Compute visible pagination buttons (up to 5 pages around current page)
   const visiblePageNumbers = () => {
@@ -509,10 +572,10 @@ export default function PimpinanLogAktivitasView({
               className="log-filter-select"
               aria-label="Filter Rentang Waktu"
             >
-              <option value="ALL">{rangeLabelAll}</option>
               <option value="TODAY">Hari Ini</option>
               <option value="7D">7 Hari Terakhir</option>
               <option value="30D">30 Hari Terakhir</option>
+              <option value="ALL">Semua Waktu</option>
             </select>
           </div>
         </div>
@@ -534,11 +597,8 @@ export default function PimpinanLogAktivitasView({
               aria-label="Filter Pengguna"
             >
               <option value="Semua Pengguna">Semua Pengguna</option>
-              {distinctUsers.map((uName) => (
-                <option key={uName} value={uName}>
-                  {uName}
-                </option>
-              ))}
+              <option value="Admin">Admin</option>
+              <option value="Pimpinan">Pimpinan</option>
             </select>
           </div>
         </div>
@@ -560,13 +620,14 @@ export default function PimpinanLogAktivitasView({
               aria-label="Filter Jenis Aktivitas"
             >
               <option value="Semua Jenis">Semua Jenis</option>
-              <option value="AUTENTIKASI">Autentikasi (Login / Logout)</option>
-              <option value="KELOLA_DATA">Kelola Data (Tambah / Ubah / Hapus)</option>
-              <option value="CREATE">Tambah Data (CREATE)</option>
-              <option value="UPDATE">Perbarui Data (UPDATE)</option>
-              <option value="DELETE">Hapus Data (DELETE)</option>
-              <option value="IMPORT_CSV">Import CSV (IMPORT_CSV)</option>
-              <option value="KEAMANAN">Keamanan (Gagal Login / Terkunci)</option>
+              <option value="AUTENTIKASI">Login &amp; Logout</option>
+              <option value="CHANGE_PASSWORD">Ubah Kata Sandi</option>
+              <option value="KELOLA_DATA">Kelola Data (Semua Perubahan)</option>
+              <option value="CREATE">Tambah Data</option>
+              <option value="PERBARUI_DATA">Perbarui Data</option>
+              <option value="DELETE">Hapus Data</option>
+              <option value="IMPORT_CSV">Impor Data CSV</option>
+              <option value="KEAMANAN">Keamanan (Gagal Login / Akun Terkunci)</option>
             </select>
           </div>
         </div>
@@ -592,14 +653,28 @@ export default function PimpinanLogAktivitasView({
                 />
               </div>
 
-              <button
-                type="button"
-                className="pimpinan-log-export-btn pimp-log-export-btn"
-                onClick={handleExportCsv}
-              >
-                <Download size={15} />
-                <span>Ekspor</span>
-              </button>
+              <div ref={exportMenuRef} style={{ position: 'relative' }}>
+                <button
+                  type="button"
+                  className="pimpinan-log-export-btn pimp-log-export-btn"
+                  disabled={isExportingPdf}
+                  onClick={() => setShowExportMenu((prev) => !prev)}
+                >
+                  <Download size={15} />
+                  <span>{isExportingPdf ? 'Menyiapkan PDF...' : 'Ekspor'}</span>
+                  <ChevronDown size={14} />
+                </button>
+                {showExportMenu && (
+                  <div className="pimpinan-vis-export-dropdown pimp-vis-dropdown-anim">
+                    <button type="button" onClick={handleExportCsv}>
+                      Unduh Log (.CSV)
+                    </button>
+                    <button type="button" onClick={handleExportPdf} disabled={isExportingPdf}>
+                      Cetak / Simpan PDF Log
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -637,8 +712,8 @@ export default function PimpinanLogAktivitasView({
                     <span>Menu</span>
                   </div>
                 </th>
-                <th>
-                  <div className="log-th-inner">
+                <th style={{ textAlign: 'center' }}>
+                  <div className="log-th-inner" style={{ justifyContent: 'center' }}>
                     <MapPin size={15} />
                     <span>IP Address</span>
                   </div>
